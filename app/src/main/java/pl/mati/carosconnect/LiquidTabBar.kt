@@ -72,7 +72,7 @@ import kotlin.math.roundToInt
 @Composable
 fun LiquidTabBar(items: List<Pair<ImageVector, String>>, tab: Int, onTab: (Int) -> Unit) {
     Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 10.dp)) {
-        LiquidSelector(items.size, tab, onTab, Modifier.fillMaxWidth(), height = 68.dp, pad = 5.dp) { i, on ->
+        LiquidSelector(items.size, tab, onTab, Modifier.fillMaxWidth().snowCap(34.dp), height = 68.dp, pad = 5.dp) { i, on ->
             val (icon, label) = items[i]
             val tint by animateColorAsState(if (on) C.Accent else C.Text2, tween(260), label = "tint")
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {

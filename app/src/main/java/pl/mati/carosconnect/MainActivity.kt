@@ -84,9 +84,13 @@ class MainActivity : ComponentActivity(), Actions {
         Guard.channels(this)
         if (savedInstanceState == null) { carFrom(intent); handleShare(intent); openTabFrom(intent); walkFrom(intent); widgetActionFrom(intent); guardFrom(intent) }
         setContent {
-            androidx.compose.foundation.layout.Box {
+            // zima: podgląd dotyku na całym ekranie (ścieranie szronu palcem), bez zabierania go aplikacji
+            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.frostWipe()) {
                 ParkApp(perms.value, this@MainActivity)
-                // zima: śnieg nad ekranem Start
+                // zima: szron w rogach, lampki u góry, fajerwerki o północy, śnieg nad wszystkim
+                FrostOverlay()
+                ChristmasLights()
+                FireworksOverlay()
                 WinterSnow()
                 SplashOverlay()
             }

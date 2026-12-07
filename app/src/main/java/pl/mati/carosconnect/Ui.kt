@@ -324,7 +324,6 @@ fun ParkApp(perms: Perms, actions: Actions) {
         var trip by remember { mutableStateOf<CarData.Trip?>(null) }
         val openTab by OpenTab.collectAsState()
         val logOpen by LogPage.open.collectAsState()
-        LaunchedEffect(tab, logOpen) { Winter.onStart.value = tab == 0 && !logOpen }
         LaunchedEffect(openTab) { openTab?.let { tab = it; trip = null; LogPage.close(); OpenTab.value = null } }
         BackHandler(enabled = logOpen || trip != null || tab != 0) {
             when {
@@ -605,6 +604,8 @@ private fun ParkingTab(perms: Perms, actions: Actions, layout: String, onPickCar
         else HomeHero(perms, actions, spot, me, driving)
 
         if (!perms.allOk || car == null) SetupCard(perms, actions, car) { onPickCar() }
+        // zima: „Uwaga, ślisko” i odliczanie do Świąt / Sylwestra
+        WinterStartCard()
 
         TripPlanCard()
         val iv by LiveFeed.interval.collectAsState()
@@ -1407,7 +1408,7 @@ fun SettingItem(icon: ImageVector, title: String, sub: String, highlight: Boolea
 @Composable
 fun Card(border: Color = C.Border, content: @Composable () -> Unit) {
     Column(
-        Modifier.stagger().fillMaxWidth().clip(RoundedCornerShape(24.dp)).surface(RoundedCornerShape(24.dp), C.Card, border = border).padding(18.dp),
+        Modifier.stagger().fillMaxWidth().snowCap(24.dp).clip(RoundedCornerShape(24.dp)).surface(RoundedCornerShape(24.dp), C.Card, border = border).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) { androidx.compose.runtime.CompositionLocalProvider(LocalGlassDepth provides LocalGlassDepth.current + 1) { content() } }
 }

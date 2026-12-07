@@ -2,6 +2,18 @@
 # "## next" = wersja w przygotowaniu: GitHub Actions przy budowaniu wstawia numer wersji i datę.
 # Pierwsza linia pod nagłówkiem = tytuł, linie z "- " = punkty.
 
+## next
+Cała zima jak w radiu ❄
+- Śnieg pada w całej aplikacji; gdy telefon jedzie w aucie, leci w ekran jak na szybę – im szybciej, tym mocniej
+- Czapy śniegu z soplami na kartach i dolnym pasku
+- Szron w rogach ekranu – zetrzyj palcem, po półtorej minuty odrasta
+- Migające lampki choinkowe u góry ekranu
+- Sanie Mikołaja z reniferami przelatują co kilka minut nad mapą
+- Na Starcie karta z odliczaniem do Wigilii / Sylwestra (dotknij – sanie nad mapą)
+- O północy w Sylwestra fajerwerki na cały ekran i życzenia
+- „Uwaga, ślisko!” przy 4 °C i mniej przy aucie: karta na Starcie i powiadomienie, gdy ruszasz (można wyłączyć)
+- Ustawienia → Wygląd → Zima: „Pokaż fajerwerki”, „Puść sanie nad mapą”, przełącznik ostrzeżenia
+
 ## 2.0-beta.38 · 2026-12-07
 Zima ❄
 - Ustawienia → Wygląd → „Zima”: Auto (1 grudnia – 6 stycznia), Zawsze albo Wyłączona

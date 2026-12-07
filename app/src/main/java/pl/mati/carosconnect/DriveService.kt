@@ -35,6 +35,11 @@ class DriveService : Service(), LocationListener {
         var running = false
             private set
 
+        /** Prędkość z GPS telefonu w czasie jazdy (km/h) – np. śnieg „na szybę”. */
+        @Volatile
+        var speedKmh = 0
+            private set
+
         /** Zwraca false, gdy system nie pozwolił uruchomić usługi w tle. */
         fun start(ctx: Context): Boolean = try {
             ContextCompat.startForegroundService(ctx, Intent(ctx, DriveService::class.java))
@@ -85,6 +90,10 @@ class DriveService : Service(), LocationListener {
             return
         }
         Store.log(this, "Połączono z radiem – śledzę pozycję do zapisu parkowania")
+        // zima: „Uwaga, ślisko” na początek jazdy (≤ 4 °C przy aucie)
+        if (Store.iceWarn.value) Winter.carTemp()?.takeIf { it <= 4 }?.let { t ->
+            Notifs.weather(this, "Uwaga, ślisko!", "Przy aucie $t °C – na drodze może być lód. Jedź ostrożnie.")
+        }
         running = true
         Store.driving.value = true
         Store.linked.value = true
@@ -151,6 +160,7 @@ class DriveService : Service(), LocationListener {
     }
 
     override fun onLocationChanged(l: Location) {
+        if (l.provider == LocationManager.GPS_PROVIDER) speedKmh = if (l.hasSpeed()) (l.speed * 3.6f).toInt() else 0
         val prev = last
         // GPS ma pierwszeństwo przed siecią; sieć tylko gdy brak świeżego GPS
         if (prev == null || l.provider == LocationManager.GPS_PROVIDER || l.time - prev.time > 20_000 || l.accuracy < prev.accuracy) {
@@ -196,6 +206,7 @@ class DriveService : Service(), LocationListener {
 
     override fun onDestroy() {
         running = false
+        speedKmh = 0
         Store.driving.value = false
         handler.removeCallbacksAndMessages(null)
         try { lm?.removeUpdates(this) } catch (_: Exception) {}

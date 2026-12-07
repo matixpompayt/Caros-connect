@@ -323,6 +323,8 @@ fun ParkMap(
     Box(modifier) {
         androidx.compose.runtime.key(h) { AndroidView(factory = { h.view }, modifier = Modifier.fillMaxSize()) }
         HouseNumbers(h)
+        // zima: sanie Mikołaja co kilka minut
+        SleighOverlay(Modifier.matchParentSize())
         Column(Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, top = 12.dp, start = 12.dp, bottom = 12.dp + bottomInset), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             MapBtn({ is3d = !is3d }) { Text(if (is3d) "3D" else "2D", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (is3d) C.Accent else C.Text) }
             MapBtn({

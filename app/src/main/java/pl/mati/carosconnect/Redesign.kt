@@ -247,7 +247,7 @@ fun RangeRing(fraction: Float, modifier: Modifier = Modifier, stroke: Dp = 10.dp
 fun FloatingTabBar(items: List<Pair<ImageVector, String>>, tab: Int, onTab: (Int) -> Unit) {
     Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 10.dp)) {
         BoxWithConstraints(
-            Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(32.dp))
+            Modifier.fillMaxWidth().height(64.dp).snowCap(32.dp).clip(RoundedCornerShape(32.dp))
                 .surface(RoundedCornerShape(32.dp), C.Card, border = C.Border).padding(5.dp),
         ) {
             val w = maxWidth / items.size
