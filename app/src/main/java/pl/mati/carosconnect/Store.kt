@@ -75,6 +75,8 @@ object Store {
     val theme = MutableStateFlow("auto")
     /** Ekran główny: "car" – auto 3D na pierwszym planie, "map" – mapa w tle z panelem od dołu. */
     val layout = MutableStateFlow("car")
+    /** Zima: "auto" (1.12–6.01), "on", "off". */
+    val winter = MutableStateFlow("auto")
     /** Minimalny zasięg paliwa (km) – zapas przy planowaniu tankowania na trasie. */
     val minRange = MutableStateFlow(100)
     /** Notatka i zdjęcie do bieżącego miejsca parkowania. */
@@ -88,7 +90,7 @@ object Store {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     /** Klucze wspólne (nie należą do auta) – zostają przy usuwaniu pierwszego auta. */
-    private val GLOBAL = setOf("theme", "layout", "min_range", "park_log", "skip_pair")
+    private val GLOBAL = setOf("theme", "layout", "min_range", "park_log", "skip_pair", "winter")
 
     fun init(ctx: Context) {
         if (sp != null) return
@@ -100,6 +102,7 @@ object Store {
         EventLog.importOld(parkLog.value)
         theme.value = gp.getString("theme", "auto") ?: "auto"
         layout.value = gp.getString("layout", "car") ?: "car"
+        winter.value = gp.getString("winter", "auto") ?: "auto"
         minRange.value = gp.getInt("min_range", 100)
         skippedPairing.value = gp.getBoolean("skip_pair", false)
         loadCar(Garage.prefs(ctx, "parking"))
@@ -178,6 +181,11 @@ object Store {
     fun setTheme(v: String) {
         theme.value = v
         g?.edit()?.putString("theme", v)?.apply()
+    }
+
+    fun setWinter(v: String) {
+        winter.value = v
+        g?.edit()?.putString("winter", v)?.apply()
     }
 
     fun setLayout(v: String) {

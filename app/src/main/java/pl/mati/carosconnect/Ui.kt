@@ -324,6 +324,7 @@ fun ParkApp(perms: Perms, actions: Actions) {
         var trip by remember { mutableStateOf<CarData.Trip?>(null) }
         val openTab by OpenTab.collectAsState()
         val logOpen by LogPage.open.collectAsState()
+        LaunchedEffect(tab, logOpen) { Winter.onStart.value = tab == 0 && !logOpen }
         LaunchedEffect(openTab) { openTab?.let { tab = it; trip = null; LogPage.close(); OpenTab.value = null } }
         BackHandler(enabled = logOpen || trip != null || tab != 0) {
             when {

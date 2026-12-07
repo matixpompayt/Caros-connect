@@ -144,7 +144,25 @@ object CarMapStyle {
     private const val MARKS = "caros-road-marks"
     const val NEON = "caros-neon-outline"
 
-    private fun pal(light: Boolean): MapColors = when (theme.value) {
+    /** Zima – dzień: śnieg na terenach i w parkach, lód na wodzie, odśnieżone ciemne drogi z białymi poboczami. */
+    private val WINTER_DAY = MapColors(
+        "#EDF1F5", "#BCD0DF", "#E2E9EF", "#D6DCE3", "#E4E9EE", "#DCE2E8", "#EEF2F6",
+        "#9EB9CE", "#B4BBC5", "#AEB5BF", "#FFFFFF", "#56606B", "#646D78", "#727B86", "#C7CFD8", "#C9D0D8", "#7E8792",
+        "#2C343E", "#525C68", "#3B6A8E", "#F5F8FB",
+        "#D6DCE3", "#CDD4DC", "#C3CBD4",
+        "#46505C", "#F5F8FB",
+    )
+
+    /** Zima – noc: śnieg w świetle latarni, ciemny asfalt, jasne zaspy przy drogach. */
+    private val WINTER_NIGHT = MapColors(
+        "#2A3544", "#152536", "#2E3A4A", "#333F4F", "#2C3847", "#2F3A49", "#2B3646",
+        "#25445E", "#4F5B6B", "#435062", "#8DA0B5", "#11161D", "#151B23", "#19202A", "#3E4A5B", "#3A4656", "#1C232D",
+        "#E4ECF4", "#B3C0CE", "#8DB6D6", "#141A22",
+        "#3A4656", "#435061", "#4C5A6C",
+        "#C8D3DF", "#141A22",
+    )
+
+    private fun pal(light: Boolean): MapColors = if (Winter.active.value) (if (light) WINTER_DAY else WINTER_NIGHT) else when (theme.value) {
         THEME_MIAMI -> if (light) MIAMI_DAY else MIAMI_NIGHT
         else -> if (light) LIGHT else DARK
     }
@@ -345,7 +363,7 @@ object CarMapStyle {
     }
 
     private fun buildingsId(light: Boolean) =
-        BUILDINGS_3D + "-" + theme.value + (if (light) "-l" else "-d") + (if (realBuildings.value) "-r" else "-p")
+        BUILDINGS_3D + "-" + theme.value + (if (light) "-l" else "-d") + (if (realBuildings.value) "-r" else "-p") + (if (Winter.active.value) "-w" else "")
 
     private fun buildingLayers(style: Style, prefix: String, src: String, light: Boolean): List<FillExtrusionLayer> =
         if (realBuildings.value) BuildingSkins.layers(style, prefix, src, theme.value == THEME_MIAMI, light)

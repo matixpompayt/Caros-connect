@@ -86,6 +86,8 @@ class MainActivity : ComponentActivity(), Actions {
         setContent {
             androidx.compose.foundation.layout.Box {
                 ParkApp(perms.value, this@MainActivity)
+                // zima: śnieg nad ekranem Start
+                WinterSnow()
                 SplashOverlay()
             }
         }

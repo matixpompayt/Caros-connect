@@ -2,6 +2,15 @@
 # "## next" = wersja w przygotowaniu: GitHub Actions przy budowaniu wstawia numer wersji i datę.
 # Pierwsza linia pod nagłówkiem = tytuł, linie z "- " = punkty.
 
+## next
+Zima ❄
+- Ustawienia → Wygląd → „Zima”: Auto (1 grudnia – 6 stycznia), Zawsze albo Wyłączona
+- Na Starcie pada śnieg
+- Zaśnieżona mapa: biały teren i parki, śnieg na dachach budynków, lód na wodzie, odśnieżone drogi z zaspami; w dzień i w nocy
+- Auto 3D na Starcie i na mapie ze śniegiem na dachu, masce i klapie
+- Mróz przed pracą: gdy przy aucie jest mróz albo szron, przypomnienie o wyjeździe przychodzi 10 min wcześniej („weź skrobaczkę!”), a w przypomnieniu 2 h przed zmianą jest informacja o mrozie i temperaturze
+- Poranne powiadomienie o mrozie przypomina o skrobaczce
+
 ## 2.0-beta.37 · 2026-11-26
 Kilka aut z CAR OS
 - Ustawienia → Połączenie → „Moje auta”: dodaj kolejne auto (kod QR z radia CAR OS w tym aucie), zmień nazwę, usuń

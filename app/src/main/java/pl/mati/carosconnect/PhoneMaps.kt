@@ -123,7 +123,8 @@ private fun rememberMapLifecycle(h: MapHolder) {
     val light = C.isLight
     val theme by CarMapStyle.theme.collectAsState()
     val realBld by CarMapStyle.realBuildings.collectAsState()
-    LaunchedEffect(light, theme, realBld, h.ready) { if (h.ready) h.style?.let { CarMapStyle.apply(it, light) } }
+    val winter by Winter.active.collectAsState()
+    LaunchedEffect(light, theme, realBld, winter, h.ready) { if (h.ready) h.style?.let { CarMapStyle.apply(it, light) } }
     // numery rysuje HouseNumbersOverlay (nad budynkami 3D) – zwykła warstwa ukryta
     LaunchedEffect(h.ready) { if (h.ready) h.style?.let { CarMapStyle.setHouseNumbers(it, false) } }
     // w oknie dialogowym kontekst bywa opakowany – wtedy cykl życia z kompozycji
@@ -153,7 +154,11 @@ private fun point(lat: Double, lon: Double) = Point.fromLngLat(lon, lat)
 
 /** Zaparkowane auto: model 3D z CAR OS (ten sam typ i kolor co w radiu). */
 private fun carModel(ctx: Context, body: String, paint: Int?): android.graphics.Bitmap =
-    Model3D.carIcon(body, paint ?: CarIcon.DEFAULT_COLOR, 35.0, 38.0, (96 * ctx.resources.displayMetrics.density).toInt())
+    (paint ?: CarIcon.DEFAULT_COLOR).let { p ->
+        // zima: śnieg na dachu, masce i klapie
+        val faces = Model3D.car(body, p).let { if (Winter.active.value) Model3D.snowy(it) else it }
+        Model3D.carIcon(body, p, 35.0, 38.0, (96 * ctx.resources.displayMetrics.density).toInt(), faces)
+    }
 
 /** Ludzik 3D – Twoja pozycja. */
 /** Biała strzałka „>” na linię trasy pieszej (wskazuje kierunek marszu). */
@@ -256,7 +261,8 @@ fun ParkMap(
     // model auta z CAR OS (typ nadwozia i kolor) – zmienia się razem z ustawieniem w radiu
     val carBody by CarData.carBody.collectAsState()
     val carPaint by CarData.carPaint.collectAsState()
-    LaunchedEffect(carBody, carPaint, h.ready) {
+    val snowCar by Winter.active.collectAsState()
+    LaunchedEffect(carBody, carPaint, snowCar, h.ready) {
         if (!h.ready) return@LaunchedEffect
         val st = h.style ?: return@LaunchedEffect
         val b = carBody
@@ -980,7 +986,8 @@ fun RoutePlanMap(
     // model auta jak w radiu
     val carBody by CarData.carBody.collectAsState()
     val carPaint by CarData.carPaint.collectAsState()
-    LaunchedEffect(carBody, carPaint, h.ready) {
+    val snowCar by Winter.active.collectAsState()
+    LaunchedEffect(carBody, carPaint, snowCar, h.ready) {
         if (!h.ready) return@LaunchedEffect
         val st = h.style ?: return@LaunchedEffect
         val b = carBody

@@ -254,7 +254,7 @@ object Sync {
         Notifs.weather(
             ctx,
             if (w.temp <= 0) "Mróz przy aucie: $t" else "Możliwy szron na aucie ($t)",
-            "Szyby mogą być oblodzone – wyjdź kilka minut wcześniej",
+            "Szyby mogą być oblodzone – weź skrobaczkę i wyjdź 5–10 minut wcześniej",
         )
     }
 }

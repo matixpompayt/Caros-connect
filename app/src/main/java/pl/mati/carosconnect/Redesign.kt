@@ -120,7 +120,10 @@ fun CarHero3D(modifier: Modifier = Modifier, height: Dp = 200.dp) {
     val paint = paintOpt ?: CarIcon.DEFAULT_COLOR
     val density = LocalDensity.current
     val sizePx = with(density) { (height * 1.35f).toPx() }.roundToInt().coerceIn(240, 1000)
-    val faces = remember(body, paint) { try { Model3D.car(body, paint) } catch (_: Exception) { null } }
+    val winter by Winter.active.collectAsState()
+    val faces = remember(body, paint, winter) {
+        try { Model3D.car(body, paint).let { if (winter) Model3D.snowy(it) else it } } catch (_: Exception) { null }
+    }
     val still = androidx.compose.ui.platform.LocalInspectionMode.current
     val yaw = remember { Animatable(if (still) HERO_YAW else HERO_YAW + 70f) }
     val scope = rememberCoroutineScope()

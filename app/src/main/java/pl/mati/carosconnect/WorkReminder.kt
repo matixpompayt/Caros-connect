@@ -17,6 +17,15 @@ import java.util.Locale
 object WorkReminder {
     private val HM = SimpleDateFormat("H:mm", Locale("pl"))
     private const val BUFFER_MS = 10 * 60_000L // zapas na parking / wejście
+    /** Mróz / szron przy aucie: dodatkowo 10 min na skrobanie szyb. */
+    private const val FROST_MS = 10 * 60_000L
+
+    /** Przy aucie mróz albo szron (pogoda z ostatnich 3 h). */
+    fun frostNow(): Boolean {
+        val w = CarData.weather.value ?: return false
+        if (System.currentTimeMillis() - w.time > 3 * 3_600_000L) return false
+        return w.frost || w.temp <= 0.5
+    }
 
     data class Event(val at: Long, val kind: Int, val shift: CarData.Shift)
 
@@ -28,14 +37,14 @@ object WorkReminder {
         for (sh in s.shifts) {
             if (sh.start <= now) continue
             if (CarData.notifWork.value) out += Event(sh.start - 2 * 3_600_000L, 0, sh)
-            if (CarData.notifDepart.value && commute > 0) out += Event(sh.start - commute - BUFFER_MS, 1, sh)
+            if (CarData.notifDepart.value && commute > 0) out += Event(sh.start - commute - BUFFER_MS - (if (frostNow()) FROST_MS else 0L), 1, sh)
         }
         return out.filter { it.at > now - 60_000 }.sortedBy { it.at }
     }
 
     fun departure(sh: CarData.Shift): Long? {
         val c = CarData.status.value?.commuteS ?: return null
-        return sh.start - c * 1000L - BUFFER_MS
+        return sh.start - c * 1000L - BUFFER_MS - (if (frostNow()) FROST_MS else 0L)
     }
 
     private fun intent(ctx: Context): PendingIntent = PendingIntent.getBroadcast(
@@ -76,18 +85,22 @@ object WorkReminder {
             val commute = CarData.status.value?.commuteS?.let { it / 60 }
             val dep = departure(e.shift)
             val name = e.shift.name.lowercase(Locale("pl"))
+            val frost = frostNow()
+            val temp = CarData.weather.value?.temp?.let { String.format(Locale("pl"), "%.0f°C", it) }
             if (e.kind == 0) {
                 Notifs.work(
                     ctx,
                     "Za 2 h zmiana $name (${e.shift.hours})",
-                    if (dep != null && commute != null) "Wyjedź o ${HM.format(Date(dep))} – dojazd ok. $commute min"
-                    else "Zmiana zaczyna się o ${HM.format(Date(e.shift.start))}",
+                    (if (dep != null && commute != null) "Wyjedź o ${HM.format(Date(dep))} – dojazd ok. $commute min"
+                    else "Zmiana zaczyna się o ${HM.format(Date(e.shift.start))}") +
+                        if (frost) ". Mróz przy aucie${temp?.let { " ($it)" } ?: ""} – weź skrobaczkę, liczę 10 min na szyby" else "",
                 )
             } else {
                 Notifs.work(
                     ctx,
-                    "Czas wyjeżdżać do pracy",
-                    "Zmiana $name o ${HM.format(Date(e.shift.start))}" + (commute?.let { " · dojazd ok. $it min" } ?: ""),
+                    if (frost) "Czas wyjeżdżać – weź skrobaczkę!" else "Czas wyjeżdżać do pracy",
+                    "Zmiana $name o ${HM.format(Date(e.shift.start))}" + (commute?.let { " · dojazd ok. $it min" } ?: "") +
+                        if (frost) " · szyby mogą być oblodzone (10 min zapasu)" else "",
                 )
             }
         }
