@@ -754,6 +754,12 @@ private fun NewYearShow() {
         val rnd = Random(System.nanoTime())
         fun r(a: Float, b: Float) = a + rnd.nextFloat() * (b - a)
         // dźwięk tylko na postoju – huk w czasie jazdy mógłby przestraszyć
+        // wibracje przy wybuchach: [ms] długość, [amp] siła 1–255
+        val vib = try { ctx.getSystemService(android.os.Vibrator::class.java)?.takeIf { it.hasVibrator() } } catch (_: Exception) { null }
+        fun buzz(ms: Long, amp: Int) {
+            if (!Store.fireworksVibe.value || vib == null) return
+            try { vib.vibrate(android.os.VibrationEffect.createOneShot(ms, if (vib.hasAmplitudeControl()) amp else android.os.VibrationEffect.DEFAULT_AMPLITUDE)) } catch (_: Exception) {}
+        }
         fun sound(id: Int, x: Float, vol: Float) {
             if (Store.fireworksSound.value && (!DriveService.running || DriveService.speedKmh <= 5)) sounds.play(id, x / w, vol)
         }
@@ -777,6 +783,7 @@ private fun NewYearShow() {
             flash.floatValue = maxOf(flash.floatValue, if (small) 0.05f else 0.2f)
             shake.floatValue = maxOf(shake.floatValue, (if (small) 2.5f else 8f) * d)
             if (small) sound(sounds.crack, x, 0.45f) else sound(sounds.bang, x, 0.8f)
+            if (small) buzz(18, 110) else buzz(70, 255)
         }
 
         // wybuch rakiety dzieje się w trakcie przeglądania listy iskier – nowe trafiają tu i dochodzą po pętli
@@ -798,6 +805,7 @@ private fun NewYearShow() {
             blasts += Blast(x, y, 70f * d, color)
             flash.floatValue = maxOf(flash.floatValue, 0.08f)
             sound(sounds.boom, x, 0.55f)
+            buzz(35, 140)
         }
 
         var nextRocket = 0.4f
@@ -1055,6 +1063,17 @@ fun WinterChooser() {
             Text("Przy 4 °C i mniej przy aucie: karta na Starcie i powiadomienie, gdy ruszasz", fontSize = 13.sp, color = C.Muted)
         }
         Switch(iceOn, { Store.setIceWarn(it) })
+    }
+    val vibe by Store.fireworksVibe.collectAsState()
+    Row(
+        Modifier.fillMaxWidth().clickable { Store.setFireworksVibe(!vibe) }.padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text("Wibracje przy wybuchach", fontSize = 15.sp, color = C.Text)
+            Text("Telefon drży przy każdej petardzie i fajerwerku", fontSize = 13.sp, color = C.Muted)
+        }
+        Switch(vibe, { Store.setFireworksVibe(it) })
     }
     val snd by Store.fireworksSound.collectAsState()
     Row(

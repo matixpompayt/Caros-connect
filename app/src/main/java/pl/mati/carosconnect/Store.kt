@@ -83,6 +83,8 @@ object Store {
     val newYearShown = MutableStateFlow(0)
     /** Dźwięk petard i fajerwerków. */
     val fireworksSound = MutableStateFlow(true)
+    /** Wibracje przy wybuchach petard i fajerwerków. */
+    val fireworksVibe = MutableStateFlow(true)
     /** Minimalny zasięg paliwa (km) – zapas przy planowaniu tankowania na trasie. */
     val minRange = MutableStateFlow(100)
     /** Notatka i zdjęcie do bieżącego miejsca parkowania. */
@@ -96,7 +98,7 @@ object Store {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     /** Klucze wspólne (nie należą do auta) – zostają przy usuwaniu pierwszego auta. */
-    private val GLOBAL = setOf("theme", "layout", "min_range", "park_log", "skip_pair", "winter", "ice_warn", "new_year_shown", "fireworks_sound")
+    private val GLOBAL = setOf("theme", "layout", "min_range", "park_log", "skip_pair", "winter", "ice_warn", "new_year_shown", "fireworks_sound", "fireworks_vibe")
 
     fun init(ctx: Context) {
         if (sp != null) return
@@ -112,6 +114,7 @@ object Store {
         iceWarn.value = gp.getBoolean("ice_warn", true)
         newYearShown.value = gp.getInt("new_year_shown", 0)
         fireworksSound.value = gp.getBoolean("fireworks_sound", true)
+        fireworksVibe.value = gp.getBoolean("fireworks_vibe", true)
         minRange.value = gp.getInt("min_range", 100)
         skippedPairing.value = gp.getBoolean("skip_pair", false)
         loadCar(Garage.prefs(ctx, "parking"))
@@ -200,6 +203,11 @@ object Store {
     fun setNewYearShown(v: Int) {
         newYearShown.value = v
         g?.edit()?.putInt("new_year_shown", v)?.apply()
+    }
+
+    fun setFireworksVibe(v: Boolean) {
+        fireworksVibe.value = v
+        g?.edit()?.putBoolean("fireworks_vibe", v)?.apply()
     }
 
     fun setFireworksSound(v: Boolean) {
