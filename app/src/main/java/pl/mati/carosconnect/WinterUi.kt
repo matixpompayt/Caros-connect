@@ -416,10 +416,11 @@ fun FrostOverlay() {
     var minute by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(60_000); minute++ } }
     val t = remember(weather, minute) { Winter.carTemp() }
-    var cold by remember { mutableStateOf(false) }
+    // szron od 0 °C w dół – im zimniej, tym większy (0 °C mały, od −8 °C pełny); powyżej zera znika
+    var cold by remember { mutableStateOf<Float?>(null) }
     LaunchedEffect(t) {
-        val v = t ?: return@LaunchedEffect
-        if (v <= 0) cold = true else if (v >= 2) cold = false
+        val v = t?.toFloat() ?: return@LaunchedEffect
+        cold = if (v <= 0f) 0.75f + 0.55f * ((-v).coerceIn(0f, 8f) / 8f) else null
     }
     val previewUntil by Frost.previewUntil.collectAsState()
     var preview by remember { mutableStateOf(false) }
@@ -428,13 +429,14 @@ fun FrostOverlay() {
         preview = left > 0
         if (left > 0) { delay(left); preview = false }
     }
-    val on = mode != "off" && (cold || preview)
+    val on = mode != "off" && (cold != null || preview)
     SideEffect { Frost.on = on }
-    AnimatedVisibility(on, enter = fadeIn(tween(4000)), exit = fadeOut(tween(4000))) { FrostLayer() }
+    val grow by androidx.compose.animation.core.animateFloatAsState(cold ?: 1.1f, tween(6000), label = "frost")
+    AnimatedVisibility(on, enter = fadeIn(tween(4000)), exit = fadeOut(tween(4000))) { FrostLayer(grow) }
 }
 
 @Composable
-private fun FrostLayer() {
+private fun FrostLayer(grow: Float) {
     val density = LocalDensity.current.density
     val sizePx = (170 * density).toInt()
     val tex by produceState<ImageBitmap?>(null, sizePx) {
@@ -449,7 +451,7 @@ private fun FrostLayer() {
         Frost.wipes.removeAll { System.currentTimeMillis() - it.t >= Frost.REGROW_MS }
     }
     val img = tex ?: return
-    Frost.radiusPx = sizePx.toFloat()
+    Frost.radiusPx = sizePx * grow
     val wipeR = 30 * density
     Canvas(
         Modifier.fillMaxSize()
@@ -459,10 +461,12 @@ private fun FrostLayer() {
         val now = clock
         val w = size.width
         val h = size.height
-        drawImage(img)
-        withTransform({ scale(-1f, 1f, pivot = Offset(w / 2, h / 2)) }) { drawImage(img) }
-        withTransform({ scale(1f, -1f, pivot = Offset(w / 2, h / 2)) }) { drawImage(img) }
-        withTransform({ scale(-1f, -1f, pivot = Offset(w / 2, h / 2)) }) { drawImage(img) }
+        val c = Offset(w / 2, h / 2)
+        // cztery rogi (lustrzane odbicia), każdy powiększony od swojego narożnika
+        withTransform({ scale(grow, grow, pivot = Offset.Zero) }) { drawImage(img) }
+        withTransform({ scale(-1f, 1f, pivot = c); scale(grow, grow, pivot = Offset.Zero) }) { drawImage(img) }
+        withTransform({ scale(1f, -1f, pivot = c); scale(grow, grow, pivot = Offset.Zero) }) { drawImage(img) }
+        withTransform({ scale(-1f, -1f, pivot = c); scale(grow, grow, pivot = Offset.Zero) }) { drawImage(img) }
         for (wp in Frost.wipes) {
             val age = (now - wp.t).toFloat() / Frost.REGROW_MS
             if (age >= 1f) continue
