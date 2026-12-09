@@ -87,7 +87,7 @@ class MainActivity : ComponentActivity(), Actions {
             // zima: podgląd dotyku na całym ekranie (ścieranie szronu palcem), bez zabierania go aplikacji
             androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.frostWipe()) {
                 ParkApp(perms.value, this@MainActivity)
-                // zima: szron w rogach, lampki u góry, fajerwerki o północy, śnieg nad wszystkim
+                // zima: szron w rogach (mróz), lampki u góry, petardy i fajerwerki w Nowy Rok, śnieg nad wszystkim
                 FrostOverlay()
                 ChristmasLights()
                 FireworksOverlay()
@@ -104,6 +104,8 @@ class MainActivity : ComponentActivity(), Actions {
         startIfCarConnected()
         refreshFromCar()
         Guard.sync(this)
+        // noworoczny pokaz przy pierwszym otwarciu w nowym roku
+        Winter.tick()
         // komendy, które czekały na internet
         lifecycleScope.launch { Outbox.flushAsync(this@MainActivity) }
         Updater.init(this)

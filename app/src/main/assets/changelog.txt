@@ -2,6 +2,14 @@
 # "## next" = wersja w przygotowaniu: GitHub Actions przy budowaniu wstawia numer wersji i datę.
 # Pierwsza linia pod nagłówkiem = tytuł, linie z "- " = punkty.
 
+## next
+Zima: szron i Nowy Rok
+- Szron w rogach ekranu tylko przy 0 °C i mrozie przy aucie – narasta powoli, znika od +2 °C
+- Nowy Rok po nowemu: petardy z palącym się lontem, huk z błyskiem i falą uderzeniową, iskry, strzępy czerwonego papieru, dym, drżenie ekranu, taśmy petard i fajerwerki w tle
+- Dźwięki huków i wystrzałów (nie w czasie jazdy), można wyłączyć w Ustawienia → Wygląd → Zima
+- Pokaz raz w roku: o północy 1 stycznia, a jeśli aplikacja była wtedy zamknięta – przy pierwszym otwarciu po Nowym Roku
+- Dotknij, aby zamknąć; w ustawieniach podgląd „Pokaż petardy” i „Pokaż szron”
+
 ## 2.0-beta.39 · 2026-12-07
 Cała zima jak w radiu ❄
 - Śnieg pada w całej aplikacji; gdy telefon jedzie w aucie, leci w ekran jak na szybę – im szybciej, tym mocniej
