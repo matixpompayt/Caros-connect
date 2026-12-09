@@ -2,6 +2,13 @@
 # "## next" = wersja w przygotowaniu: GitHub Actions przy budowaniu wstawia numer wersji i datę.
 # Pierwsza linia pod nagłówkiem = tytuł, linie z "- " = punkty.
 
+## next
+Pogoda na ekranie
+- Śnieg pada tylko wtedy, gdy w pogodzie jest śnieg – gęstość według pogody
+- Deszcz: krople na szybie – większe spływają i zbierają mniejsze; w jeździe pęd powietrza spycha je do góry i na boki; zetrzyj palcem
+- Burza z błyskawicami, mgła przy dole ekranu, słońce z promieniami i odblaskiem w dzień, gwiazdy i spadająca gwiazda w pogodną noc (ciemny motyw)
+- Cały rok, według pogody tam, gdzie jest telefon (odświeżane co 15 min); Ustawienia → Wygląd → Pogoda na ekranie (przełącznik i podgląd)
+
 ## 2.0-beta.43 · 2026-12-09
 Zima
 - Wibracje przy wybuchach w noworocznym pokazie: mocne przy petardzie, krótkie przy taśmie, średnie przy fajerwerku; można wyłączyć w Ustawienia → Wygląd → Zima

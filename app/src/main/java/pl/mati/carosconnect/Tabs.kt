@@ -995,6 +995,7 @@ fun SettingsTab(perms: Perms, actions: Actions, onPickCar: () -> Unit, onUnpair:
         ToggleRow("Numery domów na mapie", "Widoczne po mocnym przybliżeniu (poziom ulic)", nums) { CarMapStyle.setHouseNumbersPref(it) }
     }
     MapThemeChooser()
+    WeatherFxChooser()
     WinterChooser()
     run {
         val real by CarMapStyle.realBuildings.collectAsState()

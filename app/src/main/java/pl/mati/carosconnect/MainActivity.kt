@@ -88,6 +88,7 @@ class MainActivity : ComponentActivity(), Actions {
             androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.frostWipe()) {
                 ParkApp(perms.value, this@MainActivity)
                 // zima: szron w rogach (mróz), lampki u góry, petardy i fajerwerki w Nowy Rok, śnieg nad wszystkim
+                WeatherFxOverlay()
                 FrostOverlay()
                 ChristmasLights()
                 FireworksOverlay()
@@ -106,6 +107,7 @@ class MainActivity : ComponentActivity(), Actions {
         Guard.sync(this)
         // noworoczny pokaz przy pierwszym otwarciu w nowym roku
         Winter.tick()
+        PhoneWeather.refresh(this)
         // komendy, które czekały na internet
         lifecycleScope.launch { Outbox.flushAsync(this@MainActivity) }
         Updater.init(this)

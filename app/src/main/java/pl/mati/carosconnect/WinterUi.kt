@@ -194,8 +194,11 @@ fun WinterSnow() {
     LaunchedEffect(mode) {
         while (true) { Winter.tick(); delay(60_000 - System.currentTimeMillis() % 60_000 + 200) }
     }
-    val on by Winter.active.collectAsState()
-    if (!on) return
+    // pada tylko wtedy, gdy w pogodzie jest śnieg (albo podgląd z ustawień); gęstość wg pogody
+    val sky = skyNow()
+    val power = if (sky.fx == Sky.Fx.SNOW) sky.power else 0f
+    if (power <= 0f) return
+    val pw by androidx.compose.runtime.rememberUpdatedState(power)
     val flakes = remember { Array(75) { Flake() } }
     var area by remember { mutableStateOf(IntSize.Zero) }
     val tick = remember { mutableIntStateOf(0) }
@@ -247,7 +250,9 @@ fun WinterSnow() {
     }
     Canvas(Modifier.fillMaxSize().onSizeChanged { area = it }) {
         @Suppress("UNUSED_EXPRESSION") tick.intValue
-        for (p in flakes) {
+        val n = (75 * (0.3f + 0.7f * pw)).toInt().coerceAtMost(75)
+        for (i in 0 until n) {
+            val p = flakes[i]
             if (p.sx.isNaN()) continue
             val z = p.z.toFloat()
             val r = ((0.8f + p.size) * dp / z).coerceAtMost(7f * dp)
@@ -347,6 +352,8 @@ fun Modifier.frostWipe(): Modifier = this.pointerInput(Unit) {
     awaitPointerEventScope {
         while (true) {
             val e = awaitPointerEvent(PointerEventPass.Initial)
+            // krople deszczu na szybie też da się zetrzeć
+            if (WetGlass.on) e.changes.forEach { if (it.pressed) WetGlass.touch(it.position) }
             if (!Frost.on) continue
             e.changes.forEach { if (it.pressed) Frost.record(it.position) }
         }
@@ -1026,7 +1033,7 @@ fun WinterChooser() {
         fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = C.Text, modifier = Modifier.padding(top = 4.dp),
     )
     Text(
-        "Śnieg w całej aplikacji (w jeździe leci jak na szybę), zaśnieżona mapa i auto, czapy śniegu, lampki, sanie nad mapą, odliczanie. " +
+        "Zaśnieżona mapa i auto, czapy śniegu, lampki, sanie nad mapą, odliczanie. " +
             "Szron w rogach przy 0 °C i mrozie przy aucie (zetrzyj palcem). Petardy i fajerwerki w Nowy Rok – raz: o północy albo przy pierwszym otwarciu aplikacji po 1 stycznia",
         fontSize = 13.sp, color = C.Muted,
     )

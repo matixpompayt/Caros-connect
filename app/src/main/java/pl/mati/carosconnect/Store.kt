@@ -83,6 +83,8 @@ object Store {
     val newYearShown = MutableStateFlow(0)
     /** Dźwięk petard i fajerwerków. */
     val fireworksSound = MutableStateFlow(true)
+    /** Pogoda na ekranie: śnieg, deszcz, burza, mgła, słońce, gwiazdy – wg pogody przy telefonie. */
+    val weatherFx = MutableStateFlow(true)
     /** Wibracje przy wybuchach petard i fajerwerków. */
     val fireworksVibe = MutableStateFlow(true)
     /** Minimalny zasięg paliwa (km) – zapas przy planowaniu tankowania na trasie. */
@@ -98,7 +100,7 @@ object Store {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     /** Klucze wspólne (nie należą do auta) – zostają przy usuwaniu pierwszego auta. */
-    private val GLOBAL = setOf("theme", "layout", "min_range", "park_log", "skip_pair", "winter", "ice_warn", "new_year_shown", "fireworks_sound", "fireworks_vibe")
+    private val GLOBAL = setOf("theme", "layout", "min_range", "park_log", "skip_pair", "winter", "ice_warn", "new_year_shown", "fireworks_sound", "fireworks_vibe", "weather_fx")
 
     fun init(ctx: Context) {
         if (sp != null) return
@@ -114,6 +116,7 @@ object Store {
         iceWarn.value = gp.getBoolean("ice_warn", true)
         newYearShown.value = gp.getInt("new_year_shown", 0)
         fireworksSound.value = gp.getBoolean("fireworks_sound", true)
+        weatherFx.value = gp.getBoolean("weather_fx", true)
         fireworksVibe.value = gp.getBoolean("fireworks_vibe", true)
         minRange.value = gp.getInt("min_range", 100)
         skippedPairing.value = gp.getBoolean("skip_pair", false)
@@ -208,6 +211,11 @@ object Store {
     fun setFireworksVibe(v: Boolean) {
         fireworksVibe.value = v
         g?.edit()?.putBoolean("fireworks_vibe", v)?.apply()
+    }
+
+    fun setWeatherFx(v: Boolean) {
+        weatherFx.value = v
+        g?.edit()?.putBoolean("weather_fx", v)?.apply()
     }
 
     fun setFireworksSound(v: Boolean) {
