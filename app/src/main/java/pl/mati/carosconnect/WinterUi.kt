@@ -567,7 +567,7 @@ fun SleighOverlay(modifier: Modifier) {
 private fun sleighPos(t: Float, area: IntSize): Pair<Float, Float> {
     val w = area.width.toFloat()
     val h = area.height.toFloat()
-    return (-0.25f * w + t * 1.5f * w) to (h * 0.2f - sin(t * PI.toFloat()) * h * 0.08f + sin(t * 30f) * 3f)
+    return (-0.25f * w + t * 1.5f * w) to (h * 0.44f - sin(t * PI.toFloat()) * h * 0.06f + sin(t * 30f) * 3f) // środek mapy – u góry zasłaniały go karty
 }
 
 /** Sanie, Mikołaj i dwa renifery (lecą w prawo), w jednostkach 160 × 50. */
