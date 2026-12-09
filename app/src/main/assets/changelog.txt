@@ -2,7 +2,7 @@
 # "## next" = wersja w przygotowaniu: GitHub Actions przy budowaniu wstawia numer wersji i datę.
 # Pierwsza linia pod nagłówkiem = tytuł, linie z "- " = punkty.
 
-## next
+## 2.0-beta.43 · 2026-12-09
 Zima
 - Wibracje przy wybuchach w noworocznym pokazie: mocne przy petardzie, krótkie przy taśmie, średnie przy fajerwerku; można wyłączyć w Ustawienia → Wygląd → Zima
 
