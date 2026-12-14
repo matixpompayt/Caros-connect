@@ -996,6 +996,7 @@ fun SettingsTab(perms: Perms, actions: Actions, onPickCar: () -> Unit, onUnpair:
     }
     MapThemeChooser()
     WeatherFxChooser()
+    EventChooser()
     WinterChooser()
     run {
         val real by CarMapStyle.realBuildings.collectAsState()

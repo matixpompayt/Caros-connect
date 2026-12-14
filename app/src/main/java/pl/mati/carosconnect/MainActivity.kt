@@ -65,6 +65,7 @@ class MainActivity : ComponentActivity(), Actions {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Store.init(this)
+        Events.start(EventsHost(this))
         Changelog.init(this)
         RadioReport.init(this)
         Notifs.channels(this)
@@ -89,10 +90,13 @@ class MainActivity : ComponentActivity(), Actions {
                 ParkApp(perms.value, this@MainActivity)
                 // zima: szron w rogach (mróz), lampki u góry, petardy i fajerwerki w Nowy Rok, śnieg nad wszystkim
                 WeatherFxOverlay()
+                // eventy: spadające emoji, ozdoby, życzenia
+                EventFxOverlay()
                 FrostOverlay()
                 ChristmasLights()
                 FireworksOverlay()
                 WinterSnow()
+                EventBanner()
                 SplashOverlay()
             }
         }

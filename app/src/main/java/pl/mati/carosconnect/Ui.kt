@@ -261,9 +261,12 @@ fun ParkApp(perms: Perms, actions: Actions) {
     val gSpec by GlassTheme.spec.collectAsState()
     val light = when (themeMode) { "light" -> true; "dark" -> false; "glass" -> GlassTheme.isLight(gSpec, sysDark); else -> !sysDark }
     // kolor akcentu wybrany w telefonie albo z auta (wspólny wygląd)
-    val lookAcc by LookSync.accent.collectAsState()
+    val lookAccRaw by LookSync.accent.collectAsState()
+    // event (Walentynki, Halloween…) na chwilę zmienia akcent
+    val evAcc = eventAccent()
+    val lookAcc = evAcc?.toArgb() ?: lookAccRaw
     val target = when {
-        glass -> GlassTheme.pal(light, gSpec.accent?.let { Color(it) } ?: GlassState.autoAccent ?: GlassTheme.DEFAULT_ACCENT)
+        glass -> GlassTheme.pal(light, evAcc ?: gSpec.accent?.let { Color(it) } ?: GlassState.autoAccent ?: GlassTheme.DEFAULT_ACCENT)
         light -> lookAcc?.let { C.LIGHT.copy(accent = GlassTheme.accentFor(Color(it), true)) } ?: C.LIGHT
         else -> lookAcc?.let { C.DARK.copy(accent = Color(it)) } ?: C.DARK
     }
@@ -606,6 +609,7 @@ private fun ParkingTab(perms: Perms, actions: Actions, layout: String, onPickCar
         if (!perms.allOk || car == null) SetupCard(perms, actions, car) { onPickCar() }
         // zima: „Uwaga, ślisko” i odliczanie do Świąt / Sylwestra
         WinterStartCard()
+        EventStartCard()
 
         TripPlanCard()
         val iv by LiveFeed.interval.collectAsState()

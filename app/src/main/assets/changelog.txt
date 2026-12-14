@@ -2,6 +2,14 @@
 # "## next" = wersja w przygotowaniu: GitHub Actions przy budowaniu wstawia numer wersji i datę.
 # Pierwsza linia pod nagłówkiem = tytuł, linie z "- " = punkty.
 
+## next
+Eventy
+- Eventy jak w CAR OS – ten sam plik na GitHubie, nowe eventy przychodzą same raz dziennie
+- 39 eventów: Trzech Króli, tłusty czwartek (licznik pączków), Walentynki, Dzień Kobiet, wiosna, prima aprilis, Wielkanoc, śmigus-dyngus, majówka, Dzień Matki, Dzień Dziecka (balony do przebijania), Noc Świętojańska, wakacje, Perseidy, Halloween, Wszystkich Świętych, 11 listopada, Andrzejki (wosk), Mikołajki (prezent) i inne
+- Wyzwalane: pierwszy śnieg, sezon oponiarski, okrągły przebieg, pierwsza jazda w roku; osobiste: urodziny, imieniny, urodziny auta, rocznica zakupu, rocznica z CAR OS
+- Spadające emoji, ozdoby, wybuch przy starcie, kolor akcentu, lampki w kolorach eventu, życzenia; karta eventu z odliczaniem na Starcie
+- Ustawienia → Wygląd → Eventy: wszystkie i każdy osobno, podgląd, kolor akcentu, Twoje daty
+
 ## 2.0-beta.46 · 2026-12-13
 Poprawki
 - Aplikacja nie wyłącza się już w pogodną noc – spadająca gwiazda na końcu przelotu dawała ujemną przezroczystość

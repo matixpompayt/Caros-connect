@@ -120,13 +120,13 @@ object Winter {
      */
     fun tick() {
         val c = Calendar.getInstance()
-        active.value = when (Store.winter.value) {
+        active.value = if (!Events.enabled("zima")) false else when (Store.winter.value) {
             "on" -> true
             "off" -> false
             else -> inSeason(c)
         }
         val y = c.get(Calendar.YEAR)
-        if (Store.winter.value != "off" && y >= 2027 && c.get(Calendar.MONTH) == Calendar.JANUARY &&
+        if (Store.winter.value != "off" && Events.enabled("nowy-rok") && y >= 2027 && c.get(Calendar.MONTH) == Calendar.JANUARY &&
             Store.newYearShown.value < y && (!DriveService.running || DriveService.speedKmh <= 5)
         ) {
             Store.setNewYearShown(y)
@@ -354,6 +354,8 @@ fun Modifier.frostWipe(): Modifier = this.pointerInput(Unit) {
             val e = awaitPointerEvent(PointerEventPass.Initial)
             // krople deszczu na szybie też da się zetrzeć
             if (WetGlass.on) e.changes.forEach { if (it.pressed) WetGlass.touch(it.position) }
+            // przebijanie balonów (eventy)
+            if (EventTouch.on) e.changes.forEach { if (it.pressed && !it.previousPressed) EventTouch.touch(it.position) }
             if (!Frost.on) continue
             e.changes.forEach { if (it.pressed) Frost.record(it.position) }
         }
@@ -484,7 +486,8 @@ private val BULBS = listOf(Color(0xFFFF3B30), Color(0xFFFFCC00), Color(0xFF34C75
 @Composable
 fun ChristmasLights() {
     val on by Winter.active.collectAsState()
-    if (!on) return
+    // poza zimą – lampki eventu w jego kolorach
+    val bulbs = if (on) BULBS else eventLights() ?: return
     var phase by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(750); phase++ } }
     Canvas(Modifier.fillMaxWidth().statusBarsPadding().height(4.dp)) {
@@ -507,7 +510,7 @@ fun ChristmasLights() {
             while (x < x1 - step / 3) {
                 val t = (x - x0) / (x1 - x0)
                 val y = baseY + sag * 4 * t * (1 - t)
-                val col = BULBS[idx % BULBS.size]
+                val col = bulbs[idx % bulbs.size]
                 val lit = (idx + ph) % 3 != 0
                 drawRect(Color(0xFF3A4A3A), Offset(x - 1.6f * dp, y), Size(3.2f * dp, 3f * dp))
                 val c = Offset(x, y + 6.5f * dp)
