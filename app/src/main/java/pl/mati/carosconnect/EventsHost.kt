@@ -160,7 +160,7 @@ fun EventChooser() {
             )
         }
     }
-    val sorted = all.sortedWith(compareBy({ !Events.isOn(it) }, { it.isTrigger }, { Events.daysTo(it) ?: 999 }))
+    val sorted = all.sortedWith(compareBy({ !Events.isOn(it) }, { it.isTrigger }, { Events.daysTo(it) ?: 9999L }))
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("Wszystkie eventy (${sorted.size})", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = C.Text, modifier = Modifier.weight(1f))
         Text(if (showAll) "Zwiń" else "Pokaż", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = C.Accent,

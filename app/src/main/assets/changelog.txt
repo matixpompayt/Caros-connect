@@ -2,6 +2,10 @@
 # "## next" = wersja w przygotowaniu: GitHub Actions przy budowaniu wstawia numer wersji i datę.
 # Pierwsza linia pod nagłówkiem = tytuł, linie z "- " = punkty.
 
+## next
+Poprawki
+- Ustawienia nie wyłączają już aplikacji – sortowanie listy eventów mieszało dwa typy liczb
+
 ## 2.0-beta.47 · 2026-12-14
 Eventy
 - Eventy jak w CAR OS – ten sam plik na GitHubie, nowe eventy przychodzą same raz dziennie
