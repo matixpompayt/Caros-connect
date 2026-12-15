@@ -1,5 +1,6 @@
 package pl.mati.carosconnect
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.mutableIntStateOf
 import android.content.Intent
 import androidx.compose.material.icons.rounded.WarningAmber
@@ -881,8 +882,33 @@ fun SettingsTab(perms: Perms, actions: Actions, onPickCar: () -> Unit, onUnpair:
     val bkCar by CarData.backupCar.collectAsState()
     var restoreAsk by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
+    val page by SettingsNav.page.collectAsState()
+    BackHandler(enabled = page != null) { SettingsNav.page.value = null }
 
-    Label("Połączenie")
+    // strona główna: wyszukiwarka, aktualizacja na górze, kategorie
+    if (page == null) {
+        val upd by Updater.state.collectAsState()
+        SettingsHome { id ->
+            when (id) {
+                "conn" -> pairing?.let { "Połączono: ${it.car ?: "CAR OS"}" + (car?.let { c -> " · $c" } ?: "") } ?: "Niepołączono – zeskanuj kod z radia"
+                "notif" -> listOfNotNull("serwis".takeIf { nService }, "mróz".takeIf { nFrost }).joinToString(", ").ifEmpty { "Wyłączone" }
+                "backup" -> if (bkTime > 0) "Kopia z ${whenText(bkTime)}" else "Brak kopii"
+                "app" -> "Wersja ${BuildConfig.VERSION_NAME}" + when (val u = upd) {
+                    is Updater.State.Available -> " · dostępna ${u.name}"
+                    Updater.State.UpToDate -> " · najnowsza"
+                    else -> ""
+                }
+                "look" -> "Motyw, mapa, pogoda na ekranie, eventy, zima"
+                "trips" -> "Zasięg, paliwo, ceny"
+                "live" -> "Pozycja auta, fotoradary, korki"
+                else -> ""
+            }
+        }
+        return
+    }
+    SettingsPageHeader(SettingsNav.title(page))
+
+    if (page == "conn") {
     CarsSettingItem(actions)
     SettingItem(
         Icons.Rounded.QrCode2, "Połączenie z CAR OS",
@@ -892,12 +918,15 @@ fun SettingsTab(perms: Perms, actions: Actions, onPickCar: () -> Unit, onUnpair:
         if (!perms.bt) actions.requestBt() else onPickCar()
     }
     SettingItem(Icons.Rounded.PlayCircle, "Autostart (Xiaomi)", "Włącz, żeby aplikacja budziła się po połączeniu z autem") { actions.openAutostart() }
+    }
 
+    if (page == "live") {
     LiveSection()
     CamSamSection()
     TrafficKeySection()
+    }
 
-    Label("Planowanie tras", Modifier.padding(top = 6.dp))
+    if (page == "trips") {
     run {
         val minR by Store.minRange.collectAsState()
         Column(
@@ -939,8 +968,9 @@ fun SettingsTab(perms: Perms, actions: Actions, onPickCar: () -> Unit, onUnpair:
         }
     }
     TankerkoenigSection()
+    }
 
-    Label("Powiadomienia", Modifier.padding(top = 6.dp))
+    if (page == "notif") {
     ToggleRow("Przypomnienia serwisowe", "Olej, przegląd, ubezpieczenie – z danych CAR OS", nService) { CarData.setNotifService(it) }
     val nLive by CarData.notifLive.collectAsState()
     ToggleRow(
@@ -985,8 +1015,9 @@ fun SettingsTab(perms: Perms, actions: Actions, onPickCar: () -> Unit, onUnpair:
         }
         if (txt.isNotBlank()) Text(txt, fontSize = 13.sp, color = C.Muted, modifier = Modifier.padding(horizontal = 4.dp))
     }
+    }
 
-    Label("Wygląd", Modifier.padding(top = 6.dp))
+    if (page == "look") {
     LayoutChooser()
     ThemeChooser()
     LookSyncSection()
@@ -1002,12 +1033,10 @@ fun SettingsTab(perms: Perms, actions: Actions, onPickCar: () -> Unit, onUnpair:
         val real by CarMapStyle.realBuildings.collectAsState()
         ToggleRow("Realistyczne budynki", "Domy, bloki, hale i wieżowce z oknami i dachami (wieczorem świecą okna)", real) { CarMapStyle.setRealBuildings(it) }
     }
+    }
 
-    Label("Widżety", Modifier.padding(top = 6.dp))
-    WidgetsSection()
+    if (page == "widgets") WidgetsSection()
 
-    RadioReportCard()
-    Label("Kopia ustawień CAR OS", Modifier.padding(top = 6.dp))
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         val text = CarData.backupText()
@@ -1018,6 +1047,7 @@ fun SettingsTab(perms: Perms, actions: Actions, onPickCar: () -> Unit, onUnpair:
         }
         Toast.makeText(ctx, if (ok) "Zapisano kopię do pliku" else "Nie udało się zapisać", Toast.LENGTH_SHORT).show()
     }
+    if (page == "backup") {
     Card {
         Text(
             if (bkTime > 0) "Kopia z ${whenText(bkTime)}" else "Brak kopii",
@@ -1047,8 +1077,13 @@ fun SettingsTab(perms: Perms, actions: Actions, onPickCar: () -> Unit, onUnpair:
         }
     }
 
-    Label("Aplikacja", Modifier.padding(top = 6.dp))
+    RadioReportCard()
+    }
+
     var changelog by remember { mutableStateOf(false) }
+    if (page == "app") {
+    // aktualizacja na samej górze strony
+    UpdateItem()
     val evs by EventLog.events.collectAsState()
     SettingItem(
         Icons.Rounded.Insights, "Dziennik zdarzeń",
@@ -1057,8 +1092,8 @@ fun SettingsTab(perms: Perms, actions: Actions, onPickCar: () -> Unit, onUnpair:
     ) { LogPage.show() }
     SettingItem(Icons.Rounded.NewReleases, "Co nowego", "Lista zmian w kolejnych wersjach") { changelog = true }
     if (changelog) ChangelogSheet { changelog = false }
-    UpdateItem()
     Text("CAR OS Connect ${BuildConfig.VERSION_NAME}", fontSize = 12.sp, color = C.Muted, modifier = Modifier.padding(top = 4.dp))
+    }
 
     if (restoreAsk) AlertDialog(
         onDismissRequest = { restoreAsk = false },
