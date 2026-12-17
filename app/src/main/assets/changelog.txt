@@ -2,6 +2,11 @@
 # "## next" = wersja w przygotowaniu: GitHub Actions przy budowaniu wstawia numer wersji i datę.
 # Pierwsza linia pod nagłówkiem = tytuł, linie z "- " = punkty.
 
+## next
+Sklep do radia
+- Auto → Aplikacje w radiu: sklep CAR OS w telefonie – polecane do auta, dodatki i wyszukiwanie w F-Droid
+- „Zainstaluj w radiu” – radio pobiera apkę i otwiera instalator przy najbliższym włączeniu
+
 ## 2.0-beta.49 · 2026-12-15
 Nowe ustawienia
 - Ustawienia po nowemu: wyszukiwarka na górze, kafelki kategorii z kolorowymi ikonami (Połączenie i auta, Na żywo, Trasy i paliwo, Powiadomienia, Wygląd, Widżety, Kopia, Aplikacja), każda na swojej stronie z przyciskiem wstecz

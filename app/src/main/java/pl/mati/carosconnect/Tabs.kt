@@ -246,6 +246,12 @@ fun CarTab(actions: Actions) {
         Text("Brak – dodaj gwiazdką przy wyszukanym miejscu albo udostępniając miejsce z Map Google.", fontSize = 14.sp, color = C.Muted)
     }
     favs.forEach { f -> FavRow(f) }
+
+    // sklep z aplikacjami do radia
+    var storeOpen by remember { mutableStateOf(false) }
+    Label("Aplikacje w radiu", Modifier.padding(top = 6.dp))
+    RadioStoreCard { storeOpen = true }
+    if (storeOpen) RadioStoreSheet { storeOpen = false }
 }
 
 @Composable
