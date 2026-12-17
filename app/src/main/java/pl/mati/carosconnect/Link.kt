@@ -48,6 +48,8 @@ object Link {
         val acks: List<Proto.Ack> = emptyList(),
         /** Ostatnia mila: cel trasy przy zaparkowaniu (nazwa, lat, lon, metry od auta, czas postoju). */
         val lastMile: LastMile.Offer? = null,
+        /** Nagrania z ADAS do pobrania z radia w sieci hotspotu ([Proto.Msg.CLIP]). */
+        val clips: List<JSONObject> = emptyList(),
     )
 
     private const val PREFIX = "#caros1."
@@ -182,6 +184,7 @@ object Link {
         var nack: Pair<String, Long>? = null
         val acks = ArrayList<Proto.Ack>()
         var lastMile: LastMile.Offer? = null
+        val clips = ArrayList<JSONObject>()
         val parts = HashMap<String, Array<String?>>()
         val meta = HashMap<String, Pair<Long, String>>()
         val repParts = HashMap<String, Array<String?>>()
@@ -224,6 +227,7 @@ object Link {
                                 Proto.ackFrom(m)?.let { acks += it }
                             }
                             Proto.Msg.ACK -> Proto.ackFrom(m)?.let { acks += it }
+                            Proto.Msg.CLIP -> clips += m
                             "live" -> {
                                 val l = CarData.Live(m.getDouble("lat"), m.getDouble("lon"), m.optInt("spd"), m.optInt("brg"), m.getLong("t"), m.optBoolean("m", true))
                                 if (live == null || l.time >= live!!.time) live = l
@@ -274,6 +278,6 @@ object Link {
             } catch (_: Exception) {
             }
         }
-        return Inbox(park, status, trips, backup, carIcon, live, report, stop, nack, acks, lastMile)
+        return Inbox(park, status, trips, backup, carIcon, live, report, stop, nack, acks, lastMile, clips)
     }
 }

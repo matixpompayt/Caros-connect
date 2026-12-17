@@ -80,6 +80,8 @@ object Sync {
                 }
                 inbox.backup?.let { (text, created, car) -> CarData.setBackup(text, created, car) }
                 inbox.report?.let { (text, t) -> RadioReport.save(ctx, text, t) }
+                // nagrania wysłane z radia – pobieranie startuje samo
+                if (inbox.clips.isNotEmpty()) try { Clips.offer(ctx, inbox.clips) } catch (_: Exception) {}
                 CarData.setLastSync(System.currentTimeMillis())
                 when {
                     Store.spot.value?.time != before -> "Pobrano nowe miejsce parkowania z CAR OS"

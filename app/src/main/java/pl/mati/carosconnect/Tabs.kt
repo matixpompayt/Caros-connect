@@ -156,6 +156,7 @@ fun CarTab(actions: Actions) {
     LastMileCard()
     LiveShareCard()
     OutboxCard()
+    CarClipsCard()
     val s = st
     if (s == null) {
         Card {
