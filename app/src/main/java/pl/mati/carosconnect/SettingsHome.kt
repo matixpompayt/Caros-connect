@@ -65,7 +65,7 @@ object SettingsNav {
 
     val cats = listOf(
         Cat("conn", Icons.Rounded.DirectionsCar, "Połączenie i auta", Color(0xFF0A84FF), "auto auta połączenie qr kod radio bluetooth autostart xiaomi garaż parowanie rozłącz"),
-        Cat("live", Icons.Rounded.Sensors, "Na żywo, CamSam i korki", Color(0xFF30D158), "pozycja na żywo udostępnianie camsam fotoradary korki ruch klucz api"),
+        Cat("live", Icons.Rounded.Sensors, "Na żywo i korki", Color(0xFF30D158), "pozycja na żywo udostępnianie korki ruch klucz api"),
         Cat("trips", Icons.Rounded.LocalGasStation, "Trasy i paliwo", Color(0xFFFF9F0A), "trasa planowanie zasięg paliwo stacja ceny diesel benzyna lpg tankerkoenig"),
         Cat("notif", Icons.Rounded.Notifications, "Powiadomienia", Color(0xFFFF453A), "powiadomienia serwis alarm akumulator ceny mróz szron praca grafik wyjazd"),
         Cat("look", Icons.Rounded.Palette, "Wygląd, pogoda i eventy", Color(0xFFBF5AF2), "wygląd motyw kolor akcent ciemny jasny glass mapa styl budynki pogoda śnieg deszcz słońce eventy święta zima urodziny"),

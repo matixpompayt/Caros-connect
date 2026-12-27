@@ -17,7 +17,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Dziennik zdarzeń telefonu: połączenia z radiem, parkowanie, CamSam, wysłane cele, pozycja na żywo, błędy.
+ * Dziennik zdarzeń telefonu: połączenia z radiem, parkowanie, wysłane cele, pozycja na żywo, błędy.
  * Do tego liczniki dzienne (statystyki): ile czego było każdego dnia – także rzeczy zbyt częste na wpis
  * (wiadomości do radia). Zapis do pliku z opóźnieniem, żeby nie pisać przy każdym zdarzeniu.
  */
@@ -26,7 +26,6 @@ object EventLog {
     enum class Cat(val label: String, val color: Long) {
         CAR("Auto i radio", 0xFF4FC3F7),
         PARK("Parkowanie", 0xFF66BB6A),
-        CAMSAM("CamSam", 0xFFFFA726),
         NAV("Cele i trasy", 0xFFBA68C8),
         LIVE("Pozycja na żywo", 0xFF26C6DA),
         SYNC("Połączenie", 0xFF90A4AE),
@@ -37,7 +36,6 @@ object EventLog {
     enum class Metric(val key: String, val label: String, val unit: String) {
         DRIVES("drives", "Połączenia z radiem", "razy"),
         PARKS("parks", "Zapisane parkowania", "razy"),
-        CAMSAM("camsam", "Ostrzeżenia CamSam", "ostrzeżeń"),
         NAV("nav", "Cele wysłane do auta", "celów"),
         OUT("out", "Wiadomości do radia", "wiadomości"),
         IN("in", "Dane z radia", "pobrań"),
@@ -200,8 +198,6 @@ object EventLog {
 
     // ---------- wpisy z wiadomości do radia (wszystko idzie przez Link.send) ----------
 
-    private var lastAlertKey = ""
-    private var lastAlertAt = 0L
 
     /** Wysłano do radia – licznik i wpis dla ważnych rodzajów. */
     fun onSent(o: JSONObject) {
@@ -215,21 +211,6 @@ object EventLog {
                 }
                 "fav" -> add(Cat.NAV, "Dodano do ulubionych w radiu: " + o.optString("n"))
                 "place_set" -> add(Cat.NAV, "Ustawiono adres " + (if (o.optString("slot") == "work") "pracy" else "domu") + " w radiu")
-                "alert" -> {
-                    val key = o.optString("title") + "|" + o.optString("text")
-                    val now = System.currentTimeMillis()
-                    if (key != lastAlertKey || now - lastAlertAt > 60_000) {
-                        bump(Metric.CAMSAM)
-                        add(Cat.CAMSAM, "Ostrzeżenie do radia: " + listOf(o.optString("title"), o.optString("text")).filter { it.isNotBlank() }.joinToString(" – ").take(120))
-                    }
-                    lastAlertKey = key
-                    lastAlertAt = now
-                }
-                "camsam_hud" -> if (o.optBoolean("alert") && o.has("icon")) {
-                    bump(Metric.CAMSAM)
-                    add(Cat.CAMSAM, "Ostrzeżenie z okienka CamSam" + o.optString("street").takeIf { it.isNotBlank() }?.let { " – $it" }.orEmpty())
-                }
-                "camsam" -> add(Cat.CAMSAM, o.optString("app").ifBlank { "CamSam" } + if (o.optBoolean("on")) " włączony – radio pokazuje znaczek" else " wyłączony")
                 "fuel_add" -> add(Cat.APP, "Tankowanie wysłane do radia")
                 "fuel_del" -> add(Cat.APP, "Usunięto tankowanie w radiu")
                 "fuel_tank" -> add(Cat.APP, "Pojemność baku wysłana do radia")

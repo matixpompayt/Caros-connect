@@ -135,7 +135,7 @@ fun EventLogPage(onBack: () -> Unit) {
     }
     Column {
         Text("Dziennik zdarzeń", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = C.Text)
-        Text("Co robiła aplikacja: połączenia z radiem, parkowanie, CamSam, wysłane cele, błędy", fontSize = 14.sp, color = C.Muted)
+        Text("Co robiła aplikacja: połączenia z radiem, parkowanie, wysłane cele, błędy", fontSize = 14.sp, color = C.Muted)
     }
 
     // ---------- statystyki ----------
@@ -306,7 +306,7 @@ private fun DayChart(m: EventLog.Metric, counters: Map<String, Map<String, Int>>
                 )
             }
         }
-        if (m == EventLog.Metric.OUT) Text("Przekaźnik przyjmuje ok. 250 wiadomości dziennie – ostrzeżenia CamSam są ograniczane, żeby się zmieścić.", fontSize = 12.sp, color = C.Muted)
+        if (m == EventLog.Metric.OUT) Text("Przekaźnik przyjmuje ok. 250 wiadomości dziennie.", fontSize = 12.sp, color = C.Muted)
     }
 }
 

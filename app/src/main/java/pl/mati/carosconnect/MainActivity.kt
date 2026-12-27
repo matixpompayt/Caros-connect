@@ -71,7 +71,6 @@ class MainActivity : ComponentActivity(), Actions {
         Notifs.channels(this)
         org.maplibre.android.MapLibre.getInstance(this)
         CarData.init(this)
-        CamSamRelay.init(this)
         LiveFeed.init(this)
         TripPlan.load(this)
         CarMapStyle.init(this)

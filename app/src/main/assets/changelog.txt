@@ -2,6 +2,12 @@
 # "## next" = wersja w przygotowaniu: GitHub Actions przy budowaniu wstawia numer wersji i datę.
 # Pierwsza linia pod nagłówkiem = tytuł, linie z "- " = punkty.
 
+## next
+CamSam usunięty
+- Usunięte wszystko od CamSam i Yanosika: ustawienia, odczyt powiadomień i okienka, wpisy w dzienniku
+- Aplikacja nie potrzebuje już dostępu do powiadomień ani usługi ułatwień dostępu
+- Fotoradary i odcinkowe pomiary pokazuje sam CAR OS w radiu (dane OpenStreetMap)
+
 ## 2.0-beta.51 · 2026-12-17
 Sklep do radia
 - Auto → Aplikacje w radiu: sklep CAR OS w telefonie – polecane do auta, dodatki i wyszukiwanie w F-Droid
