@@ -450,7 +450,6 @@ fun ParkApp(perms: Perms, actions: Actions) {
             dismissButton = { TextButton(onClick = { unpairAsk = false }) { Text("Anuluj") } },
         )
         share?.let { ShareDialog(it, actions) { Share.incoming.value = null } }
-        WhatsNewDialog()
         // „Udostępnij link” z alarmu „auto jedzie bez Ciebie”
         val askShare by Guard.askShare.collectAsState()
         if (askShare) LiveSharePicker { Guard.askShare.value = false }
@@ -462,6 +461,7 @@ fun ParkApp(perms: Perms, actions: Actions) {
             enter = androidx.compose.animation.EnterTransition.None,
             exit = androidx.compose.animation.ExitTransition.None,
         ) { WalkNavScreen(perms, actions, screenProgress()) }
+        NewsOverlay(hold = walking)
       }
     }
 }
@@ -1293,9 +1293,6 @@ fun ChangelogBody(e: Changelog.Entry) {
     }
 }
 
-/** Pełna lista zmian. */
-@Composable
-fun ChangelogDialog(onDismiss: () -> Unit) = ChangelogSheet(onDismiss)
 
 @Composable
 private fun ChangelogVersion(e: Changelog.Entry, badge: String?, badgeColor: Color) {
@@ -1312,19 +1309,6 @@ private fun ChangelogVersion(e: Changelog.Entry, badge: String?, badgeColor: Col
         }
         ChangelogBody(e)
     }
-}
-
-/** Okno po aktualizacji: co zostało wprowadzone w tej wersji. */
-@Composable
-fun WhatsNewDialog() {
-    val e by Changelog.whatsNew.collectAsState()
-    val entry = e ?: return
-    var all by remember { mutableStateOf(false) }
-    if (all) {
-        ChangelogSheet { all = false; Changelog.markSeen() }
-        return
-    }
-    WhatsNewSheet(entry, onAll = { all = true }) { Changelog.markSeen() }
 }
 
 @Composable

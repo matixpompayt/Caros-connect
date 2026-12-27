@@ -1087,7 +1087,6 @@ fun SettingsTab(perms: Perms, actions: Actions, onPickCar: () -> Unit, onUnpair:
     RadioReportCard()
     }
 
-    var changelog by remember { mutableStateOf(false) }
     if (page == "app") {
     // aktualizacja na samej górze strony
     UpdateItem()
@@ -1097,8 +1096,7 @@ fun SettingsTab(perms: Perms, actions: Actions, onPickCar: () -> Unit, onUnpair:
         "Statystyki i historia: jazdy, parkowanie, wysłane cele, błędy" +
             (evs.firstOrNull()?.let { " · ostatnio " + SimpleDateFormat("d.MM HH:mm", PL).format(Date(it.time)) } ?: ""),
     ) { LogPage.show() }
-    SettingItem(Icons.Rounded.NewReleases, "Co nowego", "Lista zmian w kolejnych wersjach") { changelog = true }
-    if (changelog) ChangelogSheet { changelog = false }
+    SettingItem(Icons.Rounded.NewReleases, "Co nowego", "Karty nowości i lista zmian") { Changelog.showAll() }
     SettingItem(Icons.Rounded.Celebration, "Przywitanie", "Pokaż od nowa: połączenie, zgody i wygląd") { Welcome.go(Welcome.HELLO) }
     Text("CAR OS Connect ${BuildConfig.VERSION_NAME}", fontSize = 12.sp, color = C.Muted, modifier = Modifier.padding(top = 4.dp))
     }

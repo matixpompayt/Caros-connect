@@ -2,6 +2,13 @@
 # "## next" = wersja w przygotowaniu: GitHub Actions przy budowaniu wstawia numer wersji i datę.
 # Pierwsza linia pod nagłówkiem = tytuł, linie z "- " = punkty.
 
+## next
+„Co nowego” jak w radiu
+- Po aktualizacji cały ekran z kartami: duża z animacją i dwie mniejsze, przycisk od razu otwiera nową funkcję
+- Po przeskoczeniu kilku wersji zobaczysz nowości ze wszystkich
+- Pełna lista zmian jest pod „Drobne zmiany i poprawki”
+- Otworzysz to też sam: Ustawienia → Aplikacja i aktualizacje → Co nowego
+
 ## 2.0-beta.54 · 2026-12-27
 Nowe przywitanie
 - Tak jak w radiu: „Cześć” w kilku językach, droga i Twoje auto, które odjeżdża po „Zaczynamy”

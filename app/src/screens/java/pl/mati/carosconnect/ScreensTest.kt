@@ -246,17 +246,18 @@ class ScreensTest {
         }
     }
 
-    @Test fun changelogSheet() {
-        Changelog.entries.value = listOf(
-            Changelog.Entry("2.0-beta.10", "23.11.2026", "Nowe „Wyślij do auta”", listOf("Trasa na mapie na cały ekran", "Panel do przeciągania jak na Start")),
-            Changelog.Entry("2.0-beta.9", "22.11.2026", "Modele aut w jakości studyjnej", listOf("Gładkie cieniowanie i odbicia lakieru")),
+    private fun news(from: Int, light: Boolean, list: Boolean) {
+        pal(light)
+        val e = listOf(
+            Changelog.Entry("2.0-beta.54", "2026-12-27", "Nowe przywitanie", listOf("Zgody jednym przyciskiem", "Po połączeniu pokazuje się Twoje auto 3D")),
+            Changelog.Entry("2.0-beta.52", "2026-12-27", "CamSam usunięty", listOf("Aplikacja nie potrzebuje już dostępu do powiadomień")),
         )
-        sheet { ChangelogSheet {} }
+        paparazzi.snapshot { CompositionLocalProvider(LocalInspectionMode provides true) { NewsScreen(Changelog.News(Highlights.ALL.drop(from), e), list) {} } }
     }
-
-    @Test fun whatsNewSheet() = sheet {
-        WhatsNewSheet(Changelog.Entry("2.0-beta.10", "23.11.2026", "Nowe „Wyślij do auta”", listOf("Trasa na mapie na cały ekran", "Panel do przeciągania jak na Start", "Duży przycisk „Nawiguj w aucie”")), {}) {}
-    }
+    @Test fun newsCards() = news(0, false, false)
+    @Test fun newsStore() = news(1, true, false)
+    @Test fun newsEvents() = news(3, false, false)
+    @Test fun newsList() = news(0, false, true)
 
     @Test fun addressPicker() = address(1f, null)
 

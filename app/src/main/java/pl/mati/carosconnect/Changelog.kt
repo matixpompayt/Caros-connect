@@ -14,8 +14,10 @@ object Changelog {
 
     val entries = MutableStateFlow<List<Entry>>(emptyList())
 
-    /** Wpis do pokazania po aktualizacji (null = nic). */
-    val whatsNew = MutableStateFlow<Entry?>(null)
+    /** Nowości do pokazania: karty i wpisy ze wszystkich wersji od ostatnio widzianej. [browse] = otwarte z Ustawień. */
+    data class News(val highlights: List<Highlights.Item>, val entries: List<Entry>, val browse: Boolean = false)
+
+    val whatsNew = MutableStateFlow<News?>(null)
 
     private var sp: SharedPreferences? = null
 
@@ -31,14 +33,27 @@ object Changelog {
             // pierwsza instalacja – bez okna, od teraz pokazujemy nowości po aktualizacjach
             p.edit().putInt("seen_code", BuildConfig.VERSION_CODE).apply()
         } else if (BuildConfig.VERSION_CODE > seen) {
-            whatsNew.value = list.firstOrNull { it.version == BuildConfig.VERSION_NAME } ?: list.firstOrNull()
-            if (whatsNew.value == null) markSeen()
+            // pierwszy raz w nowym wyglądzie: karty z ostatnich wersji, bo nikt ich jeszcze tak nie widział
+            val cards = if (p.getBoolean("cards", false)) Highlights.since(seen) else Highlights.ALL.take(3)
+            val fresh = entriesSince(list, seen)
+            if (cards.isEmpty() && fresh.isEmpty()) markSeen() else whatsNew.value = News(cards, fresh)
         }
     }
 
+    /** Wpisy nowsze niż wersja o kodzie [seen]; numer bety i versionCode rosną razem, więc różnica jest stała. */
+    private fun entriesSince(list: List<Entry>, seen: Int): List<Entry> {
+        fun beta(v: String) = Regex("""-beta\.(\d+)$""").find(v)?.groupValues?.get(1)?.toIntOrNull()
+        val mine = beta(BuildConfig.VERSION_NAME)
+        val out = if (mine != null) list.filter { e -> beta(e.version)?.let { it > mine - (BuildConfig.VERSION_CODE - seen) } == true } else emptyList()
+        return out.ifEmpty { list.take(1) }.take(12)
+    }
+
+    /** Ustawienia → Co nowego: wszystkie karty i cała historia. */
+    fun showAll() { whatsNew.value = News(Highlights.ALL, entries.value, browse = true) }
+
     fun markSeen() {
         whatsNew.value = null
-        sp?.edit()?.putInt("seen_code", BuildConfig.VERSION_CODE)?.apply()
+        sp?.edit()?.putInt("seen_code", BuildConfig.VERSION_CODE)?.putBoolean("cards", true)?.apply()
     }
 
     /** „## 1.12 · 2026-11-01”, potem tytuł i punkty „- …”. Linie z # (komentarze) pomijane. */

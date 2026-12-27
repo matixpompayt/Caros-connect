@@ -355,46 +355,8 @@ fun RadioPickerSheet(devices: List<Pair<String, String>>, onDismiss: () -> Unit)
     }
 }
 
-/** Pełna lista zmian – każda wersja na osobnej karcie; dostępna aktualizacja na górze. */
 @Composable
-fun ChangelogSheet(onDismiss: () -> Unit) {
-    val ctx = LocalContext.current
-    val list by Changelog.entries.collectAsState()
-    val upd by Updater.state.collectAsState()
-    val avail = upd as? Updater.State.Available
-    val next = avail?.notes
-    CarSheet(
-        "Co nowego", onDismiss, "CAR OS Connect ${BuildConfig.VERSION_NAME}", Icons.Rounded.NewReleases,
-        bottom = if (avail != null) {
-            { _ -> SheetButton("Zainstaluj ${avail.name}", Icons.Rounded.SystemUpdate, sub = "nowa wersja jest gotowa") { Updater.downloadAndInstall(ctx) } }
-        } else null,
-    ) {
-        if (next != null && list.none { it.version == next.version }) VersionCard(next, "do pobrania", C.Orange)
-        list.forEach { e -> VersionCard(e, if (e.version == BuildConfig.VERSION_NAME) "zainstalowana" else null, C.Accent) }
-    }
-}
-
-/** Raz po aktualizacji: co weszło w tej wersji. */
-@Composable
-fun WhatsNewSheet(entry: Changelog.Entry, onAll: () -> Unit, onDone: () -> Unit) {
-    CarSheet(
-        "Nowość w wersji ${entry.version}", onDone, entry.date, Icons.Rounded.NewReleases,
-        bottom = { ctl ->
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                SheetButton("Super", Icons.Rounded.Check) { ctl.close() }
-                SheetTextButton("Wszystkie zmiany", Icons.Rounded.NewReleases, C.Accent, Modifier.padding(top = 4.dp), onAll)
-            }
-        },
-    ) {
-        Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).surface(RoundedCornerShape(20.dp), C.Card, border = C.Border).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) { ChangelogBody(entry) }
-    }
-}
-
-@Composable
-private fun VersionCard(e: Changelog.Entry, badge: String?, badgeColor: Color) {
+internal fun VersionCard(e: Changelog.Entry, badge: String?, badgeColor: Color) {
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
             .then(if (badge != null) Modifier.background(badgeColor.copy(alpha = 0.08f)).border(1.dp, badgeColor.copy(alpha = 0.5f), RoundedCornerShape(20.dp)) else Modifier.surface(RoundedCornerShape(20.dp), C.Card, border = C.Border))
