@@ -2,7 +2,7 @@
 # "## next" = wersja w przygotowaniu: GitHub Actions przy budowaniu wstawia numer wersji i datę.
 # Pierwsza linia pod nagłówkiem = tytuł, linie z "- " = punkty.
 
-## next
+## 2.0-beta.54 · 2026-12-27
 Nowe przywitanie
 - Tak jak w radiu: „Cześć” w kilku językach, droga i Twoje auto, które odjeżdża po „Zaczynamy”
 - Krok po kroku: co potrafi aplikacja, kod z radia, zgody i wygląd, każdy krok z własną animacją
