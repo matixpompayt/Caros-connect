@@ -2,7 +2,7 @@
 # "## next" = wersja w przygotowaniu: GitHub Actions przy budowaniu wstawia numer wersji i datę.
 # Pierwsza linia pod nagłówkiem = tytuł, linie z "- " = punkty.
 
-## next
+## 2.0-beta.57 · 2026-12-27
 Ustawienia jak w radiu, poprawiona czcionka
 - Ustawienia mają te same grupy co CAR OS: Ekran, Jazda i System, a na górze kartę z Twoim profilem i autem
 - Wyszukiwarka znajduje pojedyncze ustawienia, także bez polskich znaków, i podświetla właściwy wiersz
