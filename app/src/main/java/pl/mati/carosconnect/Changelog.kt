@@ -34,7 +34,7 @@ object Changelog {
             p.edit().putInt("seen_code", BuildConfig.VERSION_CODE).apply()
         } else if (BuildConfig.VERSION_CODE > seen) {
             // pierwszy raz w nowym wyglądzie: karty z ostatnich wersji, bo nikt ich jeszcze tak nie widział
-            val cards = if (p.getBoolean("cards", false)) Highlights.since(seen) else Highlights.ALL.take(3)
+            val cards = if (p.getBoolean("cards", false) || seen < 100_000) Highlights.since(seen) else Highlights.ALL.take(3)
             val fresh = entriesSince(list, seen)
             if (cards.isEmpty() && fresh.isEmpty()) markSeen() else whatsNew.value = News(cards, fresh)
         }

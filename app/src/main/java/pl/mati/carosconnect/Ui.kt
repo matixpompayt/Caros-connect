@@ -1024,10 +1024,10 @@ fun UpdateItem() {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text("Wersja testowa 2.0 (beta)", fontSize = 16.sp, color = C.Text)
+            Text("Wersje testowe (beta)", fontSize = 16.sp, color = C.Text)
             Text(
-                if (BuildConfig.BETA) "Masz wersję testową ${BuildConfig.VERSION_NAME}. Wyłączenie = aktualizacje stabilne; powrót do 1.x wymaga odinstalowania aplikacji"
-                else "Nowe funkcje 2.0 wcześniej (mogą mieć błędy). Po włączeniu „Aktualizacja” pobierze wersję beta",
+                if (BuildConfig.BETA) "Masz wersję testową ${BuildConfig.VERSION_NAME}. Po wyłączeniu dostaniesz tylko wersje stabilne"
+                else "Nowe funkcje wcześniej, mogą mieć błędy. Po włączeniu „Aktualizacja” pobierze wersję beta",
                 fontSize = 13.sp, color = C.Muted,
             )
         }
@@ -1048,7 +1048,7 @@ fun CarCompatBanner(always: Boolean = false) {
     val (title, sub, warn) = when {
         nack != null -> Triple(
             "CAR OS w aucie nie zna funkcji „$nack”",
-            "Zaktualizuj CAR OS w radiu: Ustawienia → Aktualizacja (dla 2.0 włącz „Wersja testowa 2.0”)", true,
+            "Zaktualizuj CAR OS w radiu: Ustawienia → Aktualizacja", true,
         )
         c == null -> if (always) Triple("Auto", "Brak danych z CAR OS – odśwież połączenie", false) else return
         // stare CAR OS 1.x w zakładce Auto nie straszy – widać to w ustawieniach

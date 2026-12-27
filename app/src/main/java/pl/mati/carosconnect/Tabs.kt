@@ -604,9 +604,9 @@ suspend fun sendToCar(
         return false
     }
     if (via.size > 3 && !CarData.carSupports(pl.mati.caros.core.Proto.Feat.STOPS8)) {
-        LangToast.makeText(ctx, "CAR OS w aucie przyjmie tylko 3 punkty po drodze – zaktualizuj CAR OS (wersja testowa 2.0)", Toast.LENGTH_LONG).show()
+        LangToast.makeText(ctx, "CAR OS w aucie przyjmie tylko 3 punkty po drodze – zaktualizuj CAR OS (2.0 lub nowszy)", Toast.LENGTH_LONG).show()
     } else if (via.size > 8 && !CarData.carSupports(pl.mati.caros.core.Proto.Feat.STOPS_MANY)) {
-        LangToast.makeText(ctx, "CAR OS w aucie przyjmie tylko 8 punktów po drodze – zaktualizuj CAR OS (2.0-beta.15 lub nowszy)", Toast.LENGTH_LONG).show()
+        LangToast.makeText(ctx, "CAR OS w aucie przyjmie tylko 8 punktów po drodze – zaktualizuj CAR OS (2.0 lub nowszy)", Toast.LENGTH_LONG).show()
     }
     val o = JSONObject().put("type", type).put("n", p.name).put("d", p.detail).put("lat", p.lat).put("lon", p.lon)
     if (via.isNotEmpty()) o.put("via", org.json.JSONArray().apply {
@@ -1783,7 +1783,7 @@ private fun LookSyncSection() {
         "Ten sam wygląd w aucie",
         when {
             Store.pairing.collectAsState().value == null -> "Po połączeniu z CAR OS: Glass, jasny / ciemny i kolor akcentu zmieniają się razem w telefonie i w radiu"
-            car != null && !supported -> "CAR OS w aucie jest za stary – zaktualizuj radio do wersji testowej 2.0"
+            car != null && !supported -> "CAR OS w aucie jest za stary – zaktualizuj radio do wersji 2.0"
             on -> "Glass (gładkie / matowe), jasny / ciemny i kolor akcentu zmieniają się razem w telefonie i w radiu – animacje każde ma swoje"
             else -> "Wyłączone – telefon i radio mają osobny wygląd"
         },

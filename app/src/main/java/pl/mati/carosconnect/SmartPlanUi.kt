@@ -352,7 +352,7 @@ private fun StopsPicker(
                     return@SmartButton
                 }
                 if (list.size + chosen.size > 8 && !CarData.carSupports(pl.mati.caros.core.Proto.Feat.STOPS_MANY)) {
-                    LangToast.makeText(ctx, "Zapisano – ale CAR OS w aucie przyjmie tylko 8 punktów, zaktualizuj go (2.0-beta.15 lub nowszy)", Toast.LENGTH_LONG).show()
+                    LangToast.makeText(ctx, "Zapisano – ale CAR OS w aucie przyjmie tylko 8 punktów, zaktualizuj go (2.0 lub nowszy)", Toast.LENGTH_LONG).show()
                 }
                 // stacje i postoje pamiętają rodzaj – na liście i mapie ikona zamiast litery
                 val kindOf = st.groups.flatMap { g -> g.options.map { it to (if (g.kind == "fuel") "fuel" else "break") } }.toMap()

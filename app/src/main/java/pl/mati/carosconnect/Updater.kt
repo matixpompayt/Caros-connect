@@ -31,7 +31,7 @@ object Updater {
     val state = MutableStateFlow<State>(State.Idle)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    /** Kanał aktualizacji: wersje testowe (beta 2.0). W wersji beta domyślnie włączony. */
+    /** Kanał aktualizacji: wersje testowe (beta). W wersji beta domyślnie włączony. */
     val beta = MutableStateFlow(BuildConfig.BETA)
     private var inited = false
 
@@ -48,7 +48,7 @@ object Updater {
         check(silent = false)
     }
 
-    /** Najnowsze wydanie testowe (prerelease z „beta” w tagu): (tag, json wydania). */
+    /** Kanał beta: najnowsze wydanie z listy, testowe albo stabilne. */
     private fun newestBeta(): JSONObject? {
         val c = URL("https://api.github.com/repos/${BuildConfig.UPDATE_REPO}/releases?per_page=30").openConnection() as HttpURLConnection
         c.connectTimeout = 10_000
@@ -62,9 +62,10 @@ object Updater {
             var bestCode = -1
             for (i in 0 until arr.length()) {
                 val r = arr.getJSONObject(i)
-                if (!r.optBoolean("prerelease") || r.optBoolean("draft")) continue
+                if (r.optBoolean("draft")) continue
                 val tag = r.optString("tag_name")
-                if (!tag.contains("beta")) continue
+                // testowe („beta”) i stabilne – wygrywa nowsze, więc z bety przechodzi się na gotową wersję
+                if (r.optBoolean("prerelease") && !tag.contains("beta")) continue
                 val code = Regex("""(\d+)$""").find(tag)?.value?.toIntOrNull() ?: continue
                 if (code > bestCode) { bestCode = code; best = r }
             }
