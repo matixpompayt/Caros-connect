@@ -39,7 +39,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.runtime.Composable
@@ -150,7 +149,7 @@ internal fun AddressPickerScreen(
 
     fun save(a: CarData.Addr) {
         if (Store.pairing.value == null) {
-            Toast.makeText(ctx, "Najpierw połącz z CAR OS kodem QR", Toast.LENGTH_LONG).show()
+            LangToast.makeText(ctx, "Najpierw połącz z CAR OS kodem QR", Toast.LENGTH_LONG).show()
             return
         }
         busy = "Zapisuję…"
@@ -168,14 +167,14 @@ internal fun AddressPickerScreen(
             busy = null
             if (item != null) {
                 CarData.setPlaceLocal(work, a)
-                Toast.makeText(
+                LangToast.makeText(
                     ctx,
                     Outbox.sentText(item, if (a.isSet) "Zapisano – CAR OS w aucie zmieni adres, gdy będzie online" else "Usunięto – CAR OS zaktualizuje się, gdy będzie online"),
                     Toast.LENGTH_LONG,
                 ).show()
                 onDismiss()
             } else {
-                Toast.makeText(ctx, "Nie udało się wysłać – sprawdź internet", Toast.LENGTH_LONG).show()
+                LangToast.makeText(ctx, "Nie udało się wysłać – sprawdź internet", Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -199,7 +198,7 @@ internal fun AddressPickerScreen(
         scope.launch {
             results = withContext(Dispatchers.IO) { try { Places.search(q, Locator.lastKnown(ctx)) } catch (_: Exception) { emptyList() } }
             busy = null
-            if (results.isEmpty()) Toast.makeText(ctx, "Nic nie znaleziono", Toast.LENGTH_SHORT).show()
+            if (results.isEmpty()) LangToast.makeText(ctx, "Nic nie znaleziono", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -208,7 +207,7 @@ internal fun AddressPickerScreen(
         scope.launch {
             val loc = withContext(Dispatchers.IO) { try { Locator.freshFix(ctx, 20) } catch (_: Exception) { null } }
             busy = null
-            if (loc == null) Toast.makeText(ctx, "Brak lokalizacji – włącz GPS i zezwól aplikacji na lokalizację", Toast.LENGTH_LONG).show()
+            if (loc == null) LangToast.makeText(ctx, "Brak lokalizacji – włącz GPS i zezwól aplikacji na lokalizację", Toast.LENGTH_LONG).show()
             else { sel = null; go(LatLng(loc.latitude, loc.longitude)) }
         }
     }

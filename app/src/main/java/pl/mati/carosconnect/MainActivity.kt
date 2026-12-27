@@ -140,7 +140,7 @@ class MainActivity : ComponentActivity(), Actions {
         }
         val p = Link.parse(text)
         if (p == null) {
-            Toast.makeText(this, "To nie jest kod CAR OS. W radiu: Ustawienia → Telefon i sieci → CAR OS Connect", Toast.LENGTH_LONG).show()
+            LangToast.makeText(this, "To nie jest kod CAR OS. W radiu: Ustawienia → Telefon i sieci → CAR OS Connect", Toast.LENGTH_LONG).show()
             adding?.let { Garage.dropIfEmpty(this, newCar, it) }
             return
         }
@@ -149,13 +149,13 @@ class MainActivity : ComponentActivity(), Actions {
         if (dup != null) {
             Garage.select(this, dup.first.id)
             if (adding != null) Garage.remove(this, newCar)
-            Toast.makeText(this, "${Garage.label(this, dup.first.id)} już jest na liście – wybrano je", Toast.LENGTH_LONG).show()
+            LangToast.makeText(this, "${Garage.label(this, dup.first.id)} już jest na liście – wybrano je", Toast.LENGTH_LONG).show()
             return
         }
         Store.setPairing(p)
         Guard.sync(this)
         matchCarByName()
-        Toast.makeText(this, "Połączono z ${p.car ?: "CAR OS"}", Toast.LENGTH_LONG).show()
+        LangToast.makeText(this, "Połączono z ${p.car ?: "CAR OS"}", Toast.LENGTH_LONG).show()
         refreshFromCar()
     }
 
@@ -196,17 +196,17 @@ class MainActivity : ComponentActivity(), Actions {
         val ok = androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_FINE_LOCATION) ==
             android.content.pm.PackageManager.PERMISSION_GRANTED
         if (!ok) {
-            android.widget.Toast.makeText(this, "Zezwól na lokalizację i naciśnij „Zapisz tutaj”", android.widget.Toast.LENGTH_LONG).show()
+            LangToast.makeText(this, "Zezwól na lokalizację i naciśnij „Zapisz tutaj”", android.widget.Toast.LENGTH_LONG).show()
             return
         }
-        android.widget.Toast.makeText(this, "Ustalam pozycję…", android.widget.Toast.LENGTH_SHORT).show()
+        LangToast.makeText(this, "Ustalam pozycję…", android.widget.Toast.LENGTH_SHORT).show()
         lifecycleScope.launch {
             val l = withContext(Dispatchers.IO) { Locator.freshFix(this@MainActivity, 15) }
             if (l == null) {
-                android.widget.Toast.makeText(this@MainActivity, "Brak sygnału GPS – spróbuj na zewnątrz", android.widget.Toast.LENGTH_LONG).show()
+                LangToast.makeText(this@MainActivity, "Brak sygnału GPS – spróbuj na zewnątrz", android.widget.Toast.LENGTH_LONG).show()
             } else {
                 Store.saveSpot(this@MainActivity, Store.Spot(l.latitude, l.longitude, System.currentTimeMillis(), l.accuracy, manual = true))
-                android.widget.Toast.makeText(this@MainActivity, "Zapisano miejsce parkowania", android.widget.Toast.LENGTH_SHORT).show()
+                LangToast.makeText(this@MainActivity, "Zapisano miejsce parkowania", android.widget.Toast.LENGTH_SHORT).show()
             }
         }
     }

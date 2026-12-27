@@ -52,7 +52,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberStandardBottomSheetState
 import androidx.compose.runtime.Composable
@@ -212,7 +211,7 @@ private fun Planner(
     fun addPoint(np: CarData.Place) {
         val at = bestInsertIndex(start?.first, points, np)
         points = points.take(at) + np + points.drop(at)
-        Toast.makeText(ctx, "Dodano punkt: ${np.name}", Toast.LENGTH_SHORT).show()
+        LangToast.makeText(ctx, "Dodano punkt: ${np.name}", Toast.LENGTH_SHORT).show()
     }
 
     LaunchedEffect(points, offsetMin, mode, picked, start?.first) {
@@ -362,7 +361,7 @@ private fun Planner(
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                         RoundAction(Icons.Rounded.Add, "Dodaj punkt") {
                             if (r != null && points.size <= pl.mati.caros.core.Proto.MAX_STOPS) pickMode = true
-                            else Toast.makeText(ctx, if (points.size > pl.mati.caros.core.Proto.MAX_STOPS) "Najwięcej ${pl.mati.caros.core.Proto.MAX_STOPS} punktów po drodze" else "Poczekaj na wyznaczenie trasy", Toast.LENGTH_SHORT).show()
+                            else LangToast.makeText(ctx, if (points.size > pl.mati.caros.core.Proto.MAX_STOPS) "Najwięcej ${pl.mati.caros.core.Proto.MAX_STOPS} punktów po drodze" else "Poczekaj na wyznaczenie trasy", Toast.LENGTH_SHORT).show()
                         }
                         RoundAction(if (faved) Icons.Rounded.Star else Icons.Rounded.StarBorder, if (faved) "W ulubionych" else "Ulubione") { fav() }
                         RoundAction(Icons.Rounded.Schedule, "Wyjazd o…") { pickTime(1) }
@@ -485,7 +484,7 @@ private fun Planner(
                                         r.depart, r.arrive, mode == 2, r.delayS,
                                     ),
                                 )
-                                Toast.makeText(ctx, "Przypomnę o ${RoutePreview.hhmm(r.depart - TripPlan.REMIND_MS)}", Toast.LENGTH_SHORT).show()
+                                LangToast.makeText(ctx, "Przypomnę o ${RoutePreview.hhmm(r.depart - TripPlan.REMIND_MS)}", Toast.LENGTH_SHORT).show()
                             }
                         }
                     }
@@ -766,7 +765,7 @@ private fun PickSearch(route: List<LatLng>?, onBack: () -> Unit, onPick: (CarDat
             val found = withContext(Dispatchers.IO) { try { Places.search(q.trim(), null) } catch (_: Exception) { emptyList() } }
             results = found.map { it to offRoute(it) }.sortedBy { it.second ?: 0.0 }
             busy = false
-            if (results.isEmpty()) Toast.makeText(ctx, "Nic nie znaleziono", Toast.LENGTH_SHORT).show()
+            if (results.isEmpty()) LangToast.makeText(ctx, "Nic nie znaleziono", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -810,7 +809,7 @@ private fun PickSearch(route: List<LatLng>?, onBack: () -> Unit, onPick: (CarDat
                         Column(Modifier.weight(1f)) {
                             Text(p.name, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = C.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             val sub = listOfNotNull(
-                                km?.let { if (it < 1.0) "przy trasie" else "${if (it < 10) String.format(java.util.Locale("pl"), "%.1f", it) else it.roundToInt().toString()} km od trasy" },
+                                km?.let { if (it < 1.0) "przy trasie" else "${if (it < 10) String.format(Lang.locale, "%.1f", it) else it.roundToInt().toString()} km od trasy" },
                                 p.detail.ifBlank { null },
                             ).joinToString(" · ")
                             if (sub.isNotBlank()) Text(sub, fontSize = 12.sp, color = if ((km ?: 0.0) > 30) C.Orange else C.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)

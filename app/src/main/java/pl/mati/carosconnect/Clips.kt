@@ -25,7 +25,6 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -152,10 +151,10 @@ object Clips {
     fun pretty(c: Clip): String {
         val m = Regex("(20\\d\\d)_(\\d\\d)_(\\d\\d)_(\\d\\d)_(\\d\\d)").find(c.name)
         return if (m != null) { val (y, mo, d, h, mi) = m.destructured; "$d.$mo.$y $h:$mi" }
-        else SimpleDateFormat("dd.MM.yyyy HH:mm", Locale("pl")).format(Date(c.t))
+        else SimpleDateFormat("dd.MM.yyyy HH:mm", Lang.locale).format(Date(c.t))
     }
 
-    fun mb(b: Long) = String.format(Locale("pl"), "%.0f MB", b / 1e6)
+    fun mb(b: Long) = String.format(Lang.locale, "%.0f MB", b / 1e6)
 
     // ---------------------------------------------------------------- pobieranie
 
@@ -255,8 +254,8 @@ object Clips {
     fun shareIntent(c: Clip): Intent? = c.uri?.let {
         Intent.createChooser(
             Intent(Intent.ACTION_SEND).setType("video/mp4").putExtra(Intent.EXTRA_STREAM, Uri.parse(it))
-                .putExtra(Intent.EXTRA_SUBJECT, "Nagranie z auta – ${pretty(c)}").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
-            "Udostępnij nagranie",
+                .putExtra(Intent.EXTRA_SUBJECT, Lang.tr("Nagranie z auta – ${pretty(c)}")).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+            Lang.tr("Udostępnij nagranie"),
         ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
 
@@ -268,8 +267,8 @@ object Clips {
     fun channel(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
         if (nm.getNotificationChannel(CH) == null) {
-            nm.createNotificationChannel(NotificationChannel(CH, "Nagrania z auta", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "Pobieranie nagrań z kamery (CAR OS ADAS) prosto z radia"
+            nm.createNotificationChannel(NotificationChannel(CH, Lang.tr("Nagrania z auta"), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = Lang.tr("Pobieranie nagrań z kamery (CAR OS ADAS) prosto z radia")
             })
         }
     }
@@ -278,8 +277,8 @@ object Clips {
         channel(ctx)
         return Notification.Builder(ctx, CH)
             .setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle("Pobieram nagranie z auta")
-            .setContentText(if (c != null) "${pretty(c)} · $pct%" else "$pct%")
+            .setContentTitle(Lang.tr("Pobieram nagranie z auta"))
+            .setContentText(Lang.tr(if (c != null) "${pretty(c)} · $pct%" else "$pct%"))
             .setProgress(100, pct.coerceIn(0, 100), pct < 0)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -293,9 +292,9 @@ object Clips {
         val pi = PendingIntent.getActivity(ctx, c.id.hashCode(), open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = Notification.Builder(ctx, CH)
             .setSmallIcon(if (err == null) android.R.drawable.stat_sys_download_done else android.R.drawable.stat_notify_error)
-            .setContentTitle(if (err == null) "Nagranie z auta pobrane" else "Nie pobrano nagrania z auta")
-            .setContentText(if (err == null) "${pretty(c)} · w galerii (Filmy/CarOS)" else err)
-            .setStyle(Notification.BigTextStyle().bigText(if (err == null) "${pretty(c)} · ${mb(c.size)} · w galerii (Filmy/CarOS). Dotknij, żeby obejrzeć." else err))
+            .setContentTitle(Lang.tr(if (err == null) "Nagranie z auta pobrane" else "Nie pobrano nagrania z auta"))
+            .setContentText(Lang.tr(if (err == null) "${pretty(c)} · w galerii (Filmy/CarOS)" else err))
+            .setStyle(Notification.BigTextStyle().bigText(Lang.tr(if (err == null) "${pretty(c)} · ${mb(c.size)} · w galerii (Filmy/CarOS). Dotknij, żeby obejrzeć." else err)))
             .setContentIntent(pi)
             .setAutoCancel(true)
             .build()

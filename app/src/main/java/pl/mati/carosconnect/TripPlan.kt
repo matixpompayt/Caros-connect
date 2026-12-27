@@ -140,8 +140,8 @@ object TripPlan {
     private fun notify(ctx: Context, title: String, text: String) {
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
         nm.createNotificationChannel(
-            NotificationChannel(CH, "Wyjazd w trasę", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Przypomnienie 10 min przed zaplanowanym wyjazdem (z korkami)"
+            NotificationChannel(CH, Lang.tr("Wyjazd w trasę"), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = Lang.tr("Przypomnienie 10 min przed zaplanowanym wyjazdem (z korkami)")
             },
         )
         val open = PendingIntent.getActivity(
@@ -158,14 +158,14 @@ object TripPlan {
         )
         val b = Notification.Builder(ctx, CH)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle(title)
-            .setContentText(text)
-            .setStyle(Notification.BigTextStyle().bigText(text))
+            .setContentTitle(Lang.tr(title))
+            .setContentText(Lang.tr(text))
+            .setStyle(Notification.BigTextStyle().bigText(Lang.tr(text)))
             .setContentIntent(open)
             .setAutoCancel(true)
             .setCategory(Notification.CATEGORY_REMINDER)
-        if (Store.pairing.value != null) b.addAction(Notification.Action.Builder(null, "Nawiguj w aucie", nav).build())
-        b.addAction(Notification.Action.Builder(null, "Odwołaj", stop).build())
+        if (Store.pairing.value != null) b.addAction(Notification.Action.Builder(null, Lang.tr("Nawiguj w aucie"), nav).build())
+        b.addAction(Notification.Action.Builder(null, Lang.tr("Odwołaj"), stop).build())
         try { nm.notify(ID, b.build()) } catch (_: SecurityException) {}
     }
 

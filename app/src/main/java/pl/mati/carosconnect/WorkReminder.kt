@@ -15,7 +15,7 @@ import java.util.Locale
  * 2 h przed zmianą („wyjedź o …” z czasem dojazdu) i w chwili wyjazdu.
  */
 object WorkReminder {
-    private val HM = SimpleDateFormat("H:mm", Locale("pl"))
+    private val HM get() = SimpleDateFormat("H:mm", Lang.locale)
     private const val BUFFER_MS = 10 * 60_000L // zapas na parking / wejście
     /** Mróz / szron przy aucie: dodatkowo 10 min na skrobanie szyb. */
     private const val FROST_MS = 10 * 60_000L
@@ -84,9 +84,9 @@ object WorkReminder {
             if (now > e.shift.start) continue
             val commute = CarData.status.value?.commuteS?.let { it / 60 }
             val dep = departure(e.shift)
-            val name = e.shift.name.lowercase(Locale("pl"))
+            val name = e.shift.name.lowercase(Lang.locale)
             val frost = frostNow()
-            val temp = CarData.weather.value?.temp?.let { String.format(Locale("pl"), "%.0f°C", it) }
+            val temp = CarData.weather.value?.temp?.let { String.format(Lang.locale, "%.0f°C", it) }
             if (e.kind == 0) {
                 Notifs.work(
                     ctx,

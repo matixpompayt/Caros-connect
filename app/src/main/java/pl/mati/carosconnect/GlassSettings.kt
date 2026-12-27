@@ -34,7 +34,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -76,12 +75,12 @@ fun GlassSettings() {
     fun upd(f: (GlassTheme.Spec) -> GlassTheme.Spec) = GlassTheme.update(ctx, f)
     fun generate(prompt: String) {
         scope.launch {
-            if (GlassTheme.generateAi(ctx, prompt, GlassState.size)) Toast.makeText(ctx, "Nowe tło gotowe", Toast.LENGTH_SHORT).show()
+            if (GlassTheme.generateAi(ctx, prompt, GlassState.size)) LangToast.makeText(ctx, "Nowe tło gotowe", Toast.LENGTH_SHORT).show()
         }
     }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) scope.launch {
-            if (!GlassTheme.importPhoto(ctx, uri)) Toast.makeText(ctx, "Nie udało się wczytać zdjęcia", Toast.LENGTH_LONG).show()
+            if (!GlassTheme.importPhoto(ctx, uri)) LangToast.makeText(ctx, "Nie udało się wczytać zdjęcia", Toast.LENGTH_LONG).show()
         }
     }
 

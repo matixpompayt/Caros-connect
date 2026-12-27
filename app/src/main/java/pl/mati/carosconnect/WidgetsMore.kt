@@ -9,7 +9,7 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
 
-private val PL = Locale("pl")
+private val PL: Locale get() = Lang.locale
 private fun f1(v: Double) = String.format(PL, "%.1f", v)
 private fun f2(v: Double) = String.format(PL, "%.2f", v)
 
@@ -18,8 +18,8 @@ private fun cellText(v: RemoteViews, lk: WidgetTheme.Look, l: Int, value: Int, s
     v.setTextColor(l, lk.muted)
     v.setTextColor(value, lk.text)
     v.setTextColor(sub, subColor ?: lk.muted)
-    v.setTextViewText(value, valText)
-    v.setTextViewText(sub, subText)
+    v.setTextViewText(value, Lang.tr(valText))
+    v.setTextViewText(sub, Lang.tr(subText))
     v.setViewVisibility(sub, if (subText.isBlank()) View.GONE else View.VISIBLE)
 }
 
@@ -29,7 +29,7 @@ class RangeWidget : BaseWidget() {
     override val defH = 150
 
     override fun build(ctx: Context, lk: WidgetTheme.Look, wDp: Int, hDp: Int): RemoteViews {
-        val v = RemoteViews(ctx.packageName, R.layout.widget_range)
+        val v = langViews(ctx, R.layout.widget_range)
         v.setOnClickPendingIntent(R.id.r_root, WidgetTheme.openApp(ctx, 30, tab = 1))
         v.setTextColor(R.id.r_head, lk.accent)
         v.setTextColor(R.id.r_km, lk.text)
@@ -50,16 +50,16 @@ class RangeWidget : BaseWidget() {
         }
         val ringDp = (minOf(wDp, hDp) - 70).coerceIn(56, 140)
         v.setImageViewBitmap(R.id.r_ring, WidgetTheme.ring(ctx, lk, frac, col, ringDp))
-        v.setTextViewText(R.id.r_km, range?.roundToInt()?.toString() ?: "--")
-        v.setTextViewText(R.id.r_unit, if (range == null) "brak danych" else if (fu?.estimated == true) "km (szac.)" else "km")
+        v.setTextViewText(R.id.r_km, Lang.tr(range?.roundToInt()?.toString() ?: "--"))
+        v.setTextViewText(R.id.r_unit, Lang.tr(if (range == null) "brak danych" else if (fu?.estimated == true) "km (szac.)" else "km"))
         val l1 = listOfNotNull(fu?.avg?.let { "${f1(it)} l/100" }, fu?.costKm?.let { "${f2(it)} zł/km" })
-        v.setTextViewText(R.id.r_line1, if (l1.isEmpty()) "Dodaj tankowania w CAR OS" else l1.joinToString(" · "))
+        v.setTextViewText(R.id.r_line1, Lang.tr(if (l1.isEmpty()) "Dodaj tankowania w CAR OS" else l1.joinToString(" · ")))
         val last = fu?.fills?.maxByOrNull { it.time }
         val l2 = listOfNotNull(
             range?.let { if (it < reserve) "Zatankuj – poniżej $reserve km" else null },
             last?.let { "tankowano " + SimpleDateFormat("d.MM", PL).format(Date(it.time)) },
         )
-        v.setTextViewText(R.id.r_line2, l2.joinToString(" · "))
+        v.setTextViewText(R.id.r_line2, Lang.tr(l2.joinToString(" · ")))
         v.setTextColor(R.id.r_line2, if (range != null && range < reserve) lk.red else lk.muted)
         v.setViewVisibility(R.id.r_line2, if (l2.isEmpty() || hDp < 130) View.GONE else View.VISIBLE)
         return v
@@ -76,13 +76,13 @@ class StatusWidget : BaseWidget() {
     override val defH = 180
 
     override fun build(ctx: Context, lk: WidgetTheme.Look, wDp: Int, hDp: Int): RemoteViews {
-        val v = RemoteViews(ctx.packageName, R.layout.widget_status)
+        val v = langViews(ctx, R.layout.widget_status)
         v.setOnClickPendingIntent(R.id.s_root, WidgetTheme.openApp(ctx, 31, tab = 1))
         v.setTextColor(R.id.s_head, lk.accent)
         v.setTextColor(R.id.s_car, lk.muted)
         listOf(R.id.s_odo_bg, R.id.s_bat_bg, R.id.s_svc_bg, R.id.s_wx_bg).forEach { WidgetTheme.cell(v, it, lk) }
         val st = CarData.status.value
-        v.setTextViewText(R.id.s_car, st?.car?.takeIf { it.isNotBlank() } ?: "")
+        v.setTextViewText(R.id.s_car, Lang.tr(st?.car?.takeIf { it.isNotBlank() } ?: ""))
         // przebieg
         cellText(
             v, lk, R.id.s_odo_l, R.id.s_odo_v, R.id.s_odo_s,
@@ -128,7 +128,7 @@ class DriveWidget : BaseWidget() {
     override val defH = 130
 
     override fun build(ctx: Context, lk: WidgetTheme.Look, wDp: Int, hDp: Int): RemoteViews {
-        val v = RemoteViews(ctx.packageName, R.layout.widget_drive)
+        val v = langViews(ctx, R.layout.widget_drive)
         v.setOnClickPendingIntent(R.id.d_root, WidgetTheme.openApp(ctx, 32, tab = 2))
         v.setTextColor(R.id.d_head, lk.accent)
         v.setTextColor(R.id.d_last, lk.text2)
@@ -140,11 +140,11 @@ class DriveWidget : BaseWidget() {
         val t = CarData.trips.value.maxByOrNull { it.start }
         v.setTextViewText(
             R.id.d_last,
-            t?.let {
+            Lang.tr(t?.let {
                 val min = (it.durationS / 60).toInt()
                 "Ostatnia trasa ${BaseWidget.whenDay(it.start)}${BaseWidget.hm(it.start)}: ${BaseWidget.km(it.distanceM)} km · " +
                     (if (min >= 60) "${min / 60} h ${min % 60} min" else "$min min") + " · śr. ${it.avgKmh.roundToInt()} km/h"
-            } ?: "Brak tras – pojawią się po jeździe z CAR OS",
+            } ?: "Brak tras – pojawią się po jeździe z CAR OS"),
         )
         v.setViewVisibility(R.id.d_last, if (hDp < 120) View.GONE else View.VISIBLE)
         return v
@@ -161,7 +161,7 @@ class WorkWidget : BaseWidget() {
     override val defH = 120
 
     override fun build(ctx: Context, lk: WidgetTheme.Look, wDp: Int, hDp: Int): RemoteViews {
-        val v = RemoteViews(ctx.packageName, R.layout.widget_work)
+        val v = langViews(ctx, R.layout.widget_work)
         v.setOnClickPendingIntent(R.id.k_root, WidgetTheme.openApp(ctx, 33, tab = 1))
         v.setTextColor(R.id.k_head, lk.accent)
         v.setTextColor(R.id.k_day, lk.muted)
@@ -174,30 +174,30 @@ class WorkWidget : BaseWidget() {
         val sh = st?.shifts?.filter { it.start > now }?.minByOrNull { it.start }
         when {
             cur != null -> {
-                v.setTextViewText(R.id.k_day, "teraz")
-                v.setTextViewText(R.id.k_big, "W pracy do ${BaseWidget.hm(cur.end)}")
-                v.setTextViewText(R.id.k_sub, listOf(cur.name, cur.hours).filter { it.isNotBlank() }.joinToString(" · ") +
-                    (sh?.let { "\nNastępna: ${BaseWidget.whenDay(it.start)}${BaseWidget.hm(it.start)}" } ?: ""))
+                v.setTextViewText(R.id.k_day, Lang.tr("teraz"))
+                v.setTextViewText(R.id.k_big, Lang.tr("W pracy do ${BaseWidget.hm(cur.end)}"))
+                v.setTextViewText(R.id.k_sub, Lang.tr(listOf(cur.name, cur.hours).filter { it.isNotBlank() }.joinToString(" · ") +
+                    (sh?.let { "\nNastępna: ${BaseWidget.whenDay(it.start)}${BaseWidget.hm(it.start)}" } ?: "")))
             }
             sh != null -> {
                 val dep = WorkReminder.departure(sh)
-                v.setTextViewText(R.id.k_day, (BaseWidget.whenDay(sh.start).ifBlank { "dziś " }).trim())
-                v.setTextViewText(R.id.k_big, if (dep != null) "Wyjazd ${BaseWidget.hm(dep)}" else "Zmiana ${BaseWidget.hm(sh.start)}")
+                v.setTextViewText(R.id.k_day, Lang.tr((BaseWidget.whenDay(sh.start).ifBlank { "dziś " }).trim()))
+                v.setTextViewText(R.id.k_big, Lang.tr(if (dep != null) "Wyjazd ${BaseWidget.hm(dep)}" else "Zmiana ${BaseWidget.hm(sh.start)}"))
                 val parts = ArrayList<String>()
                 if (sh.name.isNotBlank()) parts += sh.name
                 parts += "start ${BaseWidget.hm(sh.start)}"
                 st?.commuteS?.let { parts += "dojazd ${(it / 60.0).roundToInt()} min" }
-                v.setTextViewText(R.id.k_sub, parts.joinToString(" · "))
+                v.setTextViewText(R.id.k_sub, Lang.tr(parts.joinToString(" · ")))
                 if (dep != null && dep - now in 0..45 * 60_000L) {
                     v.setViewVisibility(R.id.k_note, View.VISIBLE)
-                    v.setTextViewText(R.id.k_note, "Za ${((dep - now) / 60_000).toInt()} min wyjazd")
+                    v.setTextViewText(R.id.k_note, Lang.tr("Za ${((dep - now) / 60_000).toInt()} min wyjazd"))
                 } else v.setViewVisibility(R.id.k_note, View.GONE)
                 return v
             }
             else -> {
                 v.setTextViewText(R.id.k_day, "")
-                v.setTextViewText(R.id.k_big, "Brak zmian")
-                v.setTextViewText(R.id.k_sub, "Grafik dodasz w CAR OS (Praca)")
+                v.setTextViewText(R.id.k_big, Lang.tr("Brak zmian"))
+                v.setTextViewText(R.id.k_sub, Lang.tr("Grafik dodasz w CAR OS (Praca)"))
             }
         }
         v.setViewVisibility(R.id.k_note, View.GONE)
@@ -215,7 +215,7 @@ class ShortcutsWidget : BaseWidget() {
     override val defH = 80
 
     override fun build(ctx: Context, lk: WidgetTheme.Look, wDp: Int, hDp: Int): RemoteViews {
-        val v = RemoteViews(ctx.packageName, R.layout.widget_shortcuts)
+        val v = langViews(ctx, R.layout.widget_shortcuts)
         val items = listOf(
             intArrayOf(R.id.x_walk, R.id.x_walk_bg, R.id.x_walk_i, R.id.x_walk_t),
             intArrayOf(R.id.x_save, R.id.x_save_bg, R.id.x_save_i, R.id.x_save_t),

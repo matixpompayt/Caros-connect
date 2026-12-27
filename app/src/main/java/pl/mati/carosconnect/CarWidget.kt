@@ -49,7 +49,7 @@ abstract class BaseWidget : AppWidgetProvider() {
             }
         }
 
-        private val HM = SimpleDateFormat("H:mm", Locale("pl"))
+        private val HM get() = SimpleDateFormat("H:mm", Lang.locale)
         fun hm(t: Long): String = HM.format(Date(t))
 
         /** „” dziś, „jutro ” albo dzień tygodnia. */
@@ -60,11 +60,11 @@ abstract class BaseWidget : AppWidgetProvider() {
             return when (c.get(java.util.Calendar.DAY_OF_YEAR) - today) {
                 0 -> ""
                 1 -> "jutro "
-                else -> SimpleDateFormat("EEE ", Locale("pl")).format(Date(t))
+                else -> SimpleDateFormat("EEE ", Lang.locale).format(Date(t))
             }
         }
 
-        fun km(m: Double): String = if (m < 10_000) String.format(Locale("pl"), "%.1f", m / 1000) else "${(m / 1000).toInt()}"
+        fun km(m: Double): String = if (m < 10_000) String.format(Lang.locale, "%.1f", m / 1000) else "${(m / 1000).toInt()}"
     }
 }
 
@@ -74,10 +74,10 @@ class CarWidget : BaseWidget() {
     override val defH = 150
 
     override fun build(ctx: Context, lk: WidgetTheme.Look, wDp: Int, hDp: Int): RemoteViews {
-        val v = RemoteViews(ctx.packageName, R.layout.widget_car)
+        val v = langViews(ctx, R.layout.widget_car)
         val open = WidgetTheme.openApp(ctx, 10, tab = 0)
         v.setOnClickPendingIntent(R.id.w_root, open)
-        v.setTextViewText(R.id.w_title, (Store.pairing.value?.car ?: "Moje auto").uppercase())
+        v.setTextViewText(R.id.w_title, Lang.tr((Store.pairing.value?.car ?: "Moje auto").uppercase()))
         v.setTextColor(R.id.w_title, lk.accent)
         v.setInt(R.id.w_p_bg, "setColorFilter", lk.accent)
         v.setTextColor(R.id.w_p, lk.onAccent)
@@ -90,24 +90,24 @@ class CarWidget : BaseWidget() {
         v.setTextViewText(R.id.w_dist, "")
         val s = Store.spot.value
         if (s == null) {
-            v.setTextViewText(R.id.w_address, "Brak zapisanego miejsca")
-            v.setTextViewText(R.id.w_info, "Zapisze się po zgaszeniu auta")
+            v.setTextViewText(R.id.w_address, Lang.tr("Brak zapisanego miejsca"))
+            v.setTextViewText(R.id.w_info, Lang.tr("Zapisze się po zgaszeniu auta"))
             v.setOnClickPendingIntent(R.id.w_nav, open)
         } else {
-            v.setTextViewText(R.id.w_address, s.address ?: s.coords)
+            v.setTextViewText(R.id.w_address, Lang.tr(s.address ?: s.coords))
             val parts = mutableListOf(whenText(s.time))
             try {
                 Locator.lastKnown(ctx)?.let { me ->
                     if (System.currentTimeMillis() - me.time < 30 * 60_000) {
                         val d = me.distanceTo(Location("car").apply { latitude = s.lat; longitude = s.lon })
-                        v.setTextViewText(R.id.w_dist, distText(d))
+                        v.setTextViewText(R.id.w_dist, Lang.tr(distText(d)))
                     }
                 }
             } catch (_: Exception) {
             }
             val end = CarData.meterEnd.value
             if (end > System.currentTimeMillis()) parts += "parkometr do " + hm(end)
-            v.setTextViewText(R.id.w_info, parts.joinToString(" · "))
+            v.setTextViewText(R.id.w_info, Lang.tr(parts.joinToString(" · ")))
             val walk = android.app.PendingIntent.getActivity(
                 ctx, 11, WalkNav.intent(ctx), android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT,
             )
@@ -125,7 +125,7 @@ class CarWidget : BaseWidget() {
         if (extra.isEmpty() || hDp < 140) v.setViewVisibility(R.id.w_extra, View.GONE)
         else {
             v.setViewVisibility(R.id.w_extra, View.VISIBLE)
-            v.setTextViewText(R.id.w_extra, extra.joinToString(" · "))
+            v.setTextViewText(R.id.w_extra, Lang.tr(extra.joinToString(" · ")))
             v.setTextColor(R.id.w_extra, if ((st?.bat?.level ?: 0) >= 2) lk.red else lk.text2)
         }
         return v

@@ -30,7 +30,6 @@ import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -51,6 +50,7 @@ import androidx.compose.material.icons.rounded.Celebration
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.Traffic
 import androidx.compose.material.icons.rounded.Dashboard
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -92,6 +92,7 @@ object SettingsNav {
 
     val GROUPS = listOf(
         Group(null, listOf(
+            Cat("lang", Icons.Rounded.Translate, "Język / Language", BLUE),
             Cat("conn", Icons.Rounded.DirectionsCar, "Auto i radio", GREEN),
             Cat("notif", Icons.Rounded.Notifications, "Powiadomienia", RED),
         )),
@@ -128,11 +129,12 @@ object SettingsNav {
     fun search(q: String): List<Entry> {
         val w = norm(q).split(' ').filter { it.isNotBlank() }
         if (w.isEmpty()) return emptyList()
-        return INDEX.filter { e -> val all = norm(e.title + " " + e.words + " " + title(e.page)); w.all { it in all } }
-            .sortedBy { e -> val t = norm(e.title); if (t.startsWith(w[0])) 0 else if (w[0] in t) 1 else 2 }
+        return INDEX.filter { e -> val all = norm(listOf(e.title, e.words, title(e.page)).joinToString(" ") { "$it " + Lang.tr(it) }); w.all { it in all } }
+            .sortedBy { e -> val t = norm(e.title + " " + Lang.tr(e.title)); if (t.startsWith(w[0])) 0 else if (w[0] in t) 1 else 2 }
     }
 
     val INDEX = listOf(
+        Entry("Język / Language", "polski angielski english polish zmiana języka", "lang"),
         Entry("Połączenie z CAR OS", "qr kod radio parowanie rozłącz skanuj", "conn"),
         Entry("Auto (Bluetooth radia)", "wybierz radio", "conn"),
         Entry("Autostart (Xiaomi)", "tło budzenie", "conn"),

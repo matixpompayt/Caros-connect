@@ -26,7 +26,6 @@ import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -68,9 +67,9 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.roundToInt
 
-private val PLF = Locale("pl")
-private val F_DAY = DateTimeFormatter.ofPattern("EEE d.MM", PLF)
-private val F_AXIS = DateTimeFormatter.ofPattern("d.MM", PLF)
+private val PLF: Locale get() = Lang.locale
+private val F_DAY get() = DateTimeFormatter.ofPattern("EEE d.MM", PLF)
+private val F_AXIS get() = DateTimeFormatter.ofPattern("d.MM", PLF)
 private val RED = Color(0xFFFF5A5F)
 
 /** Ceny paliw: dziś, zmiana, jutro, wykres historii (jak w CAR OS). */

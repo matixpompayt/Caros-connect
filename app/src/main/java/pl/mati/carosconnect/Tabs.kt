@@ -85,7 +85,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -138,7 +137,7 @@ object Share {
 /** Zakładka do otwarcia (z widżetu). */
 val OpenTab = MutableStateFlow<Int?>(null)
 
-private val PL = Locale("pl")
+private val PL: Locale get() = Lang.locale
 private fun km(m: Double): String = if (m < 1000) "${m.roundToInt()} m" else String.format(PL, "%.1f km", m / 1000)
 private fun thousands(v: Int): String = "%,d".format(v).replace(',', ' ')
 
@@ -347,7 +346,7 @@ internal fun SendPlaceCard() {
         scope.launch {
             results = withContext(Dispatchers.IO) { Places.search(q, Locator.lastKnown(ctx)) }
             busy = false
-            if (results.isEmpty()) Toast.makeText(ctx, "Nic nie znaleziono", Toast.LENGTH_SHORT).show()
+            if (results.isEmpty()) LangToast.makeText(ctx, "Nic nie znaleziono", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -484,7 +483,7 @@ private fun RangeDialog(f: CarData.Fuel, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     RangeSheet(f, onDismiss) { km, k ->
         if (!CarData.carSupports(pl.mati.caros.core.Proto.Cmd.FUEL_RK)) {
-            Toast.makeText(ctx, "CAR OS w aucie nie zna jeszcze korekty zasięgu – zaktualizuj CAR OS (albo ustaw w radiu: Tankowania → Zasięg)", Toast.LENGTH_LONG).show()
+            LangToast.makeText(ctx, "CAR OS w aucie nie zna jeszcze korekty zasięgu – zaktualizuj CAR OS (albo ustaw w radiu: Tankowania → Zasięg)", Toast.LENGTH_LONG).show()
             return@RangeSheet
         }
         CarData.setRangeKLocal(k)
@@ -501,7 +500,7 @@ private fun TankDialog(cur: Int, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     TankSheet(cur, onDismiss) { n ->
         if (!CarData.carSupports(pl.mati.caros.core.Proto.Cmd.FUEL_TANK)) {
-            Toast.makeText(ctx, "CAR OS w aucie nie przyjmie jeszcze pojemności baku z telefonu – zaktualizuj CAR OS albo ustaw w radiu (Tankowania)", Toast.LENGTH_LONG).show()
+            LangToast.makeText(ctx, "CAR OS w aucie nie przyjmie jeszcze pojemności baku z telefonu – zaktualizuj CAR OS albo ustaw w radiu (Tankowania)", Toast.LENGTH_LONG).show()
             return@TankSheet
         }
         CarData.setTankLocal(n)
@@ -551,7 +550,7 @@ private fun HomeWorkRow(work: Boolean, a: CarData.Addr, onEdit: () -> Unit) {
                     val p = a.place(label) ?: withContext(Dispatchers.IO) {
                         try { Places.search(a.address, null).firstOrNull()?.copy(name = label, detail = a.address) } catch (_: Exception) { null }
                     }
-                    if (p == null) Toast.makeText(ctx, "Nie znaleziono adresu – ustaw go ponownie", Toast.LENGTH_LONG).show()
+                    if (p == null) LangToast.makeText(ctx, "Nie znaleziono adresu – ustaw go ponownie", Toast.LENGTH_LONG).show()
                     else sendToCar(ctx, "route", p)
                     busy = false
                 }
@@ -601,13 +600,13 @@ suspend fun sendToCar(
 ): Boolean {
     val pairing = Store.pairing.value
     if (pairing == null) {
-        Toast.makeText(ctx, "Najpierw połącz z CAR OS kodem QR", Toast.LENGTH_LONG).show()
+        LangToast.makeText(ctx, "Najpierw połącz z CAR OS kodem QR", Toast.LENGTH_LONG).show()
         return false
     }
     if (via.size > 3 && !CarData.carSupports(pl.mati.caros.core.Proto.Feat.STOPS8)) {
-        Toast.makeText(ctx, "CAR OS w aucie przyjmie tylko 3 punkty po drodze – zaktualizuj CAR OS (wersja testowa 2.0)", Toast.LENGTH_LONG).show()
+        LangToast.makeText(ctx, "CAR OS w aucie przyjmie tylko 3 punkty po drodze – zaktualizuj CAR OS (wersja testowa 2.0)", Toast.LENGTH_LONG).show()
     } else if (via.size > 8 && !CarData.carSupports(pl.mati.caros.core.Proto.Feat.STOPS_MANY)) {
-        Toast.makeText(ctx, "CAR OS w aucie przyjmie tylko 8 punktów po drodze – zaktualizuj CAR OS (2.0-beta.15 lub nowszy)", Toast.LENGTH_LONG).show()
+        LangToast.makeText(ctx, "CAR OS w aucie przyjmie tylko 8 punktów po drodze – zaktualizuj CAR OS (2.0-beta.15 lub nowszy)", Toast.LENGTH_LONG).show()
     }
     val o = JSONObject().put("type", type).put("n", p.name).put("d", p.detail).put("lat", p.lat).put("lon", p.lon)
     if (via.isNotEmpty()) o.put("via", org.json.JSONArray().apply {
@@ -623,7 +622,7 @@ suspend fun sendToCar(
     }
     val item = try { Outbox.sendAsync(ctx, o, label) } catch (_: Exception) { null }
     val ok = item != null
-    Toast.makeText(
+    LangToast.makeText(
         ctx,
         if (item == null) "Nie udało się wysłać – sprawdź internet"
         else if (item.state == Outbox.State.QUEUED) Outbox.sentText(item, "")
@@ -685,7 +684,7 @@ private fun dayLabel(t: Long): String {
 }
 
 private fun dur(s: Long): String = if (s >= 3600) "${s / 3600} h ${(s % 3600) / 60} min" else "${(s / 60).coerceAtLeast(1)} min"
-private val HM = SimpleDateFormat("HH:mm", PL)
+private val HM get() = SimpleDateFormat("HH:mm", PL)
 
 @Composable
 fun TripsTab(sel: CarData.Trip?, onSelect: (CarData.Trip?) -> Unit) {
@@ -844,7 +843,7 @@ fun MeterCard() {
                     Chip(l, Modifier.weight(1f)) {
                         Meter.start(ctx, m)
                         Widgets.updateAll(ctx)
-                        Toast.makeText(ctx, "Parkometr: $l", Toast.LENGTH_SHORT).show()
+                        LangToast.makeText(ctx, "Parkometr: $l", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -937,6 +936,10 @@ private fun SettingsPage(page: String, perms: Perms, actions: Actions, onPickCar
     SettingItem(Icons.Rounded.PlayCircle, "Autostart (Xiaomi)", "Włącz, żeby aplikacja budziła się po połączeniu z autem") { actions.openAutostart() }
     }
 
+    if (page == "lang") {
+    LangPick()
+    Text("Zmienia całą aplikację od razu. Lista zmian zostaje po polsku.", fontSize = 14.sp, color = C.Muted, modifier = Modifier.padding(horizontal = 6.dp))
+    }
     if (page == "live") LiveSection()
     if (page == "traffic") TrafficKeySection()
 
@@ -1063,7 +1066,7 @@ private fun SettingsPage(page: String, perms: Perms, actions: Actions, onPickCar
         } catch (_: Exception) {
             false
         }
-        Toast.makeText(ctx, if (ok) "Zapisano kopię do pliku" else "Nie udało się zapisać", Toast.LENGTH_SHORT).show()
+        LangToast.makeText(ctx, if (ok) "Zapisano kopię do pliku" else "Nie udało się zapisać", Toast.LENGTH_SHORT).show()
     }
     Card {
         Text(
@@ -1081,7 +1084,7 @@ private fun SettingsPage(page: String, perms: Perms, actions: Actions, onPickCar
             scope.launch {
                 Sync.run(ctx, ask = true, wantBackup = true)
                 busy = false
-                Toast.makeText(ctx, if (CarData.backupTime.value > 0) "Kopia z ${whenText(CarData.backupTime.value)}" else "Brak odpowiedzi z radia – czy jest włączone i ma internet?", Toast.LENGTH_LONG).show()
+                LangToast.makeText(ctx, if (CarData.backupTime.value > 0) "Kopia z ${whenText(CarData.backupTime.value)}" else "Brak odpowiedzi z radia – czy jest włączone i ma internet?", Toast.LENGTH_LONG).show()
             }
         }
         if (bkTime > 0) {
@@ -1132,7 +1135,7 @@ private fun SettingsPage(page: String, perms: Perms, actions: Actions, onPickCar
                 if (p == null || text == null) return@TextButton
                 scope.launch {
                     val ok = withContext(Dispatchers.IO) { try { Link.sendRestore(p, text); true } catch (_: Exception) { false } }
-                    Toast.makeText(ctx, if (ok) "Wysłano – potwierdź przywrócenie na ekranie radia" else "Nie udało się wysłać", Toast.LENGTH_LONG).show()
+                    LangToast.makeText(ctx, if (ok) "Wysłano – potwierdź przywrócenie na ekranie radia" else "Nie udało się wysłać", Toast.LENGTH_LONG).show()
                 }
             }) { Text("Wyślij do radia") }
         },
@@ -1166,7 +1169,7 @@ private fun ToggleRow(title: String, sub: String, on: Boolean, onChange: (Boolea
 
 // ======================= SERWIS: edycja z telefonu =======================
 
-private val DATE = SimpleDateFormat("dd.MM.yyyy", PL)
+private val DATE get() = SimpleDateFormat("dd.MM.yyyy", PL)
 
 /** Wysyła zmianę serwisu do radia, potem po chwili pobiera potwierdzony stan. */
 private suspend fun sendSvc(ctx: android.content.Context, o: JSONObject) {
@@ -1183,7 +1186,7 @@ private suspend fun sendSvc(ctx: android.content.Context, o: JSONObject) {
     }
     val item = try { Outbox.sendAsync(ctx, o, label) } catch (_: Exception) { null }
     val ok = item != null && item.state != Outbox.State.QUEUED
-    Toast.makeText(
+    LangToast.makeText(
         ctx,
         if (ok) "Zapisano – zmiana trafi do radia" else "Zapisano w telefonie – wyślę, gdy będzie internet",
         Toast.LENGTH_SHORT,
@@ -1622,7 +1625,7 @@ private fun LiveSection() {
             SecondaryButton("Kopiuj reguły", Icons.Rounded.ContentCopy, Modifier.weight(1f)) {
                 val cm = ctx.getSystemService(android.content.ClipboardManager::class.java)
                 cm?.setPrimaryClip(android.content.ClipData.newPlainText("Reguły Firebase", LiveFeed.RULES))
-                Toast.makeText(ctx, "Skopiowano reguły – wklej je w Firebase → Reguły", Toast.LENGTH_SHORT).show()
+                LangToast.makeText(ctx, "Skopiowano reguły – wklej je w Firebase → Reguły", Toast.LENGTH_SHORT).show()
             }
             SecondaryButton("Otwórz Firebase", Icons.Rounded.OpenInNew, Modifier.weight(1f)) {
                 try {
@@ -1746,7 +1749,7 @@ private fun WidgetsSection() {
                 Box(
                     Modifier.padding(start = 8.dp).clip(RoundedCornerShape(10.dp)).background(C.Accent.copy(alpha = 0.18f))
                         .clickable {
-                            if (!Widgets.pin(ctx, cls)) Toast.makeText(ctx, "Przytrzymaj puste miejsce na ekranie głównym → Widżety → CAR OS Connect", Toast.LENGTH_LONG).show()
+                            if (!Widgets.pin(ctx, cls)) LangToast.makeText(ctx, "Przytrzymaj puste miejsce na ekranie głównym → Widżety → CAR OS Connect", Toast.LENGTH_LONG).show()
                         }.padding(horizontal = 12.dp, vertical = 8.dp),
                 ) { Text("Dodaj", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = C.Accent) }
             }

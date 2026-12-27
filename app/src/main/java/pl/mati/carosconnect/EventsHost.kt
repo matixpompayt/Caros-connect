@@ -14,7 +14,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -65,7 +64,7 @@ internal fun evDrops() = Sky.showPreview(Sky.Fx.RAIN)
 @Composable internal fun EvText(): Color = C.Text
 @Composable internal fun EvMuted(): Color = C.Muted
 
-private val PL_DATE = DateTimeFormatter.ofPattern("d MMMM", Locale("pl"))
+private val PL_DATE get() = DateTimeFormatter.ofPattern("d MMMM", Lang.locale)
 
 fun eventWhen(d: Events.Def): String {
     if (Events.isOn(d)) return "Trwa dziś"

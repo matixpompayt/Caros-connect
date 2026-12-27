@@ -35,49 +35,49 @@ object Notifs {
     fun channels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
         nm.createNotificationChannel(
-            NotificationChannel(CH_DRIVE, "Jazda (śledzenie pozycji)", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Widoczne, gdy telefon jest połączony z autem"
+            NotificationChannel(CH_DRIVE, Lang.tr("Jazda (śledzenie pozycji)"), NotificationManager.IMPORTANCE_LOW).apply {
+                description = Lang.tr("Widoczne, gdy telefon jest połączony z autem")
                 setShowBadge(false)
             },
         )
         nm.createNotificationChannel(
-            NotificationChannel(CH_PARK, "Zaparkowano", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "Gdzie zostawiłeś auto"
+            NotificationChannel(CH_PARK, Lang.tr("Zaparkowano"), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = Lang.tr("Gdzie zostawiłeś auto")
             },
         )
         nm.createNotificationChannel(
-            NotificationChannel(CH_SERVICE, "Serwis auta", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "Przypomnienia z CAR OS: olej, przegląd, ubezpieczenie…"
+            NotificationChannel(CH_SERVICE, Lang.tr("Serwis auta"), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = Lang.tr("Przypomnienia z CAR OS: olej, przegląd, ubezpieczenie…")
             },
         )
         nm.createNotificationChannel(
-            NotificationChannel(CH_WEATHER, "Mróz i szron", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "Poranne ostrzeżenie o oblodzonych szybach"
+            NotificationChannel(CH_WEATHER, Lang.tr("Mróz i szron"), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = Lang.tr("Poranne ostrzeżenie o oblodzonych szybach")
             },
         )
         nm.createNotificationChannel(
-            NotificationChannel(CH_WORK, "Przed pracą", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Przypomnienie przed zmianą z grafiku w CAR OS i o godzinie wyjazdu"
+            NotificationChannel(CH_WORK, Lang.tr("Przed pracą"), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = Lang.tr("Przypomnienie przed zmianą z grafiku w CAR OS i o godzinie wyjazdu")
             },
         )
         nm.createNotificationChannel(
-            NotificationChannel(CH_LIVE, "Auto ruszyło", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Gdy ktoś jedzie Twoim autem (pozycja z CAR OS)"
+            NotificationChannel(CH_LIVE, Lang.tr("Auto ruszyło"), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = Lang.tr("Gdy ktoś jedzie Twoim autem (pozycja z CAR OS)")
             },
         )
         nm.createNotificationChannel(
-            NotificationChannel(CH_BATTERY, "Akumulator", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "Ostrzeżenie z CAR OS o słabym akumulatorze lub ładowaniu"
+            NotificationChannel(CH_BATTERY, Lang.tr("Akumulator"), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = Lang.tr("Ostrzeżenie z CAR OS o słabym akumulatorze lub ładowaniu")
             },
         )
         nm.createNotificationChannel(
-            NotificationChannel(CH_FUEL, "Ceny paliw na jutro", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "Gdy pojawi się obwieszczenie z maksymalnymi cenami paliw na następny dzień"
+            NotificationChannel(CH_FUEL, Lang.tr("Ceny paliw na jutro"), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = Lang.tr("Gdy pojawi się obwieszczenie z maksymalnymi cenami paliw na następny dzień")
             },
         )
         nm.createNotificationChannel(
-            NotificationChannel(CH_METER, "Płatne parkowanie", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Koniec opłaconego czasu parkowania"
+            NotificationChannel(CH_METER, Lang.tr("Płatne parkowanie"), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = Lang.tr("Koniec opłaconego czasu parkowania")
                 enableVibration(true)
             },
         )
@@ -102,8 +102,8 @@ object Notifs {
         val car = Store.carName.value ?: "autem"
         return Notification.Builder(ctx, CH_DRIVE)
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
-            .setContentTitle("Połączono z $car")
-            .setContentText("Zapamiętam, gdzie zaparkujesz")
+            .setContentTitle(Lang.tr("Połączono z $car"))
+            .setContentText(Lang.tr("Zapamiętam, gdzie zaparkujesz"))
             .setContentIntent(openApp(ctx))
             .setOngoing(true)
             .apply { if (Build.VERSION.SDK_INT >= 31) setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE) }
@@ -121,11 +121,11 @@ object Notifs {
         val walk = PendingIntent.getActivity(ctx, 3, WalkNav.destIntent(ctx, o.name, o.lat, o.lon), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = Notification.Builder(ctx, CH_PARK)
             .setSmallIcon(android.R.drawable.ic_dialog_map)
-            .setContentTitle("Do celu pieszo: ${o.name}")
-            .setContentText("${WalkNav.distText(o.meters.toDouble())} od auta · ok. ${LastMile.minutes(o.meters)} min – poprowadzę chodnikami")
+            .setContentTitle(Lang.tr("Do celu pieszo: ${o.name}"))
+            .setContentText(Lang.tr("${WalkNav.distText(o.meters.toDouble())} od auta · ok. ${LastMile.minutes(o.meters)} min – poprowadzę chodnikami"))
             .setContentIntent(walk)
             .setAutoCancel(true)
-            .addAction(Notification.Action.Builder(null as android.graphics.drawable.Icon?, "Prowadź pieszo", walk).build())
+            .addAction(Notification.Action.Builder(null as android.graphics.drawable.Icon?, Lang.tr("Prowadź pieszo"), walk).build())
             .build()
         try { nm.notify(ID_LASTMILE, n) } catch (_: SecurityException) {}
     }
@@ -137,11 +137,11 @@ object Notifs {
         val send = PendingIntent.getActivity(ctx, 4, TripShare.chooser(link), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = Notification.Builder(ctx, CH_LIVE)
             .setSmallIcon(android.R.drawable.ic_menu_share)
-            .setContentTitle("Jazda na żywo – link gotowy")
-            .setContentText(text)
+            .setContentTitle(Lang.tr("Jazda na żywo – link gotowy"))
+            .setContentText(Lang.tr(text))
             .setContentIntent(send)
             .setAutoCancel(true)
-            .addAction(Notification.Action.Builder(null as android.graphics.drawable.Icon?, "Wyślij link", send).build())
+            .addAction(Notification.Action.Builder(null as android.graphics.drawable.Icon?, Lang.tr("Wyślij link"), send).build())
             .build()
         try { nm.notify(ID_SHARE, n) } catch (_: SecurityException) {}
     }
@@ -152,11 +152,11 @@ object Notifs {
         val walk = PendingIntent.getActivity(ctx, 1, WalkNav.intent(ctx), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val n = Notification.Builder(ctx, CH_PARK)
             .setSmallIcon(android.R.drawable.ic_dialog_map)
-            .setContentTitle("Zaparkowano")
-            .setContentText(s.address ?: s.coords)
+            .setContentTitle(Lang.tr("Zaparkowano"))
+            .setContentText(Lang.tr(s.address ?: s.coords))
             .setContentIntent(openApp(ctx))
             .setAutoCancel(true)
-            .addAction(Notification.Action.Builder(null as android.graphics.drawable.Icon?, "Prowadź do auta", walk).build())
+            .addAction(Notification.Action.Builder(null as android.graphics.drawable.Icon?, Lang.tr("Prowadź do auta"), walk).build())
             .build()
         try { nm.notify(ID_PARK, n) } catch (_: SecurityException) {}
     }
@@ -168,9 +168,9 @@ object Notifs {
         val t = if (car != null && Garage.cars.value.size > 1) "${Garage.label(ctx, car)}: $title" else title
         val n = Notification.Builder(ctx, ch)
             .setSmallIcon(icon)
-            .setContentTitle(t)
-            .setContentText(text)
-            .setStyle(Notification.BigTextStyle().bigText(text))
+            .setContentTitle(Lang.tr(t))
+            .setContentText(Lang.tr(text))
+            .setStyle(Notification.BigTextStyle().bigText(Lang.tr(text)))
             .setContentIntent(openApp(ctx, car))
             .setAutoCancel(true)
             .build()

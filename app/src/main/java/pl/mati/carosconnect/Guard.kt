@@ -128,14 +128,14 @@ object Guard {
         if (Build.VERSION.SDK_INT < 26) return
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
         nm.createNotificationChannel(
-            NotificationChannel(CH_GUARD, "Czuwanie (alarm auta)", NotificationManager.IMPORTANCE_MIN).apply {
-                description = "Stałe ciche powiadomienie, gdy telefon czuwa nad autem"
+            NotificationChannel(CH_GUARD, Lang.tr("Czuwanie (alarm auta)"), NotificationManager.IMPORTANCE_MIN).apply {
+                description = Lang.tr("Stałe ciche powiadomienie, gdy telefon czuwa nad autem")
                 setShowBadge(false)
             },
         )
         nm.createNotificationChannel(
-            NotificationChannel(CH_ALARM, "Alarm: auto jedzie bez Ciebie", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Głośno, jak budzik – gdy auto ruszy, a Ciebie w nim nie ma"
+            NotificationChannel(CH_ALARM, Lang.tr("Alarm: auto jedzie bez Ciebie"), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = Lang.tr("Głośno, jak budzik – gdy auto ruszy, a Ciebie w nim nie ma")
                 setSound(
                     RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM) ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE),
                     AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build(),
@@ -154,8 +154,8 @@ object Guard {
         val title = if (cars.size > 1) "Czuwanie: ${cars.size} auta" else "Czuwanie: ${cars.firstOrNull()?.let { Garage.label(ctx, it.first.id) } ?: "auto"}"
         return Notification.Builder(ctx, CH_GUARD)
             .setSmallIcon(android.R.drawable.ic_lock_lock)
-            .setContentTitle(title)
-            .setContentText("Alarm, gdy auto ruszy bez Ciebie")
+            .setContentTitle(Lang.tr(title))
+            .setContentText(Lang.tr("Alarm, gdy auto ruszy bez Ciebie"))
             .setContentIntent(open(ctx, 0, null, null))
             .setOngoing(true)
             .setShowWhen(false)
@@ -185,9 +185,9 @@ object Guard {
         )
         val b = Notification.Builder(ctx, CH_ALARM)
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
-            .setContentTitle(if (Garage.cars.value.size > 1) "$name jedzie bez Ciebie!" else "Auto jedzie bez Ciebie!")
-            .setContentText(text)
-            .setStyle(Notification.BigTextStyle().bigText(text))
+            .setContentTitle(Lang.tr(if (Garage.cars.value.size > 1) "$name jedzie bez Ciebie!" else "Auto jedzie bez Ciebie!"))
+            .setContentText(Lang.tr(text))
+            .setStyle(Notification.BigTextStyle().bigText(Lang.tr(text)))
             .setCategory(Notification.CATEGORY_ALARM)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(open(ctx, 1, "map", car))
@@ -195,9 +195,9 @@ object Guard {
             .setOnlyAlertOnce(!first)
             .setOngoing(true)
             .setColor(0xFFFF5A5F.toInt())
-            .addAction(Notification.Action.Builder(null, "Pokaż na mapie", open(ctx, 3, "map", car)).build())
-            .addAction(Notification.Action.Builder(null, "Udostępnij link", open(ctx, 4, "share", car)).build())
-            .addAction(Notification.Action.Builder(null, "To ktoś znajomy", mute).build())
+            .addAction(Notification.Action.Builder(null, Lang.tr("Pokaż na mapie"), open(ctx, 3, "map", car)).build())
+            .addAction(Notification.Action.Builder(null, Lang.tr("Udostępnij link"), open(ctx, 4, "share", car)).build())
+            .addAction(Notification.Action.Builder(null, Lang.tr("To ktoś znajomy"), mute).build())
         @Suppress("DEPRECATION")
         if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_MAX)
         val n = b.build()
@@ -230,9 +230,9 @@ object Guard {
             val text = "$name stoi" + (where?.let { ": $it" } ?: "") + ". Dotknij, żeby zobaczyć na mapie."
             val n = Notification.Builder(ctx, Notifs.CH_LIVE)
                 .setSmallIcon(android.R.drawable.ic_dialog_map)
-                .setContentTitle(if (Garage.cars.value.size > 1) "$name stanęło" else "Auto stanęło")
-                .setContentText(text)
-                .setStyle(Notification.BigTextStyle().bigText(text))
+                .setContentTitle(Lang.tr(if (Garage.cars.value.size > 1) "$name stanęło" else "Auto stanęło"))
+                .setContentText(Lang.tr(text))
+                .setStyle(Notification.BigTextStyle().bigText(Lang.tr(text)))
                 .setContentIntent(open(ctx, 5, "map", car))
                 .setAutoCancel(true)
                 .build()

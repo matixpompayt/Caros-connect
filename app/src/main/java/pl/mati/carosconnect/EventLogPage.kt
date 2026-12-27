@@ -29,7 +29,6 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -69,8 +68,8 @@ object LogPage {
     }
 }
 
-private val PLL = Locale("pl")
-private val HMS = SimpleDateFormat("HH:mm:ss", PLL)
+private val PLL: Locale get() = Lang.locale
+private val HMS get() = SimpleDateFormat("HH:mm:ss", PLL)
 private val DAYK = SimpleDateFormat("yyyyMMdd", Locale.ROOT)
 
 private fun dayStart(daysAgo: Int): Calendar = Calendar.getInstance().apply {
@@ -125,7 +124,7 @@ fun EventLogPage(onBack: () -> Unit) {
             }
             try {
                 ctx.startActivity(
-                    Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Dziennik zdarzeń")
+                    Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), Lang.tr("Dziennik zdarzeń"))
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 )
             } catch (_: Exception) {}

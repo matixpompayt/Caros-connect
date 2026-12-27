@@ -30,7 +30,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -59,6 +58,7 @@ object Highlights {
     data class Item(val id: String, val code: Int, val title: String, val text: String, val action: String? = null)
 
     val ALL = listOf(
+        Item("lang", 100138, "Wersja angielska", "Cała aplikacja po polsku albo angielsku.", "Zmień język"),
         Item("settings", 100136, "Ustawienia jak w radiu", "Te same grupy i wyszukiwarka, która znajduje pojedyncze ustawienia.", "Otwórz"),
         Item("welcome", 100133, "Nowe przywitanie", "„Cześć” nad drogą, zgody jednym przyciskiem i Twoje auto 3D.", "Zobacz"),
         Item("store", 100130, "Sklep do radia", "Wybierz aplikację w telefonie, a radio samo ją pobierze.", "Otwórz"),
@@ -92,6 +92,7 @@ internal fun NewsScreen(news: Changelog.News, startList: Boolean = false, onStor
         when (id) {
             "welcome" -> Welcome.go(Welcome.HELLO)
             "store" -> onStore()
+            "lang" -> { SettingsNav.page.value = "lang"; OpenTab.value = 3 }
             "settings" -> { SettingsNav.page.value = null; OpenTab.value = 3 }
             "events", "weather" -> { SettingsNav.page.value = id; OpenTab.value = 3 }
         }
@@ -149,6 +150,7 @@ private fun NewsList(news: Changelog.News, onAct: (String) -> Unit) {
 private fun icon(id: String) = when (id) {
     "welcome" -> Icons.Rounded.WavingHand
     "store" -> Icons.Rounded.Storefront
+    "lang" -> Icons.Rounded.Translate
     "settings" -> Icons.Rounded.Search
     "events" -> Icons.Rounded.Celebration
     "weather" -> Icons.Rounded.AcUnit

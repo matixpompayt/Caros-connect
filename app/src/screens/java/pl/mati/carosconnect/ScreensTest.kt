@@ -102,6 +102,26 @@ class ScreensTest {
     @Test fun wPaired() = welcome(Welcome.CONNECT, paired = true)
     @Test fun wPerms() = welcome(Welcome.PERMS)
     @Test fun wLook() = welcome(Welcome.LOOK, light = true)
+    private fun un(s: String) = s.replace("\\n", "\n").replace("\\\"", "\"")
+    private fun english(run: () -> Unit) {
+        Lang.load(Regex("^\"((?:[^\"\\\\]|\\\\.)*)\": \"((?:[^\"\\\\]|\\\\.)*)\"", RegexOption.MULTILINE)
+            .findAll(java.io.File("src/main/assets/en.json").readText()).associate { un(it.groupValues[1]) to un(it.groupValues[2]) }, on = true)
+        try { run() } finally { Lang.off() }
+    }
+    @Test fun wLang() = welcome(Welcome.LANG)
+    @Test fun enLang() = english { welcome(Welcome.LANG) }
+    @Test fun enAbout() = english { welcome(Welcome.ABOUT) }
+    @Test fun enPerms() = english { welcome(Welcome.PERMS) }
+    @Test fun enConnect() = english { welcome(Welcome.CONNECT) }
+    @Test fun enSettings() = english { settings(false) }
+    @Test fun enSetLang() = english { settings(true, "lang") }
+    @Test fun enNotif() = english { settings(false, "notif") }
+    @Test fun enSearch() = english { settings(false, q = "frost") }
+    @Test fun enHome() = english { home(false) }
+    @Test fun enAuto() = english { autoTab() }
+    @Test fun enPlanner() = english { planner(false) }
+    @Test fun enFuel() = english { fuelSheet() }
+    @Test fun enNews() = english { newsCards() }
     @Test fun wHome() = welcome(Welcome.HOME, paired = true)
     private fun settings(light: Boolean, page: String? = null, q: String = "") {
         pal(light)

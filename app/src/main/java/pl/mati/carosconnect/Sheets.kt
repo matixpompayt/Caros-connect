@@ -46,7 +46,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -332,7 +331,7 @@ fun RadioPickerSheet(devices: List<Pair<String, String>>, onDismiss: () -> Unit)
                     .then(if (on) Modifier.background(C.Accent.copy(alpha = 0.14f)).border(1.5.dp, C.Accent, RoundedCornerShape(20.dp)) else Modifier.surface(RoundedCornerShape(20.dp), C.Card, border = C.Border))
                     .clickable(interactionSource = src, indication = null) {
                         Store.setCar(mac, name)
-                        Toast.makeText(ctx, "Radio w aucie: $name", Toast.LENGTH_SHORT).show()
+                        LangToast.makeText(ctx, "Radio w aucie: $name", Toast.LENGTH_SHORT).show()
                         ctl.close()
                     }
                     .padding(horizontal = 14.dp, vertical = 12.dp),

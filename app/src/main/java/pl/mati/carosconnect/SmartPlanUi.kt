@@ -33,7 +33,6 @@ import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.rounded.Traffic
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -124,11 +123,11 @@ fun SmartPlanCard(
                     val res = SmartPlan.optimizeOrder(from, points)
                     ordering = false
                     when {
-                        res == null -> Toast.makeText(ctx, "Nie udało się ułożyć – sprawdź internet", Toast.LENGTH_SHORT).show()
-                        res.first == points || res.second < 30 -> Toast.makeText(ctx, "Obecna kolejność jest najlepsza", Toast.LENGTH_SHORT).show()
+                        res == null -> LangToast.makeText(ctx, "Nie udało się ułożyć – sprawdź internet", Toast.LENGTH_SHORT).show()
+                        res.first == points || res.second < 30 -> LangToast.makeText(ctx, "Obecna kolejność jest najlepsza", Toast.LENGTH_SHORT).show()
                         else -> {
                             onPoints(res.first)
-                            Toast.makeText(ctx, "Nowa kolejność – szybciej o ${dur(res.second)}", Toast.LENGTH_LONG).show()
+                            LangToast.makeText(ctx, "Nowa kolejność – szybciej o ${dur(res.second)}", Toast.LENGTH_LONG).show()
                         }
                     }
                 }
@@ -140,7 +139,7 @@ fun SmartPlanCard(
         if (sl == null) {
             SmartButton(Icons.Rounded.Schedule, if (slotsBusy) "Sprawdzam korki w najbliższych godzinach…" else "Kiedy najlepiej wyjechać?", slotsBusy) {
                 if (RoutePreview.tomtomKey(ctx).isBlank()) {
-                    Toast.makeText(ctx, "Potrzebny klucz TomTom (Ustawienia → Korki w CAR OS)", Toast.LENGTH_LONG).show()
+                    LangToast.makeText(ctx, "Potrzebny klucz TomTom (Ustawienia → Korki w CAR OS)", Toast.LENGTH_LONG).show()
                     return@SmartButton
                 }
                 slotsBusy = true
@@ -297,7 +296,7 @@ private fun StopsPicker(
                         ) {
                             Icon(if (picked) Icons.Rounded.RadioButtonChecked else Icons.Rounded.RadioButtonUnchecked, null, tint = if (picked) C.Accent else C.Muted, modifier = Modifier.size(18.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(o.place.name, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = C.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(Lang.raw(o.place.name).orEmpty(), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = C.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 val parts = ArrayList<String>()
                                 parts += "${o.atKm.roundToInt()} km"
                                 parts += "ok. ${RoutePreview.hhmm(o.atTime)}"
@@ -349,11 +348,11 @@ private fun StopsPicker(
                 val all = st.groups.flatMap { it.options }
                 var list = via.filter { p -> all.none { samePlace(it.place, p) } }
                 if (list.size + chosen.size > MAX_VIA) {
-                    Toast.makeText(ctx, "Najwyżej $MAX_VIA punktów po drodze – odznacz któryś postój", Toast.LENGTH_LONG).show()
+                    LangToast.makeText(ctx, "Najwyżej $MAX_VIA punktów po drodze – odznacz któryś postój", Toast.LENGTH_LONG).show()
                     return@SmartButton
                 }
                 if (list.size + chosen.size > 8 && !CarData.carSupports(pl.mati.caros.core.Proto.Feat.STOPS_MANY)) {
-                    Toast.makeText(ctx, "Zapisano – ale CAR OS w aucie przyjmie tylko 8 punktów, zaktualizuj go (2.0-beta.15 lub nowszy)", Toast.LENGTH_LONG).show()
+                    LangToast.makeText(ctx, "Zapisano – ale CAR OS w aucie przyjmie tylko 8 punktów, zaktualizuj go (2.0-beta.15 lub nowszy)", Toast.LENGTH_LONG).show()
                 }
                 // stacje i postoje pamiętają rodzaj – na liście i mapie ikona zamiast litery
                 val kindOf = st.groups.flatMap { g -> g.options.map { it to (if (g.kind == "fuel") "fuel" else "break") } }.toMap()
@@ -362,7 +361,7 @@ private fun StopsPicker(
                     list = list.take(at) + o.place.copy(kind = kindOf[o]) + list.drop(at)
                 }
                 onPoints(list + points.takeLast(1))
-                Toast.makeText(ctx, if (chosen.isEmpty()) "Postoje usunięte z trasy" else "Postoje dodane do trasy", Toast.LENGTH_SHORT).show()
+                LangToast.makeText(ctx, if (chosen.isEmpty()) "Postoje usunięte z trasy" else "Postoje dodane do trasy", Toast.LENGTH_SHORT).show()
             }
         } else if (chosen.isNotEmpty()) {
             Line(Icons.Rounded.CheckBox, C.Green, "Wybrane postoje są w trasie – „Nawiguj w aucie” wyśle je do auta")
@@ -375,7 +374,7 @@ private const val MAX_VIA = pl.mati.caros.core.Proto.MAX_STOPS
 
 private fun totalKmOf(st: SmartPlan.Stops) = st.totalKm
 
-private fun money(v: Double, digits: Int = 2) = String.format(java.util.Locale("pl"), "%.${digits}f", v)
+private fun money(v: Double, digits: Int = 2) = String.format(Lang.locale, "%.${digits}f", v)
 
 /** Cena paliwa: na stacji (oficjalne dane), cena maksymalna w Polsce albo średnia w kraju; podpowiedź o tańszej sieci. */
 @Composable

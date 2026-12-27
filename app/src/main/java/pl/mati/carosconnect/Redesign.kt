@@ -52,7 +52,6 @@ import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -100,7 +99,7 @@ import kotlin.math.roundToInt
  * pierścień zasięgu, sprężyste wejścia kart.
  */
 
-private val PLN = Locale("pl")
+private val PLN: Locale get() = Lang.locale
 
 /** Ujęcie auta na ekranie głównym: ¾ z przodu. */
 private const val HERO_YAW = 212f
@@ -293,7 +292,7 @@ fun QuickActions(perms: Perms, actions: Actions, spot: Store.Spot?) {
     val canShare = pairing != null && car?.supports(pl.mati.caros.core.Proto.Cmd.SHARE) == true
     Row(Modifier.fillMaxWidth().stagger(), horizontalArrangement = Arrangement.SpaceEvenly) {
         RoundAction(Icons.Rounded.DirectionsWalk, "Prowadź", primary = spot != null) {
-            if (spot == null) { android.widget.Toast.makeText(ctx, "Brak zapisanego miejsca auta", android.widget.Toast.LENGTH_SHORT).show(); return@RoundAction }
+            if (spot == null) { LangToast.makeText(ctx, "Brak zapisanego miejsca auta", android.widget.Toast.LENGTH_SHORT).show(); return@RoundAction }
             if (!perms.loc) actions.requestLoc()
             WalkNav.start()
         }
@@ -306,13 +305,13 @@ fun QuickActions(perms: Perms, actions: Actions, spot: Store.Spot?) {
         if (spot != null) RoundAction(Icons.Rounded.Share, "Udostępnij") { shareSpot(ctx, spot) }
         else RoundAction(Icons.Rounded.LocationOn, "Zapisz") {
             if (!perms.loc) { actions.requestLoc(); return@RoundAction }
-            android.widget.Toast.makeText(ctx, "Ustalam pozycję…", android.widget.Toast.LENGTH_SHORT).show()
+            LangToast.makeText(ctx, "Ustalam pozycję…", android.widget.Toast.LENGTH_SHORT).show()
             scope.launch {
                 val l = withContext(Dispatchers.IO) { Locator.freshFix(ctx, 15) }
-                if (l == null) android.widget.Toast.makeText(ctx, "Brak sygnału GPS – spróbuj na zewnątrz", android.widget.Toast.LENGTH_LONG).show()
+                if (l == null) LangToast.makeText(ctx, "Brak sygnału GPS – spróbuj na zewnątrz", android.widget.Toast.LENGTH_LONG).show()
                 else {
                     Store.saveSpot(ctx, Store.Spot(l.latitude, l.longitude, System.currentTimeMillis(), l.accuracy, manual = true))
-                    android.widget.Toast.makeText(ctx, "Zapisano miejsce", android.widget.Toast.LENGTH_SHORT).show()
+                    LangToast.makeText(ctx, "Zapisano miejsce", android.widget.Toast.LENGTH_SHORT).show()
                 }
             }
         }

@@ -112,7 +112,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
@@ -232,8 +231,8 @@ fun ThemeChooser() {
     if (on) GlassSettings()
 }
 
-private val TIME = SimpleDateFormat("HH:mm", Locale("pl"))
-private val DAY = SimpleDateFormat("d.MM, HH:mm", Locale("pl"))
+private val TIME get() = SimpleDateFormat("HH:mm", Lang.locale)
+private val DAY get() = SimpleDateFormat("d.MM, HH:mm", Lang.locale)
 
 fun agoText(t: Long): String {
     val min = ((System.currentTimeMillis() - t) / 60_000).toInt()
@@ -250,7 +249,7 @@ fun whenText(t: Long): String {
     return if (today.format(Date(t)) == today.format(Date())) "dziś, " + TIME.format(Date(t)) else DAY.format(Date(t))
 }
 
-fun distText(m: Float): String = if (m >= 1000) String.format(Locale("pl"), "%.1f km", m / 1000) else "${(m / 5).roundToInt() * 5} m"
+fun distText(m: Float): String = if (m >= 1000) String.format(Lang.locale, "%.1f km", m / 1000) else "${(m / 5).roundToInt() * 5} m"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -351,7 +350,7 @@ fun ParkApp(perms: Perms, actions: Actions) {
                 val wait = 700 - (System.currentTimeMillis() - t0)
                 if (wait > 0) delay(wait)
                 pull.endRefresh()
-                Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+                LangToast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
             }
         }
         val layout by Store.layout.collectAsState()
@@ -674,7 +673,7 @@ private fun ParkingTab(perms: Perms, actions: Actions, layout: String, onPickCar
                         Text("P", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = C.Bg)
                     }
                     Column(Modifier.weight(1f)) {
-                        Text(s.address ?: s.coords, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = C.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(Lang.raw(s.address ?: s.coords).orEmpty(), fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = C.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         val accTxt = if (s.accuracy > 0) " · ±${s.accuracy.roundToInt()} m" else ""
                         Text("${whenText(s.time)} · ${agoText(s.time + 0 * tick)}$accTxt", fontSize = 14.sp, color = C.Muted)
                     }
@@ -692,14 +691,14 @@ private fun ParkingTab(perms: Perms, actions: Actions, layout: String, onPickCar
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SecondaryButton("Zapisz tutaj", Icons.Rounded.LocationOn, Modifier.weight(1f)) {
                 if (!perms.loc) { actions.requestLoc(); return@SecondaryButton }
-                Toast.makeText(ctx, "Ustalam pozycję…", Toast.LENGTH_SHORT).show()
+                LangToast.makeText(ctx, "Ustalam pozycję…", Toast.LENGTH_SHORT).show()
                 scope.launch {
                     val l = withContext(Dispatchers.IO) { Locator.freshFix(ctx, 15) }
                     if (l == null) {
-                        Toast.makeText(ctx, "Brak sygnału GPS – spróbuj na zewnątrz", Toast.LENGTH_LONG).show()
+                        LangToast.makeText(ctx, "Brak sygnału GPS – spróbuj na zewnątrz", Toast.LENGTH_LONG).show()
                     } else {
                         Store.saveSpot(ctx, Store.Spot(l.latitude, l.longitude, System.currentTimeMillis(), l.accuracy, manual = true))
-                        Toast.makeText(ctx, "Zapisano miejsce", Toast.LENGTH_SHORT).show()
+                        LangToast.makeText(ctx, "Zapisano miejsce", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -727,7 +726,7 @@ private fun ParkingTab(perms: Perms, actions: Actions, layout: String, onPickCar
                 ) {
                     Icon(Icons.Rounded.History, null, tint = C.Muted, modifier = Modifier.size(22.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(h.address ?: h.coords, fontSize = 16.sp, color = C.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(Lang.raw(h.address ?: h.coords).orEmpty(), fontSize = 16.sp, color = C.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(whenText(h.time), fontSize = 13.sp, color = C.Muted)
                     }
                     Icon(Icons.Rounded.ChevronRight, null, tint = C.Muted, modifier = Modifier.size(22.dp))
@@ -739,7 +738,7 @@ private fun ParkingTab(perms: Perms, actions: Actions, layout: String, onPickCar
 /** Link do Map Google + notatka (+ zdjęcie, jeśli jest) – SMS, WhatsApp, Messenger… */
 fun shareSpot(ctx: android.content.Context, s: Store.Spot) {
     val note = Store.spotNote.value
-    val txt = "Moje auto stoi tu: ${s.address ?: s.coords}" + (if (note.isNotBlank()) "\n$note" else "") + "\n${s.mapsUrl}"
+    val txt = (if (Lang.en) "My car is here: " else "Moje auto stoi tu: ") + "${s.address ?: s.coords}" + (if (note.isNotBlank()) "\n$note" else "") + "\n${s.mapsUrl}"
     val photo = Store.spotPhoto.value?.let { java.io.File(it) }?.takeIf { it.exists() }
     val i = Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_TEXT, txt)
     if (photo != null) {
@@ -749,7 +748,7 @@ fun shareSpot(ctx: android.content.Context, s: Store.Spot) {
     } else {
         i.setType("text/plain")
     }
-    try { ctx.startActivity(Intent.createChooser(i, "Udostępnij miejsce auta")) } catch (_: Exception) {}
+    try { ctx.startActivity(Intent.createChooser(i, Lang.tr("Udostępnij miejsce auta"))) } catch (_: Exception) {}
 }
 
 /** Auto w drodze: mapa z autem i prędkość. */
@@ -835,11 +834,11 @@ private fun NotePhotoCard() {
         try {
             take.launch(androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f))
         } catch (_: Exception) {
-            Toast.makeText(ctx, "Nie mogę otworzyć aparatu", Toast.LENGTH_SHORT).show()
+            LangToast.makeText(ctx, "Nie mogę otworzyć aparatu", Toast.LENGTH_SHORT).show()
         }
     }
     val camPerm = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) shoot() else Toast.makeText(ctx, "Bez zgody na aparat nie zrobię zdjęcia", Toast.LENGTH_SHORT).show()
+        if (granted) shoot() else LangToast.makeText(ctx, "Bez zgody na aparat nie zrobię zdjęcia", Toast.LENGTH_SHORT).show()
     }
     val bmp = remember(photo) {
         photo?.let { p ->
@@ -856,7 +855,7 @@ private fun NotePhotoCard() {
     }
     Card {
         Text("Notatka i zdjęcie", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = C.Text)
-        if (note.isNotBlank()) Text(note, fontSize = 17.sp, color = C.Text2, modifier = Modifier.clickable { editNote = true })
+        if (note.isNotBlank()) Text(Lang.raw(note).orEmpty(), fontSize = 17.sp, color = C.Text2, modifier = Modifier.clickable { editNote = true })
         else Text("Np. „poziom -2, miejsce 47” albo zdjęcie słupka na parkingu", fontSize = 14.sp, color = C.Muted)
         bmp?.let { b ->
             androidx.compose.foundation.Image(
@@ -1139,7 +1138,7 @@ fun LiveShareCard() {
             } else {
                 Text("Udostępniasz jazdę na żywo", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = C.Text)
                 Text(
-                    if (i.toDest) "Do dojechania do celu" else "Do " + java.text.SimpleDateFormat("H:mm", Locale("pl")).format(java.util.Date(i.until)),
+                    if (i.toDest) "Do dojechania do celu" else "Do " + java.text.SimpleDateFormat("H:mm", Lang.locale).format(java.util.Date(i.until)),
                     fontSize = 12.sp, color = C.Text2,
                 )
             }
@@ -1168,7 +1167,7 @@ fun LiveSharePicker(onDismiss: () -> Unit) {
     val scope = remember { kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main) }
     var min by remember { mutableStateOf(0) }
     val now = remember { System.currentTimeMillis() }
-    val hhmm = { ms: Long -> java.text.SimpleDateFormat("HH:mm", java.util.Locale("pl")).format(java.util.Date(ms)) }
+    val hhmm = { ms: Long -> java.text.SimpleDateFormat("HH:mm", Lang.locale).format(java.util.Date(ms)) }
     val options = listOf(
         Triple(0, Icons.Rounded.Flag, "Do celu" to "Kończy się samo po dojechaniu · bez trasy w aucie – 2 h"),
         Triple(60, Icons.Rounded.Timer, "Na 1 godzinę" to "do ${hhmm(now + 3600_000L)}"),
@@ -1183,9 +1182,9 @@ fun LiveSharePicker(onDismiss: () -> Unit) {
                 scope.launch {
                     val r = withContext(kotlinx.coroutines.Dispatchers.IO) { try { TripShare.start(ctx, m) } catch (_: Exception) { null } }
                     if (r == null) {
-                        android.widget.Toast.makeText(ctx, "Nie udało się – połącz z CAR OS", android.widget.Toast.LENGTH_LONG).show()
+                        LangToast.makeText(ctx, "Nie udało się – połącz z CAR OS", android.widget.Toast.LENGTH_LONG).show()
                     } else {
-                        if (r.second.state == Outbox.State.QUEUED) android.widget.Toast.makeText(ctx, "Brak internetu – auto zacznie udostępniać, gdy wróci", android.widget.Toast.LENGTH_LONG).show()
+                        if (r.second.state == Outbox.State.QUEUED) LangToast.makeText(ctx, "Brak internetu – auto zacznie udostępniać, gdy wróci", android.widget.Toast.LENGTH_LONG).show()
                         try { ctx.startActivity(TripShare.chooser(r.first)) } catch (_: Exception) {}
                     }
                 }
@@ -1272,7 +1271,7 @@ fun OutboxCard() {
                     modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable {
                         scope.launch {
                             val left = Outbox.flushAsync(ctx)
-                            if (left > 0) android.widget.Toast.makeText(ctx, "Nadal brak internetu – wyślę sama, gdy wróci", android.widget.Toast.LENGTH_SHORT).show()
+                            if (left > 0) LangToast.makeText(ctx, "Nadal brak internetu – wyślę sama, gdy wróci", android.widget.Toast.LENGTH_SHORT).show()
                         }
                     }.padding(8.dp),
                 )

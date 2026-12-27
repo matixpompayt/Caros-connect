@@ -5,7 +5,6 @@ import android.content.Intent
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -43,9 +42,9 @@ object RadioReport {
         if (!f.exists()) return
         val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f)
         val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri)
-            .putExtra(Intent.EXTRA_SUBJECT, "CAR OS – dane z radia (CAN)")
+            .putExtra(Intent.EXTRA_SUBJECT, Lang.tr("CAR OS – dane z radia (CAN)"))
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        ctx.startActivity(Intent.createChooser(i, "Udostępnij raport").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        ctx.startActivity(Intent.createChooser(i, Lang.tr("Udostępnij raport")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 }
 

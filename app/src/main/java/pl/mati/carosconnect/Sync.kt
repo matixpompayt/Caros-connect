@@ -75,7 +75,7 @@ object Sync {
                     EventLog.bump(EventLog.Metric.IN)
                     EventLog.add(
                         EventLog.Cat.CAR,
-                        "Nowe trasy z radia: ${newTrips.size} (" + String.format(Locale("pl"), "%.1f km", newTrips.sumOf { it.distanceM } / 1000.0) + ")",
+                        "Nowe trasy z radia: ${newTrips.size} (" + String.format(Lang.locale, "%.1f km", newTrips.sumOf { it.distanceM } / 1000.0) + ")",
                     )
                 }
                 inbox.backup?.let { (text, created, car) -> CarData.setBackup(text, created, car) }
@@ -252,7 +252,7 @@ object Sync {
         if (System.currentTimeMillis() - w.time > 90 * 60_000) return
         sp.edit().putInt("frost_day", day).apply()
         if (!w.frost) return
-        val t = String.format(Locale("pl"), "%.0f°C", w.temp)
+        val t = String.format(Lang.locale, "%.0f°C", w.temp)
         Notifs.weather(
             ctx,
             if (w.temp <= 0) "Mróz przy aucie: $t" else "Możliwy szron na aucie ($t)",

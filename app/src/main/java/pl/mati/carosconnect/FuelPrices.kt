@@ -20,7 +20,7 @@ import java.util.Locale
 object FuelPrices {
     private const val URL_JSON = "https://raw.githubusercontent.com/matixpompayt/Car-lanchuer/main/docs/fuel.json"
     private const val MAX_VALID_DAYS = 5L
-    private val PLL = Locale("pl")
+    private val PLL: Locale get() = Lang.locale
 
     enum class Fuel(val key: String, val label: String, val short: String, val color: Long) {
         ON("on", "Olej napędowy", "ON", 0xFF38BDF8),

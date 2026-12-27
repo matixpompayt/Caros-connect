@@ -49,7 +49,7 @@ object Places {
             c.connectTimeout = 8000
             c.readTimeout = 12_000
             c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124 Mobile Safari/537.36")
-            c.setRequestProperty("Accept-Language", "pl-PL,pl;q=0.9")
+            c.setRequestProperty("Accept-Language", if (Lang.en) "en-GB,en;q=0.9,pl;q=0.5" else "pl-PL,pl;q=0.9")
             if (url.contains("google.") || url.contains("goo.gl")) c.setRequestProperty("Cookie", GOOGLE_COOKIES)
             try {
                 val code = c.responseCode
@@ -164,7 +164,7 @@ object Places {
         if (ctx != null && Geocoder.isPresent()) {
             try {
                 @Suppress("DEPRECATION")
-                Geocoder(ctx, Locale("pl")).getFromLocationName(q, 5)?.forEach { a ->
+                Geocoder(ctx, Lang.locale).getFromLocationName(q, 5)?.forEach { a ->
                     val lines = (0..a.maxAddressLineIndex).mapNotNull { a.getAddressLine(it) }
                     val feature = a.featureName?.takeIf { f -> f.isNotBlank() && !f.first().isDigit() && f != a.thoroughfare }
                     out += CarData.Place(

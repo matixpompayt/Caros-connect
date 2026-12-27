@@ -103,6 +103,7 @@ object Store {
     private val GLOBAL = setOf("theme", "layout", "min_range", "park_log", "skip_pair", "winter", "ice_warn", "new_year_shown", "fireworks_sound", "fireworks_vibe", "weather_fx")
 
     fun init(ctx: Context) {
+        Lang.init(ctx)
         if (sp != null) return
         Garage.init(ctx)
         val gp = ctx.applicationContext.getSharedPreferences("parking", Context.MODE_PRIVATE)

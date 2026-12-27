@@ -32,12 +32,12 @@ class FuelWidget : BaseWidget() {
 
     override fun build(ctx: Context, lk: WidgetTheme.Look, wDp: Int, hDp: Int): RemoteViews {
         FuelPrices.init(ctx)
-        val v = RemoteViews(ctx.packageName, R.layout.widget_fuel)
+        val v = langViews(ctx, R.layout.widget_fuel)
         v.setOnClickPendingIntent(R.id.f_root, WidgetTheme.openApp(ctx, 20, tab = 1))
         v.setTextColor(R.id.f_head, lk.accent)
         v.setTextColor(R.id.f_date, lk.muted)
         v.setTextColor(R.id.f_tomorrow, lk.text2)
-        v.setTextViewText(R.id.f_date, "dziś " + LocalDate.now().format(DAY))
+        v.setTextViewText(R.id.f_date, Lang.tr("dziś " + LocalDate.now().format(DAY)))
         val s = FuelPrices.data.value
         val fav = FuelPrices.fav.value
         val cells = listOf(
@@ -55,13 +55,13 @@ class FuelWidget : BaseWidget() {
             WidgetTheme.cell(v, bg, lk, hl = f == fav)
             v.setTextColor(label, if (f == fav) lk.accent else lk.muted)
             v.setTextColor(price, lk.text)
-            v.setTextViewText(price, s?.today?.get(f)?.let { FuelPrices.zl(it) } ?: "--")
+            v.setTextViewText(price, Lang.tr(s?.today?.get(f)?.let { FuelPrices.zl(it) } ?: "--"))
             val ch = s?.change?.get(f)
             when {
-                ch == null -> { v.setTextViewText(change, if (f == FuelPrices.Fuel.LPG) "średnia" else ""); v.setTextColor(change, lk.muted) }
-                kotlin.math.abs(ch) < 0.005 -> { v.setTextViewText(change, "bez zmian"); v.setTextColor(change, lk.muted) }
+                ch == null -> { v.setTextViewText(change, Lang.tr(if (f == FuelPrices.Fuel.LPG) "średnia" else "")); v.setTextColor(change, lk.muted) }
+                kotlin.math.abs(ch) < 0.005 -> { v.setTextViewText(change, Lang.tr("bez zmian")); v.setTextColor(change, lk.muted) }
                 else -> {
-                    v.setTextViewText(change, (if (ch > 0) "▲ " else "▼ ") + FuelPrices.zl(kotlin.math.abs(ch)))
+                    v.setTextViewText(change, Lang.tr((if (ch > 0) "▲ " else "▼ ") + FuelPrices.zl(kotlin.math.abs(ch))))
                     v.setTextColor(change, if (ch > 0) lk.red else lk.green)
                 }
             }
@@ -69,7 +69,7 @@ class FuelWidget : BaseWidget() {
         v.setViewVisibility(R.id.f_tomorrow, if (hDp < 120) android.view.View.GONE else android.view.View.VISIBLE)
         v.setTextViewText(
             R.id.f_tomorrow,
-            when {
+            Lang.tr(when {
                 s == null -> "Otwórz aplikację, żeby pobrać ceny"
                 s.noCurrent -> "Brak aktualnego obwieszczenia o cenach maksymalnych"
                 s.tomorrowSame -> "Jutro te same ceny (obwieszczenie na weekend)"
@@ -77,13 +77,13 @@ class FuelWidget : BaseWidget() {
                     s.tomorrow[f]?.let { t -> "${f.short} ${FuelPrices.zl(t)}" + (s.today[f]?.let { p -> if (kotlin.math.abs(t - p) < 0.005) "" else if (t > p) "▲" else "▼" } ?: "") }
                 }.joinToString(" · ")
                 else -> "Ceny na jutro jeszcze nieopublikowane"
-            },
+            }),
         )
         return v
     }
 
     companion object {
-        private val DAY = DateTimeFormatter.ofPattern("EEE d.MM", Locale("pl"))
+        private val DAY get() = DateTimeFormatter.ofPattern("EEE d.MM", Lang.locale)
         fun updateAll(ctx: Context) = refresh(ctx, FuelWidget())
     }
 }

@@ -16,7 +16,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -166,7 +165,7 @@ fun RadioStoreSheet(onDismiss: () -> Unit) {
         scope.launch {
             val ok = RadioStore.sendInstall(a)
             if (ok) sent = sent + a.pkg
-            Toast.makeText(ctx, if (ok) "Wysłano – radio zainstaluje ${a.name} (potwierdź na ekranie radia)" else "Nie udało się wysłać – czy radio jest połączone?", Toast.LENGTH_LONG).show()
+            LangToast.makeText(ctx, if (ok) "Wysłano – radio zainstaluje ${a.name} (potwierdź na ekranie radia)" else "Nie udało się wysłać – czy radio jest połączone?", Toast.LENGTH_LONG).show()
         }
     }
     CarSheet("Sklep CAR OS", onDismiss, "Instalacja w radiu z telefonu", Icons.Rounded.Storefront) {

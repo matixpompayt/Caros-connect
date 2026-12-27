@@ -62,7 +62,7 @@ object Locator {
         try {
             if (Geocoder.isPresent()) {
                 @Suppress("DEPRECATION")
-                val a = Geocoder(ctx, Locale("pl")).getFromLocation(lat, lon, 1)?.firstOrNull()
+                val a = Geocoder(ctx, Lang.locale).getFromLocation(lat, lon, 1)?.firstOrNull()
                 if (a != null) {
                     val street = listOfNotNull(a.thoroughfare, a.subThoroughfare).joinToString(" ")
                     val text = listOf(street, a.locality ?: a.subAdminArea ?: "").filter { it.isNotBlank() }.joinToString(", ")

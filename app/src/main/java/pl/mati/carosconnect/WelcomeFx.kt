@@ -32,7 +32,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.FloatState
 import androidx.compose.runtime.LaunchedEffect
@@ -151,7 +150,7 @@ internal fun Greeting(size: TextUnit) {
         val w = words[i]
         w.forEachIndexed { k, ch ->
             Text(
-                ch.toString(), color = C.Text, fontSize = size, fontWeight = FontWeight.Bold,
+                Lang.raw(ch.toString()).orEmpty(), color = C.Text, fontSize = size, fontWeight = FontWeight.Bold,
                 modifier = Modifier.alignByBaseline().graphicsLayer {
                     val v = p.value
                     val e = ((v.coerceAtMost(1f) * (w.length + 2.2f) - k) / 2.2f).coerceIn(0f, 1f)
@@ -562,4 +561,25 @@ internal fun WalkHero() {
         drawCircle(accent, 12 * u, Offset(262 * u, 50 * u))
         drawCircle(Color.White, 5 * u, Offset(262 * u, 50 * u))
     }
+}
+
+/** Dwa dymki, które rozmawiają: wybrany język jest z przodu. */
+@Composable
+internal fun LangHero() {
+    val t = rememberClock()
+    Box(Modifier.size(300.dp, 220.dp)) {
+        Bubble("Cześć!", !Lang.en, true, Modifier.align(Alignment.TopStart).graphicsLayer { translationY = sin(t.floatValue * 1.5f) * 8.dp.toPx(); rotationZ = sin(t.floatValue * 1.1f) * 2f })
+        Bubble("Hello!", Lang.en, false, Modifier.align(Alignment.BottomEnd).graphicsLayer { translationY = sin(t.floatValue * 1.5f + 2.4f) * 8.dp.toPx(); rotationZ = sin(t.floatValue * 1.1f + 2f) * 2f })
+    }
+}
+
+@Composable
+private fun Bubble(text: String, on: Boolean, left: Boolean, modifier: Modifier) {
+    val accent = C.Accent
+    val s by animateFloatAsState(if (on) 1f else 0.78f, spring(0.45f, Spring.StiffnessLow), label = "bubble")
+    val shape = RoundedCornerShape(34.dp, 34.dp, if (left) 34.dp else 8.dp, if (left) 8.dp else 34.dp)
+    Box(
+        modifier.graphicsLayer { scaleX = s; scaleY = s }.clip(shape)
+            .background(if (on) accent else C.Raised).padding(horizontal = 34.dp, vertical = 20.dp),
+    ) { Text(Lang.raw(text)!!, fontSize = 42.sp, fontWeight = FontWeight.Bold, color = if (on) C.Bg else C.Text2) }
 }

@@ -45,7 +45,6 @@ import androidx.compose.material.icons.rounded.Navigation
 import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -180,7 +179,7 @@ object WalkNav {
                 .put(JSONObject().put("lat", to.lat).put("lon", to.lon)))
             .put("costing", "pedestrian")
             .put("costing_options", JSONObject().put("pedestrian", ped))
-            .put("language", "pl-PL")
+            .put("language", if (Lang.en) "en-US" else "pl-PL")
             .put("units", "kilometers")
         val js = JSONObject(http("https://valhalla1.openstreetmap.de/route?json=" + java.net.URLEncoder.encode(req.toString(), "UTF-8")))
         val legs = js.getJSONObject("trip").getJSONArray("legs")
@@ -355,11 +354,13 @@ object WalkNav {
         else -> "Idź prosto"
     }
 
-    fun text(s: Step): String {
+    fun text(s: Step): String = Lang.tr(words(s))
+
+    private fun words(s: Step): String {
         if (s.type == "arrive") return "Auto jest tutaj"
         if (s.instr.isNotBlank()) return s.instr
         val name = s.name.trim()
-        val into = if (name.isNotEmpty()) " w $name" else ""
+        val into = if (name.isNotEmpty()) (if (Lang.en) " onto $name" else " w $name") else ""
         val along = if (name.isNotEmpty()) " – $name" else ""
         return when (s.type) {
             "depart" -> "Ruszaj" + (if (name.isNotEmpty()) " – $name" else "")
@@ -373,7 +374,7 @@ object WalkNav {
     }
 
     fun distText(m: Double): String = when {
-        m >= 1000 -> String.format(Locale("pl"), "%.1f km", m / 1000)
+        m >= 1000 -> String.format(Lang.locale, "%.1f km", m / 1000)
         m >= 100 -> "${(m / 10).roundToInt() * 10} m"
         else -> "${m.roundToInt().coerceAtLeast(1)} m"
     }
@@ -400,7 +401,7 @@ object WalkNav {
         if (tts != null) return
         tts = TextToSpeech(ctx.applicationContext) { st ->
             if (st == TextToSpeech.SUCCESS) {
-                tts?.language = Locale("pl", "PL")
+                tts?.language = Lang.locale
                 ttsReady = true
             }
         }
@@ -414,8 +415,11 @@ object WalkNav {
 
     fun say(text: String) {
         if (!voice.value || !ttsReady) return
-        try { tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "walk") } catch (_: Exception) {}
+        try { tts?.speak(Lang.tr(text), TextToSpeech.QUEUE_FLUSH, null, "walk") } catch (_: Exception) {}
     }
+
+    /** Po zmianie języka aplikacji. */
+    fun languageChanged() { try { tts?.language = Lang.locale } catch (_: Exception) {} }
 
     fun shutdownVoice() {
         try { tts?.stop(); tts?.shutdown() } catch (_: Exception) {}
@@ -531,7 +535,7 @@ fun WalkNavScreen(perms: Perms, actions: Actions, p: androidx.compose.runtime.St
             WalkNav.say(WalkNav.text(n))
         } else if (d in 18.0..55.0 && warnedStep != n.idx && n.type != "arrive") {
             warnedStep = n.idx
-            WalkNav.say("Za ${(d / 10).roundToInt() * 10} metrów " + WalkNav.text(n).replaceFirstChar { it.lowercase() })
+            WalkNav.say((if (Lang.en) "In ${(d / 10).roundToInt() * 10} metres " else "Za ${(d / 10).roundToInt() * 10} metrów ") + WalkNav.text(n).replaceFirstChar { it.lowercase() })
         }
     }
     LaunchedEffect(direct != null && direct < maxOf(12.0, (me?.accuracy ?: 0f).toDouble().coerceAtMost(25.0))) {
@@ -608,7 +612,7 @@ internal fun WalkNavUi(
     val hidden = sheet.targetValue == androidx.compose.material3.SheetValue.Hidden
     val rem = remaining
     val min = rem?.let { (it / 1.3 / 60).roundToInt().coerceAtLeast(1) }
-    val at = rem?.let { java.text.SimpleDateFormat("HH:mm", Locale("pl")).format(java.util.Date(System.currentTimeMillis() + (it / 1.3 * 1000).toLong())) }
+    val at = rem?.let { java.text.SimpleDateFormat("HH:mm", Lang.locale).format(java.util.Date(System.currentTimeMillis() + (it / 1.3 * 1000).toLong())) }
 
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().reveal(p, 0f, 0.3f).background(C.Bg)) {
         val peek = minOf(290.dp, maxHeight * 0.4f)
@@ -665,7 +669,7 @@ internal fun WalkNavUi(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text("Gdzie dokładnie", fontSize = 12.sp, color = C.Muted)
-                        if (note.isNotBlank()) Text(note, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = C.Text)
+                        if (note.isNotBlank()) Text(Lang.raw(note).orEmpty(), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = C.Text)
                         photo?.let {
                             androidx.compose.foundation.Image(
                                 it, "Zdjęcie miejsca", contentScale = androidx.compose.ui.layout.ContentScale.Crop,
@@ -685,7 +689,7 @@ internal fun WalkNavUi(
                         }
                         Column(Modifier.weight(1f)) {
                             Text(if (toDest) "Cel" else carName ?: "Twoje auto", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = C.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(s.address ?: s.coords, fontSize = 13.sp, color = C.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(Lang.raw(s.address ?: s.coords).orEmpty(), fontSize = 13.sp, color = C.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                     }
                     // skręty po kolei

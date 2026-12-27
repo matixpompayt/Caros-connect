@@ -2,6 +2,12 @@
 # "## next" = wersja w przygotowaniu: GitHub Actions przy budowaniu wstawia numer wersji i datę.
 # Pierwsza linia pod nagłówkiem = tytuł, linie z "- " = punkty.
 
+## next
+Wersja angielska
+- Język wybierasz w przywitaniu, zaraz po „Cześć”, a później w Ustawieniach → Język / Language
+- Po angielsku jest cała aplikacja, powiadomienia, widżety i głos prowadzenia pieszo
+- Zmiana działa od razu, bez ponownego uruchamiania. Ta lista zmian zostaje po polsku
+
 ## 2.0-beta.57 · 2026-12-27
 Ustawienia jak w radiu, poprawiona czcionka
 - Ustawienia mają te same grupy co CAR OS: Ekran, Jazda i System, a na górze kartę z Twoim profilem i autem

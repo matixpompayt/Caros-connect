@@ -37,7 +37,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -80,6 +79,9 @@ object Welcome {
     const val LOOK = 4
     const val HOME = 5
     const val DONE = 6
+    const val LANG = 7
+    /** Kolejność na ekranie. */
+    val FLOW = listOf(HELLO, LANG, ABOUT, CONNECT, PERMS, LOOK, HOME, DONE)
 
     /** Otwarty krok, −1 = przywitanie zamknięte. */
     val step = MutableStateFlow(-1)
@@ -97,6 +99,8 @@ object Welcome {
         step.value = p.getInt("step", -1)
     }
 
+    fun move(from: Int, d: Int) = go(FLOW[(FLOW.indexOf(from) + d).coerceIn(0, FLOW.lastIndex)])
+
     fun go(s: Int) {
         step.value = s
         sp?.edit()?.putInt("step", s)?.apply()
@@ -110,7 +114,7 @@ object Welcome {
     }
 }
 
-private val SHOWN_STEPS = listOf(Welcome.ABOUT, Welcome.CONNECT, Welcome.PERMS, Welcome.LOOK, Welcome.HOME)
+private val SHOWN_STEPS = listOf(Welcome.LANG, Welcome.ABOUT, Welcome.CONNECT, Welcome.PERMS, Welcome.LOOK, Welcome.HOME)
 
 /** @param onlyConnect kolejne auto albo ponowne parowanie: sam krok z kodem QR. */
 @Composable
@@ -131,14 +135,14 @@ fun WelcomeScreen(step: Int, onlyConnect: Boolean, perms: Perms, actions: Action
         }
     }
     val again by Welcome.done.collectAsState()
-    BackHandler(enabled = !onlyConnect && (step > Welcome.HELLO || again)) { if (step > Welcome.HELLO) Welcome.go(step - 1) else Welcome.finish() }
+    BackHandler(enabled = !onlyConnect && (step > Welcome.HELLO || again)) { if (step > Welcome.HELLO) Welcome.move(step, -1) else Welcome.finish() }
 
     Box(Modifier.fillMaxSize().then(if (C.isGlass) Modifier else Modifier.background(C.Bg))) {
         Aurora()
         AnimatedContent(
             step,
             transitionSpec = {
-                val d = if (targetState > initialState) 1 else -1
+                val d = if (Welcome.FLOW.indexOf(targetState) > Welcome.FLOW.indexOf(initialState)) 1 else -1
                 (slideInHorizontally(tween(520, easing = FastOutSlowInEasing)) { it / 2 * d } + fadeIn(tween(420))) togetherWith
                     (slideOutHorizontally(tween(420, easing = FastOutSlowInEasing)) { -it / 4 * d } + fadeOut(tween(220)))
             },
@@ -146,7 +150,7 @@ fun WelcomeScreen(step: Int, onlyConnect: Boolean, perms: Perms, actions: Action
         ) { s ->
             CompositionLocalProvider(LocalStagger provides remember { StaggerCounter() }) {
                 when (s) {
-                    Welcome.HELLO -> HelloPage(again, { go.value }) { drive { Welcome.go(Welcome.ABOUT) } }
+                    Welcome.HELLO -> HelloPage(again, { go.value }) { drive { Welcome.go(Welcome.LANG) } }
                     Welcome.DONE -> DonePage(pairing?.driver, { go.value }) { drive { Welcome.finish() } }
                     else -> StepPage(s, onlyConnect, perms, actions, pairing, onPickCar, still)
                 }
@@ -222,7 +226,7 @@ private fun StepPage(s: Int, onlyConnect: Boolean, perms: Perms, actions: Action
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 26.dp).padding(top = 14.dp, bottom = 18.dp)) {
         Row(Modifier.height(48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             if (!onlyConnect) {
-                Box(Modifier.size(44.dp).clip(CircleShape).clickable { Welcome.go(s - 1) }, contentAlignment = Alignment.Center) {
+                Box(Modifier.size(44.dp).clip(CircleShape).clickable { Welcome.move(s, -1) }, contentAlignment = Alignment.Center) {
                     Icon(Icons.Rounded.ArrowBack, "Wstecz", tint = C.Text, modifier = Modifier.size(26.dp))
                 }
                 Bars(SHOWN_STEPS.indexOf(s), Modifier.weight(1f))
@@ -233,6 +237,11 @@ private fun StepPage(s: Int, onlyConnect: Boolean, perms: Perms, actions: Action
             verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically), horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             when (s) {
+                Welcome.LANG -> {
+                    LangHero()
+                    Head("Wybierz język", if (Lang.en) Lang.raw("Wybierz język").orEmpty() else "Choose your language")
+                    LangPick()
+                }
                 Welcome.ABOUT -> AnimatedContent(
                     scene, transitionSpec = { (slideInHorizontally(tween(480, easing = FastOutSlowInEasing)) { it / 2 } + fadeIn(tween(380))) togetherWith (slideOutHorizontally(tween(380)) { -it / 3 } + fadeOut(tween(200))) }, label = "scene",
                 ) { n ->
@@ -280,6 +289,7 @@ private fun StepPage(s: Int, onlyConnect: Boolean, perms: Perms, actions: Action
         }
         // jeden duży przycisk robi następną potrzebną rzecz
         when {
+            s == Welcome.LANG -> PrimaryButton("Dalej", Icons.Rounded.ArrowForward) { Welcome.go(Welcome.ABOUT) }
             s == Welcome.ABOUT -> PrimaryButton("Dalej", Icons.Rounded.ArrowForward) { Welcome.go(Welcome.CONNECT) }
             s == Welcome.CONNECT && pairing == null -> {
                 PrimaryButton("Skanuj kod", Icons.Rounded.QrCodeScanner) { actions.scanQr() }
@@ -330,6 +340,31 @@ private fun AskRow(a: Ask, label: String = "Włącz") {
         }
         if (a.ok) Icon(Icons.Rounded.CheckCircle, "Włączone", tint = green, modifier = Modifier.size(26.dp).graphicsLayer { scaleX = 0.4f + 0.6f * ok; scaleY = scaleX })
         else Text(label, fontSize = 15.sp, color = C.Accent, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+/** Polski / English – zmiana całej aplikacji od razu (przywitanie i ustawienia). */
+@Composable
+fun LangPick() {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        listOf(Triple("pl", "Polski", "Cześć"), Triple("en", "English", "Hello")).forEach { (code, name, hello) ->
+            val on = Lang.en == (code == "en")
+            val f by animateFloatAsState(if (on) 1f else 0f, tween(260), label = "lang")
+            val shape = RoundedCornerShape(24.dp)
+            val accent = C.Accent
+            Row(
+                Modifier.stagger().fillMaxWidth().clip(shape).surface(shape, C.Card).background(accent.copy(alpha = 0.14f * f)).border(2.5.dp, accent.copy(alpha = f), shape)
+                    .clickable { Lang.set(ctx, code) }.padding(horizontal = 22.dp, vertical = 18.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(Lang.raw(name).orEmpty(), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = C.Text)
+                    Text(Lang.raw(hello).orEmpty(), fontSize = 15.sp, color = C.Text2)
+                }
+                Icon(Icons.Rounded.CheckCircle, null, tint = accent, modifier = Modifier.size(32.dp).graphicsLayer { alpha = f; scaleX = 0.5f + 0.5f * f; scaleY = scaleX })
+            }
+        }
     }
 }
 

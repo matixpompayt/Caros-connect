@@ -45,9 +45,9 @@ object TripShare {
     /** Okno systemowe „Udostępnij” z linkiem. */
     fun chooser(link: String): Intent {
         val send = Intent(Intent.ACTION_SEND).setType("text/plain")
-            .putExtra(Intent.EXTRA_SUBJECT, "Jazda na żywo")
-            .putExtra(Intent.EXTRA_TEXT, "Śledź moją jazdę na żywo (mapa, trasa i godzina przyjazdu): $link")
-        return Intent.createChooser(send, "Wyślij link do jazdy na żywo").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .putExtra(Intent.EXTRA_SUBJECT, Lang.tr("Jazda na żywo"))
+            .putExtra(Intent.EXTRA_TEXT, (if (Lang.en) "Follow my drive live (map, route and arrival time): " else "Śledź moją jazdę na żywo (mapa, trasa i godzina przyjazdu): ") + link)
+        return Intent.createChooser(send, Lang.tr("Wyślij link do jazdy na żywo")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
 
     /**
