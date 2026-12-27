@@ -128,9 +128,8 @@ fun WelcomeScreen(step: Int, onlyConnect: Boolean, perms: Perms, actions: Action
             go.snapTo(0f)
         }
     }
-    // połączone kolejne auto – od razu do aplikacji
-    LaunchedEffect(pairing, onlyConnect) { if (onlyConnect && pairing != null) { delay(1800); Welcome.finish() } }
-    BackHandler(enabled = !onlyConnect && step > Welcome.HELLO) { Welcome.go(step - 1) }
+    val again by Welcome.done.collectAsState()
+    BackHandler(enabled = !onlyConnect && (step > Welcome.HELLO || again)) { if (step > Welcome.HELLO) Welcome.go(step - 1) else Welcome.finish() }
 
     Box(Modifier.fillMaxSize().then(if (C.isGlass) Modifier else Modifier.background(C.Bg))) {
         Aurora()
@@ -145,7 +144,7 @@ fun WelcomeScreen(step: Int, onlyConnect: Boolean, perms: Perms, actions: Action
         ) { s ->
             CompositionLocalProvider(LocalStagger provides remember { StaggerCounter() }) {
                 when (s) {
-                    Welcome.HELLO -> HelloPage({ go.value }) { drive { Welcome.go(Welcome.ABOUT) } }
+                    Welcome.HELLO -> HelloPage(again, { go.value }) { drive { Welcome.go(Welcome.ABOUT) } }
                     Welcome.DONE -> DonePage(pairing?.driver, { go.value }) { drive { Welcome.finish() } }
                     else -> StepPage(s, onlyConnect, perms, actions, pairing, onPickCar, still)
                 }
@@ -155,7 +154,7 @@ fun WelcomeScreen(step: Int, onlyConnect: Boolean, perms: Perms, actions: Action
 }
 
 @Composable
-private fun HelloPage(go: () -> Float, onStart: () -> Unit) {
+private fun HelloPage(again: Boolean, go: () -> Float, onStart: () -> Unit) {
     val t = rememberClock()
     Box(Modifier.fillMaxSize().clickable(remember { MutableInteractionSource() }, null, onClick = onStart)) {
         RoadScene(go = go)
@@ -173,6 +172,11 @@ private fun HelloPage(go: () -> Float, onStart: () -> Unit) {
                 scaleX = s; scaleY = s
             },
         ) { PrimaryButton("Zaczynamy", Icons.Rounded.ArrowForward, onStart) }
+        // obejrzane z ustawień – można zamknąć
+        if (again) Box(
+            Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(16.dp).size(48.dp).clip(CircleShape).clickable { Welcome.finish() },
+            contentAlignment = Alignment.Center,
+        ) { Icon(Icons.Rounded.Close, "Zamknij", tint = C.Text, modifier = Modifier.size(26.dp)) }
     }
 }
 
