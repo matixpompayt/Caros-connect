@@ -115,7 +115,7 @@ class ScreensTest {
     @Test fun enConnect() = english { welcome(Welcome.CONNECT) }
     @Test fun enSettings() = english { settings(false) }
     @Test fun enSetLang() = english { settings(true, "lang") }
-    @Test fun enNotif() = english { settings(false, "notif") }
+    @Test fun enNotif() = english { settings(false, "fuel") }
     @Test fun enSearch() = english { settings(false, q = "frost") }
     @Test fun enHome() = english { home(false) }
     @Test fun enAuto() = english { autoTab() }
