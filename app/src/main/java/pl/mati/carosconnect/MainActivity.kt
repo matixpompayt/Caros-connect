@@ -71,6 +71,7 @@ class MainActivity : ComponentActivity(), Actions {
         Notifs.channels(this)
         org.maplibre.android.MapLibre.getInstance(this)
         CarData.init(this)
+        Welcome.init(this)
         LiveFeed.init(this)
         TripPlan.load(this)
         CarMapStyle.init(this)
@@ -137,7 +138,7 @@ class MainActivity : ComponentActivity(), Actions {
         }
         val p = Link.parse(text)
         if (p == null) {
-            Toast.makeText(this, "To nie jest kod CAR OS. W radiu: Ustawienia → Połączenia → CAR OS Connect", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "To nie jest kod CAR OS. W radiu: Ustawienia → Telefon i sieci → CAR OS Connect", Toast.LENGTH_LONG).show()
             adding?.let { Garage.dropIfEmpty(this, newCar, it) }
             return
         }

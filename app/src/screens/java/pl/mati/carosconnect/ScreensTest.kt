@@ -90,6 +90,21 @@ class ScreensTest {
         }
     }}
 
+    private fun welcome(step: Int, light: Boolean = false, paired: Boolean = false, p: Perms = Perms(bgLoc = false, notif = false, battery = false)) {
+        pal(light)
+        if (!paired) Store.pairing.value = null
+        paparazzi.snapshot { CompositionLocalProvider(LocalInspectionMode provides true) { WelcomeScreen(step, false, p, actions) {} } }
+    }
+    @Test fun wHello() = welcome(Welcome.HELLO)
+    @Test fun wHelloLight() = welcome(Welcome.HELLO, light = true)
+    @Test fun wAbout() = welcome(Welcome.ABOUT)
+    @Test fun wConnect() = welcome(Welcome.CONNECT)
+    @Test fun wPaired() = welcome(Welcome.CONNECT, paired = true)
+    @Test fun wPerms() = welcome(Welcome.PERMS)
+    @Test fun wLook() = welcome(Welcome.LOOK, light = true)
+    @Test fun wDone() = welcome(Welcome.DONE, paired = true)
+    @Test fun wWalk() { pal(false); paparazzi.snapshot { CompositionLocalProvider(LocalInspectionMode provides true) { Column(Modifier.background(C.Bg).padding(20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) { WalkHero(); PhoneHero(true) } } } }
+
     @Test fun homeDark() = home(false)
     @Test fun homeLight() = home(true)
 

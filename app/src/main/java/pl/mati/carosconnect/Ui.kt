@@ -318,8 +318,14 @@ fun ParkApp(perms: Perms, actions: Actions) {
         var unpairAsk by remember { mutableStateOf(false) }
 
         if (glass) { GlassBackdrop(); GlassTiltSensor() }
-        if (pairing == null && !skipped) {
-            WelcomeScreen(actions)
+        // pierwsze uruchomienie – całe przywitanie; kolejne auto albo ponowne parowanie – sam krok z kodem
+        val wStep by Welcome.step.collectAsState()
+        val wDone by Welcome.done.collectAsState()
+        val needPair = pairing == null && !skipped
+        if (needPair || wStep >= 0) {
+            val s = if (wStep >= 0) wStep else if (wDone) Welcome.CONNECT else Welcome.HELLO
+            WelcomeScreen(s, wStep < 0 && wDone, perms, actions) { picker = true }
+            if (picker) DevicePicker(actions, onDismiss = { picker = false })
             share?.let { ShareDialog(it, actions) { Share.incoming.value = null } }
             return@CompositionLocalProvider
         }
@@ -881,73 +887,6 @@ private fun NotePhotoCard() {
                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { bigPhoto = false },
             )
         }
-    }
-}
-
-/** Ekran powitalny: połączenie z CAR OS przez kod QR. */
-@Composable
-private fun WelcomeScreen(actions: Actions) {
-    CompositionLocalProvider(LocalStagger provides remember { StaggerCounter() }) {
-    Column(
-        Modifier.fillMaxSize().then(
-            if (C.isGlass) Modifier
-            else Modifier.background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(C.Hero, C.Bg, C.Bg))),
-        ).statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Spacer(Modifier.height(36.dp))
-        Box(Modifier.size(132.dp).clip(CircleShape).surface(CircleShape, C.Card, border = C.Border), contentAlignment = Alignment.Center) {
-            AnimatedLogo(110.dp)
-        }
-        Spacer(Modifier.height(22.dp))
-        Text("CAR OS", fontSize = 15.sp, color = C.Accent, fontWeight = FontWeight.Bold, letterSpacing = 4.sp)
-        Text("Connect", fontSize = 40.sp, fontWeight = FontWeight.Bold, color = C.Text)
-        Text("Twoje auto w telefonie", fontSize = 17.sp, color = C.Muted)
-        Spacer(Modifier.height(30.dp))
-
-        Card {
-            Feature(Icons.Rounded.LocalParking, "Gdzie zaparkowałem", "Telefon sam zapamięta miejsce, gdy zgasisz auto")
-            Feature(Icons.Rounded.DirectionsWalk, "Prowadzenie do auta", "Kompas, odległość i trasa piesza")
-            Feature(Icons.Rounded.AutoAwesome, "Więcej wkrótce", "Kolejne funkcje CAR OS w telefonie")
-        }
-        Spacer(Modifier.height(18.dp))
-        Card {
-            Text("Jak połączyć", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = C.Text)
-            Step(1, "W aucie otwórz CAR OS: Ustawienia → Połączenia → CAR OS Connect")
-            Step(2, "Dotknij „Skanuj kod” i skieruj aparat na kod na ekranie radia")
-            Step(3, "Zezwól na Bluetooth i lokalizację – gotowe")
-        }
-        Spacer(Modifier.height(24.dp))
-        PrimaryButton("Skanuj kod z CAR OS", Icons.Rounded.QrCodeScanner) { actions.scanQr() }
-        Spacer(Modifier.height(10.dp))
-        Text(
-            "Połącz bez kodu (tylko Bluetooth)", fontSize = 15.sp, color = C.Muted,
-            modifier = Modifier.clip(RoundedCornerShape(12.dp)).clickable { Store.skipPairing() }.padding(12.dp),
-        )
-    }
-}
-}
-
-@Composable
-private fun Feature(icon: ImageVector, title: String, sub: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.padding(vertical = 4.dp)) {
-        Box(Modifier.size(42.dp).clip(RoundedCornerShape(12.dp)).background(C.Accent.copy(alpha = 0.14f)), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = C.Accent, modifier = Modifier.size(24.dp))
-        }
-        Column {
-            Text(title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = C.Text)
-            Text(sub, fontSize = 13.sp, color = C.Muted)
-        }
-    }
-}
-
-@Composable
-private fun Step(n: Int, text: String) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-        Box(Modifier.size(26.dp).clip(CircleShape).surface(CircleShape, C.Raised), contentAlignment = Alignment.Center) {
-            Text("$n", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = C.Accent)
-        }
-        Text(text, fontSize = 15.sp, color = C.Text2, modifier = Modifier.padding(top = 2.dp))
     }
 }
 

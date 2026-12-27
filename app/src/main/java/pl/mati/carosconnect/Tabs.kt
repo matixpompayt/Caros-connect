@@ -644,7 +644,7 @@ fun ShareDialog(share: Pair<String?, Uri?>, actions: Actions, onDismiss: () -> U
             onDismissRequest = onDismiss,
             containerColor = C.DialogBg, modifier = Modifier.glassDialog(),
             title = { Text("Połącz z CAR OS", color = C.Text) },
-            text = { Text("Żeby wysyłać cele do auta, połącz telefon z radiem kodem QR (radio: Ustawienia → Połączenia → CAR OS Connect).", color = C.Muted) },
+            text = { Text("Żeby wysyłać cele do auta, połącz telefon z radiem kodem QR (radio: Ustawienia → Telefon i sieci → CAR OS Connect).", color = C.Muted) },
             confirmButton = { TextButton(onClick = { onDismiss(); actions.scanQr() }) { Text("Skanuj kod") } },
             dismissButton = { TextButton(onClick = onDismiss) { Text("Anuluj") } },
         )
@@ -1098,6 +1098,7 @@ fun SettingsTab(perms: Perms, actions: Actions, onPickCar: () -> Unit, onUnpair:
     ) { LogPage.show() }
     SettingItem(Icons.Rounded.NewReleases, "Co nowego", "Lista zmian w kolejnych wersjach") { changelog = true }
     if (changelog) ChangelogSheet { changelog = false }
+    SettingItem(Icons.Rounded.Celebration, "Przywitanie", "Pokaż od nowa: połączenie, zgody i wygląd") { Welcome.go(Welcome.HELLO) }
     Text("CAR OS Connect ${BuildConfig.VERSION_NAME}", fontSize = 12.sp, color = C.Muted, modifier = Modifier.padding(top = 4.dp))
     }
 

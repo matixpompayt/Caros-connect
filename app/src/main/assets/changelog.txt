@@ -2,6 +2,14 @@
 # "## next" = wersja w przygotowaniu: GitHub Actions przy budowaniu wstawia numer wersji i datę.
 # Pierwsza linia pod nagłówkiem = tytuł, linie z "- " = punkty.
 
+## next
+Nowe przywitanie
+- Tak jak w radiu: „Cześć” w kilku językach, droga i Twoje auto, które odjeżdża po „Zaczynamy”
+- Krok po kroku: co potrafi aplikacja, kod z radia, zgody i wygląd, każdy krok z własną animacją
+- Zgody jednym przyciskiem: aplikacja prosi po kolei o te, których jeszcze brakuje
+- Po połączeniu pokazuje się Twoje auto 3D, obrócisz je palcem
+- Obejrzysz to jeszcze raz w Ustawieniach → Aplikacja i aktualizacje → Przywitanie
+
 ## 2.0-beta.52 · 2026-12-27
 CamSam usunięty
 - Usunięte wszystko od CamSam i Yanosika: ustawienia, odczyt powiadomień i okienka, wpisy w dzienniku
