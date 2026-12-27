@@ -151,7 +151,7 @@ internal fun Greeting(size: TextUnit) {
         val w = words[i]
         w.forEachIndexed { k, ch ->
             Text(
-                ch.toString(), fontSize = size, fontWeight = FontWeight.Bold,
+                ch.toString(), color = C.Text, fontSize = size, fontWeight = FontWeight.Bold,
                 modifier = Modifier.graphicsLayer {
                     val v = p.value
                     val e = ((v.coerceAtMost(1f) * (w.length + 2.2f) - k) / 2.2f).coerceIn(0f, 1f)
@@ -461,7 +461,7 @@ internal fun ScanHero() {
         val dy = cos(t.floatValue * 1.2f) * 6 * u
         val p = Offset(94 * u + dx, 54 * u + dy)
         val ps = Size(112 * u, 200 * u)
-        drawRoundRect(fill.copy(alpha = 0.55f), p, ps, CornerRadius(22 * u))
+        drawRoundRect(fill.copy(alpha = 0.18f), p, ps, CornerRadius(22 * u))
         drawRoundRect(frame, p, ps, CornerRadius(22 * u), style = Stroke(5 * u))
         val l = Rect(p.x + 14 * u, p.y + 14 * u, p.x + 98 * u, p.y + 98 * u)
         val k = 20 * u
