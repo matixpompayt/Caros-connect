@@ -318,9 +318,9 @@ class ClipWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
     override suspend fun doWork(): Result {
         val ctx = applicationContext
         Clips.init(ctx)
-        try { setForeground(fg(0)) } catch (_: Exception) {}
+        if (!BuildConfig.PLAY) try { setForeground(fg(0)) } catch (_: Exception) {}
         val err = try {
-            Clips.fetch(ctx, id) { pct -> try { setForeground(fg(pct)) } catch (_: Exception) {} }
+            Clips.fetch(ctx, id) { pct -> if (!BuildConfig.PLAY) try { setForeground(fg(pct)) } catch (_: Exception) {} }
         } catch (e: Exception) { e.message ?: "Błąd" }
         val c = Clips.list.value.firstOrNull { it.id == id }
         if (err != null) Clips.fail(ctx, id, err)

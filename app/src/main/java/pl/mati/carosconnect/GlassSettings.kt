@@ -102,7 +102,7 @@ fun GlassSettings() {
         )
 
         SubTitle("Tło")
-        val tabs = listOf("preset" to "Gotowe", "solid" to "Kolor", "mix" to "Mieszanka", "photo" to "Zdjęcie", "ai" to "AI")
+        val tabs = listOf("preset" to "Gotowe", "solid" to "Kolor", "mix" to "Mieszanka", "photo" to "Zdjęcie") + if (BuildConfig.PLAY) emptyList() else listOf("ai" to "AI")
         LiquidSegmented(tabs.map { it.second }, tabs.indexOfFirst { it.first == tab }, { i -> tab = tabs[i].first }, fontSize = 12.sp)
 
         when (tab) {

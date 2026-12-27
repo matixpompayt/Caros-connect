@@ -5,7 +5,7 @@ on:
   push:
     branches: [beta]
     # strona (docs/) i README nie budują nowej wersji aplikacji
-    paths-ignore: ["docs/**", "**.md"]
+    paths-ignore: ["docs/**", "**.md", "play/**", "app/src/play/**", ".github/workflows/play.yml"]
   workflow_dispatch:
     inputs:
       kind:

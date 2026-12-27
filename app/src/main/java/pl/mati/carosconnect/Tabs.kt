@@ -42,6 +42,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Policy
 import androidx.compose.material.icons.rounded.Celebration
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Event
@@ -988,6 +989,9 @@ private fun SettingsPage(page: String, perms: Perms, actions: Actions, onPickCar
     }
 
     if (page == "notif") {
+    var exactOk by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) { while (true) { exactOk = exactAlarmsOk(ctx); kotlinx.coroutines.delay(2_000) } }
+    if (!exactOk) GuardFix("Dokładne przypomnienia", "Bez tego przypomnienie o wyjeździe może przyjść później. Dotknij i zezwól") { openExactAlarms(ctx) }
     ToggleRow("Przypomnienia serwisowe", "Olej, przegląd, ubezpieczenie – z danych CAR OS", nService) { CarData.setNotifService(it) }
     val nLive by CarData.notifLive.collectAsState()
     ToggleRow(
@@ -1114,6 +1118,7 @@ private fun SettingsPage(page: String, perms: Perms, actions: Actions, onPickCar
         "Statystyki i historia: jazdy, parkowanie, wysłane cele, błędy" +
             (evs.firstOrNull()?.let { " · ostatnio " + SimpleDateFormat("d.MM HH:mm", PL).format(Date(it.time)) } ?: ""),
     ) { LogPage.show() }
+    SettingItem(Icons.Rounded.Policy, "Polityka prywatności", "Jakie dane i dokąd trafiają") { openPrivacy(ctx) }
     SettingItem(Icons.Rounded.Info, "Wersja", "CAR OS Connect ${BuildConfig.VERSION_NAME}") { SettingsNav.page.value = "update" }
     }
 
@@ -1812,8 +1817,7 @@ private fun GuardChecks() {
     }
     Text(txt, fontSize = 13.sp, color = col, modifier = Modifier.padding(start = 4.dp, top = 2.dp))
     if (!battery) GuardFix("Bez oszczędzania baterii", "Inaczej system może uśpić czuwanie i alarm przyjdzie z opóźnieniem – dotknij i zezwól") {
-        try { ctx.startActivity(Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + ctx.packageName))) }
-        catch (_: Exception) { try { ctx.startActivity(Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } catch (_: Exception) {} }
+        openBatterySettings(ctx)
     }
     if (!fullScreen) GuardFix("Alarm na cały ekran", "Żeby alarm pokazał się na zablokowanym ekranie jak budzik – dotknij i włącz") {
         try { ctx.startActivity(Intent("android.settings.MANAGE_APP_USE_FULL_SCREEN_INTENT", Uri.parse("package:" + ctx.packageName))) } catch (_: Exception) {}

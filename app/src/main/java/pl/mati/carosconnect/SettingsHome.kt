@@ -174,6 +174,7 @@ object SettingsNav {
         Entry("Przywitanie", "kreator od nowa", "sys"),
         Entry("Zgody aplikacji", "bluetooth lokalizacja powiadomienia bateria uprawnienia", "sys"),
         Entry("Dziennik zdarzeń", "historia błędy statystyki", "sys"),
+        Entry("Polityka prywatności", "dane rodo privacy", "sys"),
         Entry("Wersja", "", "sys"),
     )
 }

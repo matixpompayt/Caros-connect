@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [beta]
-    paths: ["app/src/main/java/**", "app/src/screens/**", ".github/workflows/screens.yml"]
+    paths: ["app/src/main/java/**", "app/src/github/java/**", "app/src/screens/**", ".github/workflows/screens.yml"]
 
 permissions:
   contents: write

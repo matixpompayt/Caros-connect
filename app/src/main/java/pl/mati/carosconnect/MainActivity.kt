@@ -319,21 +319,14 @@ class MainActivity : ComponentActivity(), Actions {
 
     override fun requestBgLoc() {
         if (!perms.value.loc) { requestLoc(); return }
-        if (Build.VERSION.SDK_INT >= 29) single.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+        if (Build.VERSION.SDK_INT >= 29) LocationNotice.ask { single.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION) }
     }
 
     override fun requestNotif() {
         if (Build.VERSION.SDK_INT >= 33) single.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
-    @SuppressLint("BatteryLife")
-    override fun requestBattery() {
-        try {
-            startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
-        } catch (_: Exception) {
-            try { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } catch (_: Exception) {}
-        }
-    }
+    override fun requestBattery() = openBatterySettings(this)
 
     /** Xiaomi / HyperOS: bez „Autostartu” system nie budzi aplikacji po połączeniu Bluetooth. */
     override fun openAutostart() {

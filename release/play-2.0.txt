@@ -1,0 +1,7 @@
+CAR OS Connect 2.0
+- Twoje auto 3D na pierwszym planie albo mapa w tle
+- Gdzie zaparkowałem: miejsce zapisuje się samo
+- Trasa wysłana z telefonu do radia, z korkami i pogodą
+- Alarm, gdy auto jedzie bez Ciebie
+- Tankowania, serwis, zasięg i grafik pracy
+- Język polski albo angielski

@@ -57,7 +57,7 @@ import kotlin.math.sin
 object Highlights {
     data class Item(val id: String, val code: Int, val title: String, val text: String, val action: String? = null)
 
-    val ALL = listOf(
+    private val EVERY = listOf(
         Item("lang", 100138, "Wersja angielska", "Cała aplikacja po polsku albo angielsku.", "Zmień język"),
         Item("settings", 100136, "Ustawienia jak w radiu", "Te same grupy i wyszukiwarka, która znajduje pojedyncze ustawienia.", "Otwórz"),
         Item("welcome", 100133, "Nowe przywitanie", "„Cześć” nad drogą, zgody jednym przyciskiem i Twoje auto 3D.", "Zobacz"),
@@ -65,6 +65,9 @@ object Highlights {
         Item("events", 100126, "Święta i eventy", "39 niespodzianek w ciągu roku i Twoje daty.", "Ustaw"),
         Item("weather", 100123, "Pogoda na ekranie", "Śnieg, krople na szybie i burza, gdy naprawdę tak jest.", "Ustaw"),
     )
+
+    /** Sklepu do radia nie ma w wersji z Google Play. */
+    val ALL = EVERY.filter { !BuildConfig.PLAY || it.id != "store" }
 
     fun since(seen: Int): List<Item> = ALL.filter { it.code in (seen + 1)..BuildConfig.VERSION_CODE }
 }

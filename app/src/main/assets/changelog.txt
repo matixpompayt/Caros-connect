@@ -2,6 +2,12 @@
 # "## next" = wersja w przygotowaniu: GitHub Actions przy budowaniu wstawia numer wersji i datę.
 # Pierwsza linia pod nagłówkiem = tytuł, linie z "- " = punkty.
 
+## next
+Polityka prywatności i przygotowanie do Google Play
+- Przed zgodą na lokalizację w tle aplikacja mówi, po co jej potrzebuje
+- Polityka prywatności w Ustawienia → O aplikacji
+- Podpowiedź, gdy system nie pozwala na przypomnienia co do minuty
+
 ## 2.0-beta.61 · 2026-12-27
 Ostatnia prosta przed 2.0
 - Wersja testowa zobaczy też gotową 2.0 i zaproponuje ją jak zwykłą aktualizację

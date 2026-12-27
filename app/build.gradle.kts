@@ -13,6 +13,9 @@ val betaBase = (project.findProperty("betaBase") as String?)?.toIntOrNull() ?: 0
 val stableVersion = (project.findProperty("stableVersion") as String?) ?: "2.0"
 val betaVersion = (project.findProperty("betaVersion") as String?) ?: stableVersion
 
+// Wersja do Google Play: ./gradlew bundleRelease -Pplay (workflow „Google Play”)
+val play = project.hasProperty("play")
+
 android {
     namespace = "pl.mati.carosconnect"
     compileSdk = 34
@@ -20,13 +23,15 @@ android {
     defaultConfig {
         applicationId = "pl.mati.carosconnect"
         minSdk = 26
-        targetSdk = 34
-        versionCode = 100_000 + buildNumber
+        targetSdk = if (play) 36 else 34
+        // Play ma własną numerację (200 000 + numer wysyłki)
+        versionCode = (if (play) 200_000 else 100_000) + buildNumber
         versionName = if (beta) "$betaVersion-beta.${buildNumber - betaBase}" else stableVersion
         // tylko ARM (radio i telefony) – mniejszy plik aktualizacji
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         buildConfigField("String", "UPDATE_REPO", "\"matixpompayt/Caros-connect\"")
         buildConfigField("boolean", "BETA", beta.toString())
+        buildConfigField("boolean", "PLAY", play.toString())
     }
 
     signingConfigs {
@@ -42,9 +47,14 @@ android {
         debug { signingConfig = signingConfigs.getByName("caros") }
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("caros")
+            // paczkę do Play podpisuje osobny klucz wysyłania (workflow), nigdy ten z repo
+            signingConfig = if (play) null else signingConfigs.getByName("caros")
         }
     }
+
+    // aktualizator i sklep do radia są tylko w wersji z GitHuba
+    sourceSets.getByName("main").java.srcDir(if (play) "src/play/java" else "src/github/java")
+    if (play) sourceSets.getByName("release").manifest.srcFile("src/play/AndroidManifest.xml")
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -79,7 +89,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
     implementation(project(":core"))
     // mapa wektorowa 3D (OpenFreeMap, bez klucza)
-    implementation("org.maplibre.gl:android-sdk:11.5.2")
+    implementation("org.maplibre.gl:android-sdk:" + if (play) project.property("maplibrePlay") else "11.5.2")
     implementation("androidx.work:work-runtime-ktx:2.9.0")
     // skaner kodów QR (bez Usług Google – działa na każdym Androidzie)
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")

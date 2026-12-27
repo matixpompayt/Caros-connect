@@ -464,6 +464,7 @@ fun ParkApp(perms: Perms, actions: Actions) {
             exit = androidx.compose.animation.ExitTransition.None,
         ) { WalkNavScreen(perms, actions, screenProgress()) }
         NewsOverlay(hold = walking)
+        LocationNoticeDialog()
       }
     }
 }
@@ -990,6 +991,11 @@ private fun DevicePicker(actions: Actions, onDismiss: () -> Unit) {
 @Composable
 fun UpdateItem() {
     val ctx = LocalContext.current
+    if (BuildConfig.PLAY) {
+        SettingItem(Icons.Rounded.SystemUpdate, "Aktualizacja", "Nowe wersje instaluje Google Play") { Updater.downloadAndInstall(ctx) }
+        if (Store.pairing.collectAsState().value != null) CarCompatBanner(always = true)
+        return
+    }
     val st by Updater.state.collectAsState()
     val sub = when (val s = st) {
         Updater.State.Idle -> "Sprawdź, czy jest nowa wersja"

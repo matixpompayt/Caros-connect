@@ -331,7 +331,7 @@ class GuardService : Service() {
         Store.init(this)
         CarData.init(this)
         try {
-            if (Build.VERSION.SDK_INT >= 34) startForeground(Guard.ID_GUARD, Guard.ongoing(this), ServiceInfo.FOREGROUND_SERVICE_TYPE_REMOTE_MESSAGING)
+            if (Build.VERSION.SDK_INT >= 34) startForeground(Guard.ID_GUARD, Guard.ongoing(this), if (BuildConfig.PLAY) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else ServiceInfo.FOREGROUND_SERVICE_TYPE_REMOTE_MESSAGING)
             else startForeground(Guard.ID_GUARD, Guard.ongoing(this))
         } catch (e: Exception) {
             Log.w("CarOsGuard", "startForeground: $e")

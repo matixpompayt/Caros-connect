@@ -2637,5 +2637,13 @@
 "celu": "the destination",
 "Korki +{0} min": "Traffic +{0} min",
 "Wyjazd jutro {0}": "Leave tomorrow {0}",
-"Zmiana jutro {0}": "Shift tomorrow {0}"
+"Zmiana jutro {0}": "Shift tomorrow {0}",
+"Lokalizacja w tle": "Background location",
+"CAR OS Connect zbiera dane o lokalizacji, żeby zapisać, gdzie stoi auto, i śledzić jazdę, także gdy aplikacja jest zamknięta albo nieużywana. Współrzędne trafiają do usług map, adresów i pogody tylko wtedy, gdy są potrzebne. Zgodę możesz cofnąć w ustawieniach systemu.": "CAR OS Connect collects location data to save where the car is parked and to track the drive, even when the app is closed or not in use. Coordinates go to map, address and weather services only when needed. You can withdraw consent in system settings.",
+"Nie teraz": "Not now",
+"Nowe wersje instaluje Google Play": "Google Play installs new versions",
+"Dokładne przypomnienia": "Exact reminders",
+"Bez tego przypomnienie o wyjeździe może przyjść później. Dotknij i zezwól": "Without this, the leave reminder may come late. Tap and allow",
+"Polityka prywatności": "Privacy policy",
+"Jakie dane i dokąd trafiają": "What data is used and where it goes"
 }
