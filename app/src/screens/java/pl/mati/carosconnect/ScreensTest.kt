@@ -114,6 +114,7 @@ class ScreensTest {
     @Test fun setSearch() = settings(false, q = "sniezn")
     @Test fun setSearch2() = settings(false, q = "mroz")
     @Test fun setMap() = settings(false, "map")
+    @Test fun setLook() = settings(true, "home")
     @Test fun setSys() = settings(false, "sys")
     @Test fun wDone() = welcome(Welcome.DONE, paired = true)
     @Test fun wWalk() { pal(false); paparazzi.snapshot { CompositionLocalProvider(LocalInspectionMode provides true) { Column(Modifier.background(C.Bg).padding(20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) { WalkHero(); PhoneHero(true) } } } }

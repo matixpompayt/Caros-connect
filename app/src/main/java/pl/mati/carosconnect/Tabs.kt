@@ -1054,6 +1054,7 @@ private fun SettingsPage(page: String, perms: Perms, actions: Actions, onPickCar
     if (page == "events") EventChooser()
     if (page == "widgets") WidgetsSection()
 
+    if (page == "backup") {
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         val text = CarData.backupText()
@@ -1064,7 +1065,6 @@ private fun SettingsPage(page: String, perms: Perms, actions: Actions, onPickCar
         }
         Toast.makeText(ctx, if (ok) "Zapisano kopię do pliku" else "Nie udało się zapisać", Toast.LENGTH_SHORT).show()
     }
-    if (page == "backup") {
     Card {
         Text(
             if (bkTime > 0) "Kopia z ${whenText(bkTime)}" else "Brak kopii",
