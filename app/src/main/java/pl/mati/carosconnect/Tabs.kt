@@ -32,6 +32,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Celebration
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Event
@@ -877,8 +887,30 @@ fun CarWeatherCard() {
 
 // ======================= USTAWIENIA =======================
 
+/** Ustawienia jak w radiu: lista w grupach, każda pozycja na swojej stronie (wjeżdża z prawej). */
 @Composable
 fun SettingsTab(perms: Perms, actions: Actions, onPickCar: () -> Unit, onUnpair: () -> Unit) {
+    val page by SettingsNav.page.collectAsState()
+    BackHandler(enabled = page != null) { SettingsNav.page.value = null }
+    AnimatedContent(
+        page,
+        transitionSpec = {
+            val d = if (targetState != null) 1 else -1
+            (fadeIn(tween(240, delayMillis = 40)) + slideInHorizontally(tween(340, easing = FastOutSlowInEasing)) { it / 4 * d }) togetherWith
+                (fadeOut(tween(130)) + slideOutHorizontally(tween(260)) { -it / 6 * d })
+        },
+        label = "settings",
+    ) { p ->
+        CompositionLocalProvider(LocalStagger provides remember { StaggerCounter() }) {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                if (p == null) SettingsHome() else SettingsPage(p, perms, actions, onPickCar, onUnpair)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsPage(page: String, perms: Perms, actions: Actions, onPickCar: () -> Unit, onUnpair: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val pairing by Store.pairing.collectAsState()
@@ -890,30 +922,7 @@ fun SettingsTab(perms: Perms, actions: Actions, onPickCar: () -> Unit, onUnpair:
     val bkCar by CarData.backupCar.collectAsState()
     var restoreAsk by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
-    val page by SettingsNav.page.collectAsState()
-    BackHandler(enabled = page != null) { SettingsNav.page.value = null }
-
-    // strona główna: wyszukiwarka, aktualizacja na górze, kategorie
-    if (page == null) {
-        val upd by Updater.state.collectAsState()
-        SettingsHome { id ->
-            when (id) {
-                "conn" -> pairing?.let { "Połączono: ${it.car ?: "CAR OS"}" + (car?.let { c -> " · $c" } ?: "") } ?: "Niepołączono – zeskanuj kod z radia"
-                "notif" -> listOfNotNull("serwis".takeIf { nService }, "mróz".takeIf { nFrost }).joinToString(", ").ifEmpty { "Wyłączone" }
-                "backup" -> if (bkTime > 0) "Kopia z ${whenText(bkTime)}" else "Brak kopii"
-                "app" -> "Wersja ${BuildConfig.VERSION_NAME}" + when (val u = upd) {
-                    is Updater.State.Available -> " · dostępna ${u.name}"
-                    Updater.State.UpToDate -> " · najnowsza"
-                    else -> ""
-                }
-                "look" -> "Motyw, mapa, pogoda na ekranie, eventy, zima"
-                "trips" -> "Zasięg, paliwo, ceny"
-                "live" -> "Pozycja auta, udostępnianie, korki"
-                else -> ""
-            }
-        }
-        return
-    }
+    LaunchedEffect(Unit) { delay(3500); SettingsNav.focus.value = null }
     SettingsPageHeader(SettingsNav.title(page))
 
     if (page == "conn") {
@@ -928,12 +937,10 @@ fun SettingsTab(perms: Perms, actions: Actions, onPickCar: () -> Unit, onUnpair:
     SettingItem(Icons.Rounded.PlayCircle, "Autostart (Xiaomi)", "Włącz, żeby aplikacja budziła się po połączeniu z autem") { actions.openAutostart() }
     }
 
-    if (page == "live") {
-    LiveSection()
-    TrafficKeySection()
-    }
+    if (page == "live") LiveSection()
+    if (page == "traffic") TrafficKeySection()
 
-    if (page == "trips") {
+    if (page == "fuel") {
     run {
         val minR by Store.minRange.collectAsState()
         Column(
@@ -1015,7 +1022,7 @@ fun SettingsTab(perms: Perms, actions: Actions, onPickCar: () -> Unit, onUnpair:
         val next = remember(st, nWork, nDepart) { st?.shifts?.firstOrNull { it.start > System.currentTimeMillis() } }
         val txt = when {
             st == null -> "Grafik pojawi się po połączeniu z CAR OS"
-            st?.shifts.isNullOrEmpty() -> "Brak zmian w grafiku – ustaw grafik w CAR OS (Autostart → Grafik pracy)"
+            st?.shifts.isNullOrEmpty() -> "Brak zmian w grafiku – ustaw grafik w CAR OS (Zapłon i grafik pracy)"
             next != null -> "Najbliższa zmiana: ${next.name.lowercase(PL)} ${whenText(next.start)}" +
                 (WorkReminder.departure(next)?.let { " · wyjazd ${SimpleDateFormat("H:mm", PL).format(Date(it))}" } ?: "")
             else -> ""
@@ -1025,23 +1032,26 @@ fun SettingsTab(perms: Perms, actions: Actions, onPickCar: () -> Unit, onUnpair:
     }
 
     if (page == "look") {
-    LayoutChooser()
     ThemeChooser()
     LookSyncSection()
-    run {
-        val nums by CarMapStyle.houseNumbers.collectAsState()
-        ToggleRow("Numery domów na mapie", "Widoczne po mocnym przybliżeniu (poziom ulic)", nums) { CarMapStyle.setHouseNumbersPref(it) }
     }
+    if (page == "home") LayoutChooser()
+    if (page == "map") {
     MapThemeChooser()
-    WeatherFxChooser()
-    EventChooser()
-    WinterChooser()
     run {
         val real by CarMapStyle.realBuildings.collectAsState()
         ToggleRow("Realistyczne budynki", "Domy, bloki, hale i wieżowce z oknami i dachami (wieczorem świecą okna)", real) { CarMapStyle.setRealBuildings(it) }
     }
+    run {
+        val nums by CarMapStyle.houseNumbers.collectAsState()
+        ToggleRow("Numery domów na mapie", "Widoczne po mocnym przybliżeniu (poziom ulic)", nums) { CarMapStyle.setHouseNumbersPref(it) }
     }
-
+    }
+    if (page == "weather") {
+    WeatherFxChooser()
+    WinterChooser()
+    }
+    if (page == "events") EventChooser()
     if (page == "widgets") WidgetsSection()
 
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -1087,18 +1097,21 @@ fun SettingsTab(perms: Perms, actions: Actions, onPickCar: () -> Unit, onUnpair:
     RadioReportCard()
     }
 
-    if (page == "app") {
-    // aktualizacja na samej górze strony
+    if (page == "update") {
     UpdateItem()
+    SettingItem(Icons.Rounded.NewReleases, "Co nowego", "Karty nowości i lista zmian") { Changelog.showAll() }
+    }
+
+    if (page == "sys") {
     val evs by EventLog.events.collectAsState()
+    SettingItem(Icons.Rounded.Celebration, "Przywitanie", "Pokaż od nowa: połączenie, zgody, wygląd i ekran główny") { Welcome.go(Welcome.HELLO) }
+    SettingItem(Icons.Rounded.CheckCircle, "Zgody aplikacji", if (perms.allOk) "Wszystko włączone" else "Czegoś brakuje, dotknij i włącz", highlight = !perms.allOk) { Welcome.go(Welcome.PERMS) }
     SettingItem(
         Icons.Rounded.Insights, "Dziennik zdarzeń",
         "Statystyki i historia: jazdy, parkowanie, wysłane cele, błędy" +
             (evs.firstOrNull()?.let { " · ostatnio " + SimpleDateFormat("d.MM HH:mm", PL).format(Date(it.time)) } ?: ""),
     ) { LogPage.show() }
-    SettingItem(Icons.Rounded.NewReleases, "Co nowego", "Karty nowości i lista zmian") { Changelog.showAll() }
-    SettingItem(Icons.Rounded.Celebration, "Przywitanie", "Pokaż od nowa: połączenie, zgody i wygląd") { Welcome.go(Welcome.HELLO) }
-    Text("CAR OS Connect ${BuildConfig.VERSION_NAME}", fontSize = 12.sp, color = C.Muted, modifier = Modifier.padding(top = 4.dp))
+    SettingItem(Icons.Rounded.Info, "Wersja", "CAR OS Connect ${BuildConfig.VERSION_NAME}") { SettingsNav.page.value = "update" }
     }
 
     if (restoreAsk) AlertDialog(
@@ -1131,7 +1144,7 @@ fun SettingsTab(perms: Perms, actions: Actions, onPickCar: () -> Unit, onUnpair:
 private fun ToggleRow(title: String, sub: String, on: Boolean, onChange: (Boolean) -> Unit) {
     val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Row(
-        Modifier.stagger().pressScale(src, 0.985f).fillMaxWidth().clip(RoundedCornerShape(if (C.isGlass) 22.dp else 16.dp))
+        Modifier.settingFocus(title).stagger().pressScale(src, 0.985f).fillMaxWidth().clip(RoundedCornerShape(if (C.isGlass) 22.dp else 16.dp))
             .surface(RoundedCornerShape(if (C.isGlass) 22.dp else 16.dp), C.Card)
             .clickable(interactionSource = src, indication = androidx.compose.foundation.LocalIndication.current) { onChange(!on) }
             .padding(horizontal = 16.dp, vertical = 12.dp),

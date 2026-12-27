@@ -59,9 +59,9 @@ object Highlights {
     data class Item(val id: String, val code: Int, val title: String, val text: String, val action: String? = null)
 
     val ALL = listOf(
+        Item("settings", 100136, "Ustawienia jak w radiu", "Te same grupy i wyszukiwarka, która znajduje pojedyncze ustawienia.", "Otwórz"),
         Item("welcome", 100133, "Nowe przywitanie", "„Cześć” nad drogą, zgody jednym przyciskiem i Twoje auto 3D.", "Zobacz"),
         Item("store", 100130, "Sklep do radia", "Wybierz aplikację w telefonie, a radio samo ją pobierze.", "Otwórz"),
-        Item("settings", 100128, "Poukładane ustawienia", "Kategorie i wyszukiwarka zamiast jednej długiej listy.", "Otwórz"),
         Item("events", 100126, "Święta i eventy", "39 niespodzianek w ciągu roku i Twoje daty.", "Ustaw"),
         Item("weather", 100123, "Pogoda na ekranie", "Śnieg, krople na szybie i burza, gdy naprawdę tak jest.", "Ustaw"),
     )
@@ -93,7 +93,7 @@ internal fun NewsScreen(news: Changelog.News, startList: Boolean = false, onStor
             "welcome" -> Welcome.go(Welcome.HELLO)
             "store" -> onStore()
             "settings" -> { SettingsNav.page.value = null; OpenTab.value = 3 }
-            "events", "weather" -> { SettingsNav.page.value = "look"; OpenTab.value = 3 }
+            "events", "weather" -> { SettingsNav.page.value = id; OpenTab.value = 3 }
         }
     }
     Box(

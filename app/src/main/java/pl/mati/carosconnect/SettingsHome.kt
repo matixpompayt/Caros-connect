@@ -38,6 +38,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.border
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.ui.composed
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.AcUnit
+import androidx.compose.material.icons.rounded.Celebration
+import androidx.compose.material.icons.rounded.Map
+import androidx.compose.material.icons.rounded.Traffic
+import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,53 +67,167 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlin.math.roundToInt
 
 /**
- * Ustawienia 2.0: zamiast jednej długiej listy – wyszukiwarka, karta aktualizacji na samej górze
- * i kategorie (kafelki), każda na swojej stronie z przyciskiem „wstecz”.
+ * Ustawienia jak w CAR OS w radiu: wyszukiwarka pojedynczych ustawień, profil i krótkie strony w grupach.
+ * Nowe ustawienie: dodaj je na pasującą stronę (SettingsPage w Tabs.kt) i wpis w [INDEX], żeby dało się je znaleźć.
  */
 object SettingsNav {
-    /** Otwarta strona ustawień (null = strona główna z kategoriami). */
+    /** Otwarta strona ustawień (null = lista). */
     val page = MutableStateFlow<String?>(null)
+    /** Znalezione ustawienie – wiersz przewija się na ekran i miga ramką ([settingFocus]). */
+    val focus = MutableStateFlow<String?>(null)
 
-    data class Cat(val id: String, val icon: ImageVector, val title: String, val color: Color, val keys: String)
+    data class Cat(val id: String, val icon: ImageVector, val title: String, val color: Color)
+    data class Group(val title: String?, val cats: List<Cat>)
+    /** [words] – dodatkowe słowa do szukania. */
+    data class Entry(val title: String, val words: String, val page: String)
 
-    val cats = listOf(
-        Cat("conn", Icons.Rounded.DirectionsCar, "Połączenie i auta", Color(0xFF0A84FF), "auto auta połączenie qr kod radio bluetooth autostart xiaomi garaż parowanie rozłącz"),
-        Cat("live", Icons.Rounded.Sensors, "Na żywo i korki", Color(0xFF30D158), "pozycja na żywo udostępnianie korki ruch klucz api"),
-        Cat("trips", Icons.Rounded.LocalGasStation, "Trasy i paliwo", Color(0xFFFF9F0A), "trasa planowanie zasięg paliwo stacja ceny diesel benzyna lpg tankerkoenig"),
-        Cat("notif", Icons.Rounded.Notifications, "Powiadomienia", Color(0xFFFF453A), "powiadomienia serwis alarm akumulator ceny mróz szron praca grafik wyjazd"),
-        Cat("look", Icons.Rounded.Palette, "Wygląd, pogoda i eventy", Color(0xFFBF5AF2), "wygląd motyw kolor akcent ciemny jasny glass mapa styl budynki pogoda śnieg deszcz słońce eventy święta zima urodziny"),
-        Cat("widgets", Icons.Rounded.Widgets, "Widżety", Color(0xFF64D2FF), "widżety ekran główny"),
-        Cat("backup", Icons.Rounded.CloudDownload, "Kopia ustawień CAR OS", Color(0xFF5E5CE6), "kopia backup przywróć plik raport dane radia"),
-        Cat("app", Icons.Rounded.SystemUpdate, "Aplikacja i aktualizacje", Color(0xFF8E8E93), "aktualizacja wersja beta co nowego dziennik zdarzeń błędy"),
+    // te same kolory co w radiu
+    private val BLUE = Color(0xFF2F80ED)
+    private val GREEN = Color(0xFF27A35A)
+    private val ORANGE = Color(0xFFE8801A)
+    private val RED = Color(0xFFE0443E)
+    private val VIOLET = Color(0xFF8B5CF6)
+    private val TEAL = Color(0xFF159A9C)
+    private val GREY = Color(0xFF6B7280)
+
+    val GROUPS = listOf(
+        Group(null, listOf(
+            Cat("conn", Icons.Rounded.DirectionsCar, "Auto i radio", GREEN),
+            Cat("notif", Icons.Rounded.Notifications, "Powiadomienia", RED),
+        )),
+        Group("Ekran", listOf(
+            Cat("look", Icons.Rounded.Palette, "Motyw i kolory", VIOLET),
+            Cat("home", Icons.Rounded.Dashboard, "Ekran główny", ORANGE),
+            Cat("widgets", Icons.Rounded.Widgets, "Widżety", BLUE),
+            Cat("weather", Icons.Rounded.AcUnit, "Pogoda i zima", TEAL),
+            Cat("events", Icons.Rounded.Celebration, "Święta i eventy", RED),
+        )),
+        Group("Jazda", listOf(
+            Cat("map", Icons.Rounded.Map, "Mapa", GREEN),
+            Cat("fuel", Icons.Rounded.LocalGasStation, "Paliwo i postoje", ORANGE),
+            Cat("traffic", Icons.Rounded.Traffic, "Korki", RED),
+            Cat("live", Icons.Rounded.Sensors, "Auto na żywo", BLUE),
+        )),
+        Group("System", listOf(
+            Cat("update", Icons.Rounded.SystemUpdate, "Aktualizacje", BLUE),
+            Cat("backup", Icons.Rounded.CloudDownload, "Kopia zapasowa", GREEN),
+            Cat("sys", Icons.Rounded.Info, "O aplikacji", GREY),
+        )),
     )
 
-    fun title(id: String?) = cats.firstOrNull { it.id == id }?.title ?: "Ustawienia"
+    fun title(id: String?) = GROUPS.flatMap { it.cats }.firstOrNull { it.id == id }?.title ?: "Ustawienia"
+
+    fun open(e: Entry) {
+        focus.value = e.title
+        page.value = e.page
+    }
+
+    private fun norm(s: String) = java.text.Normalizer.normalize(s.lowercase(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").replace('ł', 'l')
+
+    /** Bez polskich znaków też znajdzie („jasnosc”). Najpierw trafienia w nazwie. */
+    fun search(q: String): List<Entry> {
+        val w = norm(q).split(' ').filter { it.isNotBlank() }
+        if (w.isEmpty()) return emptyList()
+        return INDEX.filter { e -> val all = norm(e.title + " " + e.words + " " + title(e.page)); w.all { it in all } }
+            .sortedBy { e -> val t = norm(e.title); if (t.startsWith(w[0])) 0 else if (w[0] in t) 1 else 2 }
+    }
+
+    val INDEX = listOf(
+        Entry("Połączenie z CAR OS", "qr kod radio parowanie rozłącz skanuj", "conn"),
+        Entry("Auto (Bluetooth radia)", "wybierz radio", "conn"),
+        Entry("Autostart (Xiaomi)", "tło budzenie", "conn"),
+        Entry("Auta", "garaż drugie auto dodaj", "conn"),
+        Entry("Przypomnienia serwisowe", "olej przegląd ubezpieczenie", "notif"),
+        Entry("Alarm: auto jedzie bez Ciebie", "kradzież czuwanie", "notif"),
+        Entry("Słaby akumulator", "napięcie ładowanie", "notif"),
+        Entry("Ceny paliw na jutro", "obwieszczenie", "notif"),
+        Entry("Ostrzeżenie o mrozie", "szron rano", "notif"),
+        Entry("Przypomnienie przed pracą", "grafik zmiana", "notif"),
+        Entry("Czas wyjeżdżać", "praca dojazd", "notif"),
+        Entry("Motyw", "jasny ciemny glass jak telefon wygląd", "look"),
+        Entry("Kolor akcentu", "barwa", "look"),
+        Entry("Ten sam wygląd co w radiu", "wspólny synchronizacja", "look"),
+        Entry("Tło Glass", "zdjęcie tapeta ai kolory", "look"),
+        Entry("Ekran główny", "auto na pierwszym planie mapa w tle układ", "home"),
+        Entry("Widżety", "pulpit krycie zasięg ceny", "widgets"),
+        Entry("Pogoda na ekranie", "śnieg deszcz burza efekty", "weather"),
+        Entry("Zima", "lampki sanie szron śnieg", "weather"),
+        Entry("Ostrzeżenie „Uwaga, ślisko”", "mróz lód", "weather"),
+        Entry("Dźwięk petard i fajerwerków", "nowy rok huki", "weather"),
+        Entry("Wibracje przy wybuchach", "petardy", "weather"),
+        Entry("Eventy", "święta walentynki halloween", "events"),
+        Entry("Twoje daty", "urodziny imieniny zakup auta", "events"),
+        Entry("Styl mapy", "miami standardowy", "map"),
+        Entry("Realistyczne budynki", "3d domy", "map"),
+        Entry("Numery domów na mapie", "ulice", "map"),
+        Entry("Minimalny zasięg paliwa", "bak stacja postój", "fuel"),
+        Entry("Paliwo w aucie", "diesel benzyna lpg", "fuel"),
+        Entry("Ceny na stacjach w Niemczech", "tankerkönig tankerkoenig klucz", "fuel"),
+        Entry("Korki w CAR OS", "tomtom klucz ruch", "traffic"),
+        Entry("Pozycja auta na żywo", "firebase udostępnianie śledzenie", "live"),
+        Entry("Aktualizacja", "nowa wersja beta pobierz", "update"),
+        Entry("Co nowego", "lista zmian nowości", "update"),
+        Entry("Kopia ustawień", "przywróć backup plik", "backup"),
+        Entry("Raport danych z radia", "can dziennik", "backup"),
+        Entry("Przywitanie", "kreator od nowa", "sys"),
+        Entry("Zgody aplikacji", "bluetooth lokalizacja powiadomienia bateria uprawnienia", "sys"),
+        Entry("Dziennik zdarzeń", "historia błędy statystyki", "sys"),
+        Entry("Wersja", "", "sys"),
+    )
 }
 
-/** Strona główna ustawień. */
+/** Wiersz znaleziony w wyszukiwarce: przewija się na ekran i miga ramką. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+fun Modifier.settingFocus(title: String): Modifier = composed {
+    val f by SettingsNav.focus.collectAsState()
+    if (f == null || f != title) return@composed Modifier
+    val req = remember { BringIntoViewRequester() }
+    val glow = remember { Animatable(0f) }
+    LaunchedEffect(f) {
+        kotlinx.coroutines.delay(420)
+        try { req.bringIntoView() } catch (_: Exception) {}
+        repeat(3) { glow.animateTo(1f, tween(280)); glow.animateTo(0.25f, tween(380)) }
+        glow.animateTo(0f, tween(300))
+    }
+    Modifier.bringIntoViewRequester(req).border(3.dp, C.Accent.copy(alpha = glow.value), RoundedCornerShape(20.dp))
+}
+
+/** Lista ustawień. */
 @Composable
-fun SettingsHome(sub: (String) -> String) {
+fun SettingsHome(query: String = "") {
     val ctx = LocalContext.current
-    var q by remember { mutableStateOf("") }
+    var q by remember { mutableStateOf(query) }
     val st by Updater.state.collectAsState()
     LaunchedEffect(Unit) { Updater.init(ctx) }
 
-    // wyszukiwarka
     val shape = RoundedCornerShape(18.dp)
     Row(
-        Modifier.fillMaxWidth().stagger().clip(shape).surface(shape, C.Card).padding(horizontal = 14.dp, vertical = 12.dp),
+        Modifier.fillMaxWidth().stagger().clip(shape).surface(shape, C.Card).padding(horizontal = 14.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Icon(Icons.Rounded.Search, null, tint = C.Muted, modifier = Modifier.size(22.dp))
         BasicTextField(
-            q, { q = it }, singleLine = true,
-            textStyle = TextStyle(fontSize = 17.sp, color = C.Text),
+            q, { q = it.take(40) }, singleLine = true,
+            textStyle = TextStyle(fontFamily = AppFont, fontSize = 17.sp, color = C.Text),
             cursorBrush = SolidColor(C.Accent),
             modifier = Modifier.weight(1f),
-            decorationBox = { inner -> Box { if (q.isEmpty()) Text("Szukaj w ustawieniach", fontSize = 17.sp, color = C.Muted); inner() } },
+            decorationBox = { inner -> Box { if (q.isEmpty()) Text("Szukaj ustawienia", fontSize = 17.sp, color = C.Muted); inner() } },
         )
         if (q.isNotEmpty()) Icon(Icons.Rounded.Close, "Wyczyść", tint = C.Muted, modifier = Modifier.size(22.dp).clip(CircleShape).clickable { q = "" })
+    }
+
+    if (q.isNotBlank()) {
+        val hits = remember(q) { SettingsNav.search(q) }
+        if (hits.isEmpty()) Text("Nic nie znaleziono", fontSize = 16.sp, color = C.Muted, modifier = Modifier.padding(8.dp))
+        else Group { hits.forEachIndexed { i, e ->
+            if (i > 0) Line(16)
+            Column(Modifier.fillMaxWidth().clickable { SettingsNav.open(e) }.padding(horizontal = 16.dp, vertical = 11.dp)) {
+                Text(e.title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = C.Text)
+                Text(SettingsNav.title(e.page), fontSize = 13.sp, color = C.Accent)
+            }
+        } }
+        return
     }
 
     // aktualizacja zawsze na górze, gdy jest nowa wersja
@@ -138,30 +265,60 @@ fun SettingsHome(sub: (String) -> String) {
         }
     }
 
-    val query = q.trim().lowercase()
-    val list = if (query.isEmpty()) SettingsNav.cats else SettingsNav.cats.filter { (it.title.lowercase() + " " + it.keys).contains(query) }
-    if (list.isEmpty()) Text("Nic nie znaleziono", fontSize = 15.sp, color = C.Muted, modifier = Modifier.padding(8.dp))
-    for (c in list) CategoryTile(c, sub(c.id)) { SettingsNav.page.value = c.id }
+    ProfileRow()
+    SettingsNav.GROUPS.forEach { g ->
+        Column(Modifier.stagger(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (g.title != null) Text(g.title.uppercase(), fontSize = 13.sp, letterSpacing = 1.1.sp, fontWeight = FontWeight.Medium, color = C.Muted, modifier = Modifier.padding(start = 16.dp, top = 4.dp))
+            Group {
+                g.cats.forEachIndexed { i, c ->
+                    if (i > 0) Line(62)
+                    Row(
+                        Modifier.fillMaxWidth().clickable { SettingsNav.focus.value = null; SettingsNav.page.value = c.id }.padding(horizontal = 14.dp, vertical = 11.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(c.color), contentAlignment = Alignment.Center) {
+                            Icon(c.icon, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                        }
+                        Text(c.title, fontSize = 17.sp, fontWeight = FontWeight.Medium, color = C.Text, modifier = Modifier.weight(1f))
+                        if (c.id == "update" && st is Updater.State.Available) Box(Modifier.size(10.dp).clip(CircleShape).background(C.Accent))
+                        Icon(Icons.Rounded.ChevronRight, null, tint = C.Muted, modifier = Modifier.size(22.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Jedna karta na całą grupę pozycji. */
+@Composable
+private fun Group(content: @Composable () -> Unit) {
+    val shape = RoundedCornerShape(22.dp)
+    Column(Modifier.fillMaxWidth().clip(shape).surface(shape, C.Card)) { content() }
 }
 
 @Composable
-private fun CategoryTile(c: SettingsNav.Cat, sub: String, onClick: () -> Unit) {
-    val src = remember { MutableInteractionSource() }
-    val shape = RoundedCornerShape(20.dp)
+private fun Line(start: Int) = Box(Modifier.fillMaxWidth().padding(start = start.dp).height(1.dp).background(C.Muted.copy(alpha = 0.18f)))
+
+/** Kierowca i auto – jak karta profilu w radiu; otwiera stronę połączenia. */
+@Composable
+private fun ProfileRow() {
+    val p by Store.pairing.collectAsState()
+    val car by Store.carName.collectAsState()
+    val name = p?.driver?.trim().orEmpty()
+    val shape = RoundedCornerShape(22.dp)
     Row(
-        Modifier.stagger().pressScale(src, 0.98f).fillMaxWidth().clip(shape).surface(shape, C.Card)
-            .clickable(src, null) { onClick() }.padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        Modifier.stagger().fillMaxWidth().clip(shape).surface(shape, C.Card).clickable { SettingsNav.focus.value = null; SettingsNav.page.value = "conn" }.padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(c.color), contentAlignment = Alignment.Center) {
-            Icon(c.icon, null, tint = Color.White, modifier = Modifier.size(24.dp))
+        Box(Modifier.size(52.dp).clip(CircleShape).background(C.Accent), contentAlignment = Alignment.Center) {
+            if (name.isEmpty()) Icon(Icons.Rounded.Person, null, tint = C.Bg, modifier = Modifier.size(28.dp))
+            else Text(name.take(1).uppercase(), fontSize = 25.sp, fontWeight = FontWeight.Bold, color = C.Bg)
         }
         Column(Modifier.weight(1f)) {
-            Text(c.title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = C.Text)
-            if (sub.isNotBlank()) Text(sub, fontSize = 13.sp, color = C.Muted, maxLines = 1)
+            Text(name.ifEmpty { p?.car ?: car ?: "Moje auto" }, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = C.Text, maxLines = 1)
+            Text(if (p == null) "Niepołączono z radiem" else "Połączono z ${p?.car ?: "CAR OS"}", fontSize = 14.sp, color = C.Muted, maxLines = 1)
         }
-        Icon(Icons.Rounded.ChevronRight, null, tint = C.Muted)
+        Icon(Icons.Rounded.ChevronRight, null, tint = C.Muted, modifier = Modifier.size(22.dp))
     }
 }
 

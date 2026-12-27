@@ -56,6 +56,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -77,7 +78,8 @@ object Welcome {
     const val CONNECT = 2
     const val PERMS = 3
     const val LOOK = 4
-    const val DONE = 5
+    const val HOME = 5
+    const val DONE = 6
 
     /** Otwarty krok, −1 = przywitanie zamknięte. */
     val step = MutableStateFlow(-1)
@@ -108,7 +110,7 @@ object Welcome {
     }
 }
 
-private val SHOWN_STEPS = listOf(Welcome.ABOUT, Welcome.CONNECT, Welcome.PERMS, Welcome.LOOK)
+private val SHOWN_STEPS = listOf(Welcome.ABOUT, Welcome.CONNECT, Welcome.PERMS, Welcome.LOOK, Welcome.HOME)
 
 /** @param onlyConnect kolejne auto albo ponowne parowanie: sam krok z kodem QR. */
 @Composable
@@ -265,6 +267,10 @@ private fun StepPage(s: Int, onlyConnect: Boolean, perms: Perms, actions: Action
                         Ask(Icons.Rounded.PlayCircle, "Autostart (Xiaomi)", "Włącz CAR OS Connect na liście", false) { actions.openAutostart() }, "Otwórz",
                     )
                 }
+                Welcome.HOME -> {
+                    Head("Wybierz ekran główny", "To zobaczysz po otwarciu aplikacji.")
+                    HomePick()
+                }
                 else -> {
                     LookHero()
                     Head("Wybierz wygląd", "Zmienia się od razu.")
@@ -288,6 +294,7 @@ private fun StepPage(s: Int, onlyConnect: Boolean, perms: Perms, actions: Action
                     Later("Zrobię to później") { Welcome.go(Welcome.LOOK) }
                 }
             }
+            s == Welcome.LOOK -> PrimaryButton("Dalej", Icons.Rounded.ArrowForward) { Welcome.go(Welcome.HOME) }
             else -> PrimaryButton("Gotowe", Icons.Rounded.Check) { Welcome.go(Welcome.DONE) }
         }
     }
@@ -355,6 +362,78 @@ private fun LookPick() {
                 }
                 Text(name, fontSize = 13.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, color = if (on) accent else C.Text, maxLines = 1)
             }
+        }
+    }
+}
+
+/** Dwa ekrany główne jako duże telefony; wybrany jest większy. */
+@Composable
+private fun HomePick() {
+    val mode by Store.layout.collectAsState()
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        listOf(Triple("car", "Auto z przodu", "Duże auto, zasięg i skróty"), Triple("map", "Mapa w tle", "Mapa z autem i panel od dołu")).forEach { (k, name, sub) ->
+            val on = mode == k
+            val f by animateFloatAsState(if (on) 1f else 0f, androidx.compose.animation.core.spring(0.6f, 300f), label = "home")
+            val shape = RoundedCornerShape(28.dp)
+            val accent = C.Accent
+            Column(
+                Modifier.stagger().weight(1f).graphicsLayer { val z = 0.93f + 0.07f * f; scaleX = z; scaleY = z }.clip(shape)
+                    .background(accent.copy(alpha = 0.16f * f)).border(2.dp, accent.copy(alpha = f), shape)
+                    .clickable { Store.setLayout(k) }.padding(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(Modifier.clip(RoundedCornerShape(20.dp)).border(2.dp, C.Muted.copy(alpha = 0.5f), RoundedCornerShape(20.dp))) { HomePhone(k) }
+                Text(name, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = if (on) accent else C.Text)
+                Text(sub, fontSize = 13.sp, lineHeight = 17.sp, color = C.Text2, textAlign = TextAlign.Center, minLines = 2)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomePhone(kind: String) {
+    val body by CarData.carBody.collectAsState()
+    val paint by CarData.carPaint.collectAsState()
+    val car = remember(body, paint) {
+        try { pl.mati.caros.core.Model3D.carIcon(body, paint ?: CarIcon.DEFAULT_COLOR, if (kind == "map") 35.0 else 128.0, if (kind == "map") 38.0 else 16.0, 260, outline = false).asImageBitmap() } catch (_: Exception) { null }
+    }
+    val t = rememberClock()
+    val accent = C.Accent
+    val bg = C.Bg
+    val card = C.Raised
+    val line = C.Text2
+    Box(Modifier.fillMaxWidth().height(250.dp).background(bg)) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            val r = CornerRadius(w * 0.08f)
+            if (kind == "map") {
+                drawRect(card.copy(alpha = 0.6f))
+                for (i in 0..3) drawLine(bg, Offset(-10f, h * (0.02f + i * 0.17f)), Offset(w + 10f, h * (0.10f + i * 0.17f)), w * (if (i == 1) 0.07f else 0.035f))
+                for (i in 0..2) drawLine(bg, Offset(w * (0.25f + i * 0.33f), -10f), Offset(w * (0.12f + i * 0.33f), h * 0.7f), w * 0.04f)
+                val q = (t.floatValue * 0.5f) % 1f
+                drawCircle(accent.copy(alpha = 0.35f * (1f - q)), w * (0.10f + 0.20f * q), Offset(w * 0.5f, h * 0.30f))
+                drawRoundRect(bg, Offset(0f, h * 0.55f), Size(w, h * 0.6f), CornerRadius(w * 0.12f))
+                drawRoundRect(line.copy(alpha = 0.4f), Offset(w * 0.42f, h * 0.575f), Size(w * 0.16f, h * 0.012f), r)
+                drawRoundRect(line.copy(alpha = 0.8f), Offset(w * 0.1f, h * 0.625f), Size(w * 0.5f, h * 0.032f), r)
+                drawRoundRect(card, Offset(w * 0.08f, h * 0.70f), Size(w * 0.40f, h * 0.14f), r)
+                drawRoundRect(card, Offset(w * 0.52f, h * 0.70f), Size(w * 0.40f, h * 0.14f), r)
+            } else {
+                drawRoundRect(line.copy(alpha = 0.8f), Offset(w * 0.1f, h * 0.07f), Size(w * 0.5f, h * 0.035f), r)
+                drawOval(accent.copy(alpha = 0.22f), Offset(w * 0.08f, h * 0.36f), Size(w * 0.84f, h * 0.11f))
+                drawRoundRect(line, Offset(w * 0.3f, h * 0.54f), Size(w * 0.4f, h * 0.05f), r)
+                drawRoundRect(card, Offset(w * 0.1f, h * 0.63f), Size(w * 0.8f, h * 0.025f), r)
+                drawRoundRect(accent, Offset(w * 0.1f, h * 0.63f), Size(w * 0.8f * (0.55f + 0.1f * kotlin.math.sin(t.floatValue)), h * 0.025f), r)
+                for (i in 0..3) drawCircle(if (i == 0) accent else card, w * 0.075f, Offset(w * (0.17f + i * 0.22f), h * 0.76f))
+            }
+            drawRoundRect(card, Offset(w * 0.1f, h * 0.885f), Size(w * 0.8f, h * 0.075f), CornerRadius(h * 0.04f))
+            for (i in 0..3) drawCircle(if (i == 0) accent else line.copy(alpha = 0.5f), w * 0.025f, Offset(w * (0.2f + i * 0.2f), h * 0.9225f))
+        }
+        car?.let {
+            androidx.compose.foundation.Image(
+                it, null, Modifier.align(Alignment.TopCenter).padding(top = if (kind == "map") 40.dp else 42.dp).size(if (kind == "map") 70.dp else 130.dp)
+                    .graphicsLayer { translationY = kotlin.math.sin(t.floatValue * 1.3f) * 2.dp.toPx() },
+            )
         }
     }
 }

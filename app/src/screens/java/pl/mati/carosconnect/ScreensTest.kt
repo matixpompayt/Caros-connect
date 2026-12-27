@@ -102,6 +102,19 @@ class ScreensTest {
     @Test fun wPaired() = welcome(Welcome.CONNECT, paired = true)
     @Test fun wPerms() = welcome(Welcome.PERMS)
     @Test fun wLook() = welcome(Welcome.LOOK, light = true)
+    @Test fun wHome() = welcome(Welcome.HOME, paired = true)
+    private fun settings(light: Boolean, page: String? = null, q: String = "") {
+        pal(light)
+        SettingsNav.page.value = page
+        paparazzi.snapshot { CompositionLocalProvider(LocalInspectionMode provides true) { Screen { if (q.isEmpty()) SettingsTab(perms, actions, {}, {}) else SettingsHome(q) } } }
+        SettingsNav.page.value = null
+    }
+    @Test fun setHome() = settings(false)
+    @Test fun setHomeLight() = settings(true)
+    @Test fun setSearch() = settings(false, q = "sniezn")
+    @Test fun setSearch2() = settings(false, q = "mroz")
+    @Test fun setMap() = settings(false, "map")
+    @Test fun setSys() = settings(false, "sys")
     @Test fun wDone() = welcome(Welcome.DONE, paired = true)
     @Test fun wWalk() { pal(false); paparazzi.snapshot { CompositionLocalProvider(LocalInspectionMode provides true) { Column(Modifier.background(C.Bg).padding(20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) { WalkHero(); PhoneHero(true) } } } }
 

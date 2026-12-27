@@ -775,7 +775,7 @@ private fun PickSearch(route: List<LatLng>?, onBack: () -> Unit, onPick: (CarDat
             CircleBtn(Icons.AutoMirrored.Rounded.ArrowBack, "Wróć", bg = Color.Transparent) { onBack() }
             androidx.compose.foundation.text.BasicTextField(
                 q, { q = it }, singleLine = true,
-                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 16.sp, color = C.Text),
+                textStyle = androidx.compose.ui.text.TextStyle(fontFamily = AppFont, fontSize = 16.sp, color = C.Text),
                 cursorBrush = androidx.compose.ui.graphics.SolidColor(C.Accent),
                 keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
                 keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { search() }),

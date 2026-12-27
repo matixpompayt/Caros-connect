@@ -86,6 +86,7 @@ class MainActivity : ComponentActivity(), Actions {
         if (savedInstanceState == null) { carFrom(intent); handleShare(intent); openTabFrom(intent); walkFrom(intent); widgetActionFrom(intent); guardFrom(intent) }
         setContent {
             // zima: podgląd dotyku na całym ekranie (ścieranie szronu palcem), bez zabierania go aplikacji
+            androidx.compose.material3.ProvideTextStyle(androidx.compose.ui.text.TextStyle(fontFamily = AppFont)) {
             androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.frostWipe()) {
                 ParkApp(perms.value, this@MainActivity)
                 // zima: szron w rogach (mróz), lampki u góry, petardy i fajerwerki w Nowy Rok, śnieg nad wszystkim
@@ -98,6 +99,7 @@ class MainActivity : ComponentActivity(), Actions {
                 WinterSnow()
                 EventBanner()
                 SplashOverlay()
+            }
             }
         }
     }

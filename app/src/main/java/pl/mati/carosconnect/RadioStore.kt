@@ -176,7 +176,7 @@ fun RadioStoreSheet(onDismiss: () -> Unit) {
         ) {
             Icon(Icons.Rounded.Search, null, tint = C.Muted, modifier = Modifier.size(20.dp))
             BasicTextField(
-                q, { q = it }, singleLine = true, textStyle = TextStyle(fontSize = 16.sp, color = C.Text), cursorBrush = SolidColor(C.Accent),
+                q, { q = it }, singleLine = true, textStyle = TextStyle(fontFamily = AppFont, fontSize = 16.sp, color = C.Text), cursorBrush = SolidColor(C.Accent),
                 modifier = Modifier.weight(1f).padding(start = 8.dp),
                 decorationBox = { inner -> Box { if (q.isEmpty()) Text("Szukaj w F-Droid i polecanych", color = C.Muted, fontSize = 16.sp); inner() } },
             )

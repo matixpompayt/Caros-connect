@@ -331,7 +331,7 @@ internal fun AddressPickerScreen(
                     }
                     BasicTextField(
                         q, { q = it }, singleLine = true,
-                        textStyle = TextStyle(fontSize = 16.sp, color = C.Text),
+                        textStyle = TextStyle(fontFamily = AppFont, fontSize = 16.sp, color = C.Text),
                         cursorBrush = SolidColor(C.Accent),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = { search() }),

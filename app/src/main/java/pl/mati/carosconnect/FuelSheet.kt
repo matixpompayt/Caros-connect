@@ -239,7 +239,7 @@ internal fun CalcField(label: String, value: String, unit: String, computed: Boo
         Row(verticalAlignment = Alignment.Bottom) {
             BasicTextField(
                 value, onChange, singleLine = true,
-                textStyle = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold, color = if (computed && !focused) C.Accent else C.Text, textAlign = TextAlign.End),
+                textStyle = TextStyle(fontFamily = AppFont, fontSize = 28.sp, fontWeight = FontWeight.Bold, color = if (computed && !focused) C.Accent else C.Text, textAlign = TextAlign.End),
                 cursorBrush = SolidColor(C.Accent),
                 keyboardOptions = KeyboardOptions(keyboardType = if (decimal) KeyboardType.Decimal else KeyboardType.Number, imeAction = ImeAction.Next),
                 interactionSource = src,

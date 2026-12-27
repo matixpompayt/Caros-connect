@@ -297,7 +297,7 @@ fun ParkApp(perms: Perms, actions: Actions) {
     }
     val scheme = if (light) androidx.compose.material3.lightColorScheme(primary = C.Accent, background = C.Bg, surface = C.Dialog)
     else darkColorScheme(primary = C.Accent, background = C.Bg, surface = C.Dialog)
-    MaterialTheme(colorScheme = scheme) {
+    MaterialTheme(colorScheme = scheme, typography = AppType) {
       androidx.compose.runtime.CompositionLocalProvider(LocalIndication provides (if (glass) GlassIndication else LocalIndication.current)) {
         val ctx = LocalContext.current
         val inService by Store.driving.collectAsState()
@@ -383,7 +383,10 @@ fun ParkApp(perms: Perms, actions: Actions) {
         } else
         Column(Modifier.fillMaxSize().then(if (glass) Modifier else Modifier.background(C.Bg))) {
             Box(Modifier.weight(1f).fillMaxWidth().nestedScroll(pull.nestedScrollConnection)) {
+                val setPage by SettingsNav.page.collectAsState()
                 val scroll = remember(tab, trip, logOpen) { ScrollState(0) }
+                // każda strona ustawień zaczyna się od góry
+                LaunchedEffect(setPage) { scroll.scrollTo(0) }
                 Column(
                     Modifier.fillMaxSize().statusBarsPadding().verticalScroll(scroll).padding(horizontal = 18.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -525,7 +528,8 @@ private fun MapShell(perms: Perms, actions: Actions, tab: Int, onTab: (Int) -> U
             }),
             containerColor = C.Bg,
             sheetContent = {
-                val scroll = remember(tab) { ScrollState(0) }
+                val setPage by SettingsNav.page.collectAsState()
+                val scroll = remember(tab, setPage) { ScrollState(0) }
                 if (C.isGlass) {
                     Box(Modifier.fillMaxWidth()) {
                         // rozmyta mapa pod panelem (jak tło centrum sterowania w telefonie)
@@ -1315,7 +1319,7 @@ private fun ChangelogVersion(e: Changelog.Entry, badge: String?, badgeColor: Col
 fun SettingItem(icon: ImageVector, title: String, sub: String, highlight: Boolean = false, onClick: () -> Unit) {
     val src = remember { MutableInteractionSource() }
     Row(
-        Modifier.stagger().pressScale(src, 0.98f).fillMaxWidth().clip(RoundedCornerShape(20.dp))
+        Modifier.settingFocus(title).stagger().pressScale(src, 0.98f).fillMaxWidth().clip(RoundedCornerShape(20.dp))
             .then(if (highlight) Modifier.background(C.Accent.copy(alpha = 0.14f)) else Modifier.surface(RoundedCornerShape(20.dp), C.Card, border = C.Border))
             .clickable(interactionSource = src, indication = LocalIndication.current, onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -1343,7 +1347,7 @@ fun Card(border: Color = C.Border, content: @Composable () -> Unit) {
 @Composable
 fun Label(text: String, modifier: Modifier = Modifier) {
     // wygląd 2.0: nagłówek sekcji jak w iOS / Material 3 – zwykłe litery, większy, wyraźny
-    Text(text, fontSize = 20.sp, color = C.Text, fontWeight = FontWeight.Bold, modifier = modifier.stagger().padding(top = 4.dp, start = 2.dp))
+    Text(text, fontSize = 20.sp, color = C.Text, fontWeight = FontWeight.Bold, modifier = modifier.settingFocus(text).stagger().padding(top = 4.dp, start = 2.dp))
 }
 
 @Composable

@@ -2,6 +2,13 @@
 # "## next" = wersja w przygotowaniu: GitHub Actions przy budowaniu wstawia numer wersji i datę.
 # Pierwsza linia pod nagłówkiem = tytuł, linie z "- " = punkty.
 
+## next
+Ustawienia jak w radiu, poprawiona czcionka
+- Ustawienia mają te same grupy co CAR OS: Ekran, Jazda i System, a na górze kartę z Twoim profilem i autem
+- Wyszukiwarka znajduje pojedyncze ustawienia, także bez polskich znaków, i podświetla właściwy wiersz
+- W przywitaniu wybierasz ekran główny: auto z przodu albo mapa w tle
+- Własna czcionka z polskimi literami: „ś”, „ć” i „ę” są równe z resztą przy każdym motywie telefonu
+
 ## 2.0-beta.56 · 2026-12-27
 „Co nowego” jak w radiu
 - Po aktualizacji cały ekran z kartami: duża z animacją i dwie mniejsze, przycisk od razu otwiera nową funkcję

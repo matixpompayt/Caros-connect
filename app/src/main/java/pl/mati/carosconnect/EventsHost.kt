@@ -152,7 +152,7 @@ fun EventChooser() {
                     if (p != null) Events.personalSet(key, p.ifEmpty { null })
                 },
                 singleLine = true,
-                textStyle = TextStyle(fontSize = 16.sp, color = C.Text, textAlign = TextAlign.Center),
+                textStyle = TextStyle(fontFamily = AppFont, fontSize = 16.sp, color = C.Text, textAlign = TextAlign.Center),
                 cursorBrush = SolidColor(C.Accent),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.width(120.dp).clip(RoundedCornerShape(12.dp)).background(C.Raised).padding(horizontal = 10.dp, vertical = 8.dp),
