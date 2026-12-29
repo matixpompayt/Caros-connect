@@ -2,7 +2,7 @@
 # "## next" = wersja w przygotowaniu: GitHub Actions przy budowaniu wstawia numer wersji i datę.
 # Pierwsza linia pod nagłówkiem = tytuł, linie z "- " = punkty.
 
-## next
+## 2.0-beta.65 · 2026-12-29
 Poprawka zgód w przywitaniu
 - Zgoda „Lokalizacja zawsze” działa też w przywitaniu, wcześniej przycisk nic nie robił
 - Angielski: przetłumaczone brakujące słowa w serwisie
