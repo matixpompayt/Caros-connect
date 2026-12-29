@@ -69,6 +69,7 @@ jobs:
           M=$(find app/build/intermediates -path '*release*' -name AndroidManifest.xml | grep -E "merged_manifest" | head -1)
           echo "manifest: $M"; grep -oE 'permission\.[A-Z_]+' "$M" | sort -u
           grep -E "targetSdkVersion|versionCode" "$M"
+          grep -q 'package="com.caros.connect"' "$M" || { echo "::error::Zła nazwa pakietu"; grep package= "$M"; exit 1; }
           for p in REQUEST_INSTALL_PACKAGES USE_EXACT_ALARM REQUEST_IGNORE_BATTERY_OPTIMIZATIONS FOREGROUND_SERVICE_DATA_SYNC FOREGROUND_SERVICE_REMOTE_MESSAGING; do
             if grep -q "permission\.$p\"" "$M"; then echo "::error::Uprawnienie $p w wersji do Play"; exit 1; fi
           done
@@ -106,4 +107,4 @@ jobs:
           PLAY_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT }}
         run: |
           pip install -q google-auth requests
-          python3 play/upload.py pl.mati.carosconnect out/*.aab "$TRACK" "$VER"
+          python3 play/upload.py com.caros.connect out/*.aab "$TRACK" "$VER"
