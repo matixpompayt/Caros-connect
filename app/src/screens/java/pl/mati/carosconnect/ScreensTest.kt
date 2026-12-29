@@ -405,7 +405,7 @@ class ScreensTest {
         }
         pl.mati.carosconnect.Text("Zapisane przez CAR OS w aucie", fontSize = 13.sp, color = C.Muted)
     }
-    private fun sAuto() { storeData(); storeTab(1) { CarTab(actions) } }
+    private fun sAuto() { storeData(); kotlinx.coroutines.runBlocking { FuelPrices.refresh(paparazzi.context, true) }; storeTab(1) { CarTab(actions) } }
     private fun sFuel() { storeData(); sheet { FuelSheet(214_380, {}, previewCost = "150") {} } }
     private fun sShare() { storeData(); sheet { LiveSharePicker {} } }
     private fun sService() { storeData(); sheet { ServiceEditDialog(CarData.status.value!!.items[0]) {} } }
