@@ -326,6 +326,7 @@ fun ParkApp(perms: Perms, actions: Actions) {
             WelcomeScreen(s, wStep < 0 && wDone, perms, actions) { picker = true }
             if (picker) DevicePicker(actions, onDismiss = { picker = false })
             share?.let { ShareDialog(it, actions) { Share.incoming.value = null } }
+            LocationNoticeDialog() // krok „Zgody” też pyta o lokalizację w tle
             return@CompositionLocalProvider
         }
         var tab by rememberSaveable { mutableIntStateOf(0) }

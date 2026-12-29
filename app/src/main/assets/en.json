@@ -2645,5 +2645,11 @@
 "Dokładne przypomnienia": "Exact reminders",
 "Bez tego przypomnienie o wyjeździe może przyjść później. Dotknij i zezwól": "Without this, the leave reminder may come late. Tap and allow",
 "Polityka prywatności": "Privacy policy",
-"Jakie dane i dokąd trafiają": "What data is used and where it goes"
+"Jakie dane i dokąd trafiają": "What data is used and where it goes",
+"za {0} km lub za {1} mies.": "in {0} km or {1} months",
+"następnie za {0} km lub za {1} mies.": "next in {0} km or {1} months",
+"następnie za {0} km": "next in {0} km",
+"następnie za {0} mies.": "next in {0} months",
+"{0} rok": "{0} year",
+"{0} lata": "{0} years"
 }

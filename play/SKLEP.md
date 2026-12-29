@@ -12,7 +12,8 @@ CAR OS Connect łączy telefon z radiem samochodowym, na którym działa CAR OS.
 
 Co potrafi:
 - zapisuje, gdzie stoi auto, i prowadzi do niego pieszo
-- wysyła trasę z telefonu do radia, z korkami i pogodą
+- wysyła trasę z telefonu do radia i pokazuje pogodę po drodze
+- pokazuje korki na trasie, jeśli dodasz własny klucz TomTom
 - pokazuje zasięg, paliwo, przebieg i stan akumulatora
 - włącza alarm, gdy auto jedzie bez Ciebie
 - udostępnia jazdę bliskim szyfrowanym linkiem
@@ -31,7 +32,8 @@ CAR OS Connect links your phone with a car head unit running CAR OS. To use all 
 
 What it does:
 - saves where the car is parked and guides you back on foot
-- sends a route from the phone to the head unit, with traffic and weather
+- sends a route from the phone to the head unit and shows weather on the way
+- shows traffic on the route if you add your own TomTom key
 - shows range, fuel, mileage and battery condition
 - sounds an alarm when the car drives without you
 - shares a live drive with family through an encrypted link

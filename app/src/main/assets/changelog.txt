@@ -2,6 +2,11 @@
 # "## next" = wersja w przygotowaniu: GitHub Actions przy budowaniu wstawia numer wersji i datę.
 # Pierwsza linia pod nagłówkiem = tytuł, linie z "- " = punkty.
 
+## next
+Poprawka zgód w przywitaniu
+- Zgoda „Lokalizacja zawsze” działa też w przywitaniu, wcześniej przycisk nic nie robił
+- Angielski: przetłumaczone brakujące słowa w serwisie
+
 ## 2.0-beta.64 · 2026-12-27
 Polityka prywatności i przygotowanie do Google Play
 - Przed zgodą na lokalizację w tle aplikacja mówi, po co jej potrzebuje

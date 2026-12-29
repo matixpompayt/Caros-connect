@@ -1,7 +1,7 @@
 CAR OS Connect 2.0
 - Your 3D car up front or a map behind
 - Where I parked: the spot saves itself
-- Send a route from the phone to the head unit, with traffic and weather
+- Send a route from the phone to the head unit, with weather on the way
 - Alarm when the car drives without you
 - Fuel log, service, range and work shifts
 - Polish or English
