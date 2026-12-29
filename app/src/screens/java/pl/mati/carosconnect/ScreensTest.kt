@@ -34,7 +34,7 @@ import kotlin.math.sin
 /** Zrzuty nowego wyglądu (bez emulatora) – ./gradlew :app:recordPaparazziDebug -Pscreens */
 class ScreensTest {
     @get:Rule
-    val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_6, theme = "android:Theme.Material.NoActionBar", maxPercentDifference = 1.0)
+    val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_6, theme = "android:Theme.Material.NoActionBar", maxPercentDifference = 1.0, useDeviceResolution = true)
 
     private val perms = Perms()
     private val actions = object : Actions {
@@ -51,7 +51,7 @@ class ScreensTest {
         override suspend fun syncNow(): String = ""
     }
     private val now = System.currentTimeMillis()
-    private val spot get() = Store.Spot(52.5884, 14.6456, now - 25 * 60_000, 8f, "ul. Kostrzyńska 12, Dębno", src = Store.SRC_CAR)
+    private val spot get() = Store.Spot(52.5884, 14.6456, now - 25 * 60_000, 8f, "ul. Polna 12, Poznań", src = Store.SRC_CAR)
 
     @Before
     fun data() {
@@ -83,7 +83,7 @@ class ScreensTest {
                 HomeHero(perms, actions, spot, null, false)
                 Label("Gdzie stoi auto")
                 Card {
-                    Text("ul. Kostrzyńska 12, Dębno", fontSize = 20.sp, color = C.Text)
+                    Text("ul. Polna 12, Poznań", fontSize = 20.sp, color = C.Text)
                     Text("dziś, 14:05 · 25 min temu", fontSize = 14.sp, color = C.Muted)
                 }
             }
@@ -226,7 +226,7 @@ class ScreensTest {
         }}
     }
 
-    /** „Wyślij do auta” na pełnym ekranie – trasa Cychry → Berlin z wariantami, korkami i pogodą. */
+    /** „Wyślij do auta” na pełnym ekranie – trasa z wariantami → Berlin z wariantami, korkami i pogodą. */
     private fun planner(light: Boolean) {
         pal(light)
         fun line(n: Int, bend: Double) = (0..n).map { i ->
@@ -269,7 +269,7 @@ class ScreensTest {
 
     @Test fun tankSheet() = sheet { TankSheet(60, {}) {} }
 
-    @Test fun noteSheet() = sheet { NoteSheet("Poziom -2, miejsce 47", "ul. Kostrzyńska 12, Dębno", null, {}, {}, {}) {} }
+    @Test fun noteSheet() = sheet { NoteSheet("Poziom -2, miejsce 47", "ul. Polna 12, Poznań", null, {}, {}, {}) {} }
 
     @Test fun radioSheet() {
         Store.carMac.value = "41:42:43:44:45:46"
@@ -302,12 +302,12 @@ class ScreensTest {
         val pr = androidx.compose.runtime.mutableFloatStateOf(progress)
         paparazzi.snapshot(name) { CompositionLocalProvider(LocalInspectionMode provides true) {
             AddressPickerScreen(
-                false, CarData.Addr("ul. Kostrzyńska 12, Dębno", 52.7440, 14.6020), {},
+                false, CarData.Addr("ul. Polna 12, Poznań", 52.7440, 14.6020), {},
                 previewResults = listOf(
-                    CarData.Place("Jana Pawła II 77", "Cychry, gmina Dębno, zachodniopomorskie", 52.7440, 14.6020),
-                    CarData.Place("Jana Pawła II 77", "Dębno, zachodniopomorskie", 52.7378, 14.6990),
+                    CarData.Place("ul. Ogrodowa 5", "Tarnowo, wielkopolskie", 52.7440, 14.6020),
+                    CarData.Place("ul. Ogrodowa 5", "Poznań, wielkopolskie", 52.7378, 14.6990),
                 ),
-                previewAddr = "Jana Pawła II 77, Cychry", p = pr,
+                previewAddr = "ul. Ogrodowa 5, Tarnowo", p = pr,
             )
         } }
     }
@@ -360,4 +360,48 @@ class ScreensTest {
     @Test fun rangeSheet() = sheet {
         RangeSheet(CarData.status.value!!.fuel!!.copy(rk = 0.92, rangeRaw = 838.0, range = 771.0), {}) { _, _ -> }
     }
+
+    // ---------- zrzuty do Google Play (neutralne dane) ----------
+
+    private fun storeData() {
+        val car = Lang.tr("Moje auto")
+        Store.pairing.value = Link.Pairing(ByteArray(32), car, car, "Anna")
+        Store.carName.value = car
+        val items = listOf(
+            CarData.SvcItem("cabin", Lang.tr("Filtr kabinowy"), 15_000, 12, 200_000, now - 200 * 86_400_000L),
+            CarData.SvcItem("oil", Lang.tr("Olej i filtry"), 15_000, 12, 206_800, now - 270 * 86_400_000L),
+            CarData.SvcItem("brakes", Lang.tr("Płyn hamulcowy"), 0, 24, 190_000, now - 400 * 86_400_000L),
+        )
+        CarData.status.value = CarData.Status(
+            now, car, "Anna", 214_380, 18_400.0, 96_000.0, 412_000.0, emptyList(), emptyList(), "2.0", items = items,
+            fuel = CarData.Fuel(60, listOf(CarData.Fill("a", now - 9 * 86_400_000L, 213_650, 52.4, 329.6, true)), 6.4, 540.0, 0.42, false, 34.6, true),
+        )
+    }
+
+    private fun storeTab(tab: Int, light: Boolean = false, content: @Composable () -> Unit) {
+        pal(light)
+        paparazzi.snapshot { CompositionLocalProvider(LocalInspectionMode provides true) {
+            Column(Modifier.fillMaxSize().background(C.Bg)) {
+                Column(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) { content() }
+                FloatingTabBar(TAB_ITEMS, tab) {}
+            }
+        } }
+    }
+
+    private fun sHome() { storeData(); storeTab(0) { HomeHero(perms, actions, spot, null, false); NotePhotoCard() } }
+    private fun sAuto() { storeData(); storeTab(1) { CarTab(actions) } }
+    private fun sFuel() { storeData(); sheet { FuelSheet(214_380, {}, previewCost = "150") {} } }
+    private fun sShare() { storeData(); sheet { LiveSharePicker {} } }
+    private fun sService() { storeData(); sheet { ServiceEditDialog(CarData.status.value!!.items[0]) {} } }
+
+    @Test fun storePlHome() = sHome()
+    @Test fun storePlAuto() = sAuto()
+    @Test fun storePlFuel() = sFuel()
+    @Test fun storePlShare() = sShare()
+    @Test fun storePlService() = sService()
+    @Test fun storeEnHome() = english { sHome() }
+    @Test fun storeEnAuto() = english { sAuto() }
+    @Test fun storeEnFuel() = english { sFuel() }
+    @Test fun storeEnShare() = english { sShare() }
+    @Test fun storeEnService() = english { sService() }
 }
