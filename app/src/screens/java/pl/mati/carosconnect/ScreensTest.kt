@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Info
@@ -369,7 +370,7 @@ class ScreensTest {
         Store.carName.value = car
         val items = listOf(
             CarData.SvcItem("cabin", Lang.tr("Filtr kabinowy"), 15_000, 12, 200_000, now - 200 * 86_400_000L),
-            CarData.SvcItem("oil", Lang.tr("Olej i filtry"), 15_000, 12, 206_800, now - 270 * 86_400_000L),
+            CarData.SvcItem("oil", Lang.tr("Olej silnikowy i filtr"), 15_000, 12, 206_800, now - 270 * 86_400_000L),
             CarData.SvcItem("brakes", Lang.tr("Płyn hamulcowy"), 0, 24, 190_000, now - 400 * 86_400_000L),
         )
         CarData.status.value = CarData.Status(
@@ -388,7 +389,22 @@ class ScreensTest {
         } }
     }
 
-    private fun sHome() { storeData(); storeTab(0) { HomeHero(perms, actions, spot, null, false); NotePhotoCard() } }
+    private fun sHome() { storeData(); storeTab(0) { HomeHero(perms, actions, spot, null, false); SpotCard() } }
+
+    /** Ta sama karta co w zakładce Start (tam jest częścią prywatnej funkcji). */
+    @Composable
+    private fun SpotCard() = Card {
+        androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape).background(C.Accent), contentAlignment = Alignment.Center) {
+                pl.mati.carosconnect.Text("P", fontSize = 24.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = C.Bg)
+            }
+            Column(Modifier.weight(1f)) {
+                pl.mati.carosconnect.Text(Lang.raw("ul. Polna 12, Poznań").orEmpty(), fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = C.Text)
+                pl.mati.carosconnect.Text("${whenText(spot.time)} · ${agoText(spot.time)} · ±8 m", fontSize = 14.sp, color = C.Muted)
+            }
+        }
+        pl.mati.carosconnect.Text("Zapisane przez CAR OS w aucie", fontSize = 13.sp, color = C.Muted)
+    }
     private fun sAuto() { storeData(); storeTab(1) { CarTab(actions) } }
     private fun sFuel() { storeData(); sheet { FuelSheet(214_380, {}, previewCost = "150") {} } }
     private fun sShare() { storeData(); sheet { LiveSharePicker {} } }
