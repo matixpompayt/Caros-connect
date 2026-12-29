@@ -21,7 +21,8 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "pl.mati.carosconnect"
+        // nazwa pakietu w Play Console jest inna niż w wersji z GitHuba i nie da się jej już zmienić
+        applicationId = if (play) "com.caros.connect" else "pl.mati.carosconnect"
         minSdk = 26
         targetSdk = if (play) 36 else 34
         // Play ma własną numerację (200 000 + numer wysyłki)
