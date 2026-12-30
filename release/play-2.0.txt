@@ -5,3 +5,4 @@ CAR OS Connect 2.0
 - Alarm, gdy auto jedzie bez Ciebie
 - Tankowania, serwis, zasięg i grafik pracy
 - Język polski albo angielski
+- Mniejszy plik aplikacji

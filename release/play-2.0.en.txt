@@ -5,3 +5,4 @@ CAR OS Connect 2.0
 - Alarm when the car drives without you
 - Fuel log, service, range and work shifts
 - Polish or English
+- Smaller app size
