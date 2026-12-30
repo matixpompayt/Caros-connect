@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -63,6 +64,8 @@ class MainActivity : ComponentActivity(), Actions {
     private val scanner = registerForActivityResult(ScanContract()) { r -> onScanned(r.contents) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // od krawędzi do krawędzi na każdym Androidzie (kolory pasków ustawia motyw w Ui.kt)
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         Store.init(this)
         Events.start(EventsHost(this))

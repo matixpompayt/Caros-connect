@@ -1,0 +1,82 @@
+name: Emulator
+
+# Zoptymalizowana (R8) wersja z Google Play na emulatorze telefonu: przywitanie, zakładki i losowe klikanie.
+# Uruchamianie: git push origin beta:emulator. Wyniki: gałęzie „emu-<wersja Androida>”.
+on:
+  push:
+    branches: [emulator]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: emulator
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 31, lang: pl }
+          - { api: 36, lang: en }
+    steps:
+      - uses: actions/checkout@v4
+      - name: core (z repo CAR OS)
+        run: |
+          REF=$(grep "^coreRef=" gradle.properties | cut -d= -f2)
+          mkdir caros-core-src && cd caros-core-src
+          git init -q
+          git remote add origin https://github.com/matixpompayt/Car-lanchuer
+          git sparse-checkout init --cone
+          git sparse-checkout set core
+          git fetch -q --depth 1 origin "$REF"
+          git checkout -q FETCH_HEAD
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Aplikacja
+        run: |
+          chmod +x gradlew
+          set -o pipefail
+          ./gradlew :app:assembleRelease -Pplay -Pemu --no-daemon 2>&1 | tee /tmp/g.log | tail -40 || { grep -E "^e: |Missing class|ERROR: R8|Error:" /tmp/g.log | head -40 | while IFS= read -r l; do echo "::error::$l"; done; exit 1; }
+          find app/build/outputs/apk -name "*.apk" -exec ls -la {} \;
+      - name: Emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
+          export ANDROID_AVD_HOME=$HOME/.android/avd; mkdir -p $ANDROID_AVD_HOME
+          (yes || true) | sdkmanager --install emulator platform-tools "system-images;android-${{ matrix.api }};google_apis;x86_64" > /tmp/sdk.log 2>&1 || tail -20 /tmp/sdk.log
+          echo no | avdmanager create avd -n car -k "system-images;android-${{ matrix.api }};google_apis;x86_64" --force
+          C=$ANDROID_AVD_HOME/car.avd/config.ini
+          sed -i '/^hw.lcd\|^hw.ramSize\|^hw.initialOrientation\|^hw.keyboard=/d' $C
+          printf 'hw.lcd.width=1080\nhw.lcd.height=2400\nhw.lcd.density=420\nhw.ramSize=4096\nhw.initialOrientation=portrait\nhw.keyboard=yes\nhw.gps=yes\n' >> $C
+          nohup emulator -avd car -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > /tmp/emu.log 2>&1 &
+          timeout 300 adb wait-for-device
+          for i in $(seq 1 90); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 4; done
+          adb root || true; sleep 5; adb wait-for-device
+          sleep 10; adb shell settings put system screen_off_timeout 1800000 || true
+          adb shell setprop persist.sys.timezone Europe/Warsaw || true
+          adb shell setprop persist.sys.locale pl-PL || true
+          adb shell wm size; adb shell wm density; adb emu geo fix 20.99100 52.22535 || true
+      - name: Próba
+        run: |
+          export PATH=$ANDROID_HOME/platform-tools:$PATH
+          mkdir -p /tmp/shots; adb logcat -G 16M; adb logcat -c
+          bash tools/emulator-smoke.sh ${{ matrix.lang }} || true
+          adb logcat -d > /tmp/log.txt
+          grep -A40 "FATAL EXCEPTION" /tmp/log.txt | head -200 > /tmp/shots/crash.txt || true
+          grep -E "Fatal signal|NoClassDefFound|ClassNotFound|VerifyError|NoSuchField|WM-|com.caros.connect.*has died" /tmp/log.txt | tail -60 > /tmp/shots/bad.txt || true
+          cat /tmp/shots/crash.txt | head -60
+      - name: Wyniki na gałąź
+        if: always()
+        run: |
+          mkdir -p /tmp/shots /tmp/o; cd /tmp/o; git init -q; git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          cp /tmp/shots/* . 2>/dev/null || true; git add -A; git commit -qm "Emulator ${GITHUB_SHA::7}" --allow-empty
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:emu-${{ matrix.api }}

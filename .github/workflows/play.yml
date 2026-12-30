@@ -73,6 +73,11 @@ jobs:
           for p in REQUEST_INSTALL_PACKAGES USE_EXACT_ALARM REQUEST_IGNORE_BATTERY_OPTIMIZATIONS FOREGROUND_SERVICE_DATA_SYNC FOREGROUND_SERVICE_REMOTE_MESSAGING; do
             if grep -q "permission\.$p\"" "$M"; then echo "::error::Uprawnienie $p w wersji do Play"; exit 1; fi
           done
+          # Google wymaga min. 25 % skróconych nazw; plik mapping.txt odtwarza nazwy w raportach błędów
+          DX=$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/dexdump
+          for f in $(find x -name '*.dex'); do "$DX" "$f" | grep "Class descriptor"; done | sed "s/.*'L//; s/;'//" \
+            | awk -F/ '{if (length($NF)<=3) o++; t++} END {printf "klasy: %d, zaciemnione: %d %%\n", t, 100*o/t; exit (t==0 || o/t<0.5)}' || { echo "::error::Kod nie jest zoptymalizowany (R8)"; exit 1; }
+          find x -name '*.map' | grep -q proguard || { echo "::error::Brak mapping w paczce"; exit 1; }
           for f in $(find x -path '*arm64-v8a*' -name '*.so'); do
             A=$(readelf -lW "$f" | awk '/LOAD/{print $NF}' | sort -u | tr '\n' ' '); echo "$f $A"
             for a in $A; do if [ $((a)) -lt 16384 ]; then echo "::error::$f bez obsługi stron 16 KB ($A)"; exit 1; fi; done

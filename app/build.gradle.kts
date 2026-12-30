@@ -15,6 +15,8 @@ val betaVersion = (project.findProperty("betaVersion") as String?) ?: stableVers
 
 // Wersja do Google Play: ./gradlew bundleRelease -Pplay (workflow „Google Play”)
 val play = project.hasProperty("play")
+// próba na emulatorze w GitHub Actions (workflow „Emulator”): -Pplay -Pemu
+val emu = project.hasProperty("emu")
 
 android {
     namespace = "pl.mati.carosconnect"
@@ -29,7 +31,7 @@ android {
         versionCode = (if (play) 200_000 else 100_000) + buildNumber
         versionName = if (beta) "$betaVersion-beta.${buildNumber - betaBase}" else stableVersion
         // tylko ARM (radio i telefony) – mniejszy plik aktualizacji
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        ndk { abiFilters += if (emu) listOf("x86_64") else listOf("arm64-v8a", "armeabi-v7a") }
         buildConfigField("String", "UPDATE_REPO", "\"matixpompayt/Caros-connect\"")
         buildConfigField("boolean", "BETA", beta.toString())
         buildConfigField("boolean", "PLAY", play.toString())
@@ -47,9 +49,12 @@ android {
     buildTypes {
         debug { signingConfig = signingConfigs.getByName("caros") }
         release {
-            isMinifyEnabled = false
+            // Google Play wymaga zoptymalizowanego kodu: R8 usuwa nieużywany kod, przyspiesza go i skraca nazwy
+            isMinifyEnabled = play
+            isShrinkResources = play
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // paczkę do Play podpisuje osobny klucz wysyłania (workflow), nigdy ten z repo
-            signingConfig = if (play) null else signingConfigs.getByName("caros")
+            signingConfig = if (play && !emu) null else signingConfigs.getByName("caros")
         }
     }
 
@@ -90,7 +95,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
     implementation(project(":core"))
     // mapa wektorowa 3D (OpenFreeMap, bez klucza)
-    implementation("org.maplibre.gl:android-sdk:" + if (play) project.property("maplibrePlay") else "11.5.2")
+    // na emulatorze przez Vulkan: jego sterownik OpenGL wysypuje się przy rysowaniu mapy
+    implementation((if (emu) "org.maplibre.gl:android-sdk-vulkan:" else "org.maplibre.gl:android-sdk:") + if (play) project.property("maplibrePlay") else "11.5.2")
     implementation("androidx.work:work-runtime-ktx:2.9.0")
     // skaner kodów QR (bez Usług Google – działa na każdym Androidzie)
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
