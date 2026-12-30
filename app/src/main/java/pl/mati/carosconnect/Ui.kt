@@ -1294,8 +1294,8 @@ fun OutboxCard() {
 /** Tytuł i punkty jednego wydania. */
 @Composable
 fun ChangelogBody(e: Changelog.Entry) {
-    e.title?.let { Text(it, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = C.Text) }
-    e.points.forEach { p ->
+    e.shownTitle?.let { Text(it, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = C.Text) }
+    e.shownPoints.forEach { p ->
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("•", fontSize = 14.sp, color = C.Accent)
             Text(p, fontSize = 14.sp, color = C.Text2)

@@ -14,11 +14,21 @@ tap() { adb shell input tap $1 $2; sleep ${3:-5}; }
 adb install -g -r "$(find app/build/outputs/apk/release -name '*.apk')"
 # 1) przywitanie
 start; sleep 14; cap c-01-przywitanie
+seen() { adb shell cat /data/data/$APP/shared_prefs/changelog.xml | grep seen | tr -s ' ' | tr '\n' ' '; echo; }
+echo "pierwsza instalacja, zapamiętana wersja: $(seen)" | tee -a $S/smoke.txt
 adb shell am force-stop $APP
 # 2) zakładki
 pref welcome '<boolean name="done" value="true" /><int name="step" value="-1" />'
 pref parking '<boolean name="skip_pair" value="true" />'
 pref lang "<string name=\"lang\">${1:-pl}</string>"
+# 1b) aktualizacja z 2.0: „Co nowego”, pełna lista, a po zamknięciu już się nie pokazuje
+pref changelog '<int name="seen_code" value="200004" /><boolean name="cards" value="true" />'
+start; sleep 16; cap c-50-nowosci
+tap 540 2070 4; cap c-51-lista
+adb shell input swipe 540 1700 540 600 300; sleep 3; cap c-52-lista
+for k in 1 2 3 4 5 6 7 8 9 10; do adb shell input swipe 540 1800 540 400 120; done; sleep 4; cap c-53-koniec-listy
+tap 540 2255 5; cap c-54-po-zamknieciu; echo "po zamknięciu: $(seen)" | tee -a $S/smoke.txt
+adb shell am force-stop $APP
 start; sleep 16; cap c-02-start
 n=3
 for x in 108 324 540 756 972; do tap $x ${TABY:-2270} 8; cap c-$(printf %02d $n)-zakladka-$x; n=$((n+1)); done

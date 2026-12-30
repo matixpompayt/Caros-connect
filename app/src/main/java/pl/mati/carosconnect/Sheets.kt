@@ -355,10 +355,10 @@ fun RadioPickerSheet(devices: List<Pair<String, String>>, onDismiss: () -> Unit)
 }
 
 @Composable
-internal fun VersionCard(e: Changelog.Entry, badge: String?, badgeColor: Color) {
+internal fun VersionCard(e: Changelog.Entry, badge: String?, badgeColor: Color, fresh: Boolean = false) {
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-            .then(if (badge != null) Modifier.background(badgeColor.copy(alpha = 0.08f)).border(1.dp, badgeColor.copy(alpha = 0.5f), RoundedCornerShape(20.dp)) else Modifier.surface(RoundedCornerShape(20.dp), C.Card, border = C.Border))
+            .then(if (badge != null || fresh) Modifier.background(badgeColor.copy(alpha = 0.08f)).border(1.dp, badgeColor.copy(alpha = 0.5f), RoundedCornerShape(20.dp)) else Modifier.surface(RoundedCornerShape(20.dp), C.Card, border = C.Border))
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {

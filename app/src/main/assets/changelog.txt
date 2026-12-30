@@ -2,6 +2,11 @@
 # "## next" = wersja w przygotowaniu: GitHub Actions przy budowaniu wstawia numer wersji i datę.
 # Pierwsza linia pod nagłówkiem = tytuł, linie z "- " = punkty.
 
+## next
+„Co nowego”: pełna historia
+- „Drobne zmiany i poprawki” pokazują wszystkie wersje, a na górze to, co doszło od ostatniej aktualizacji
+- Aplikacja wypełnia cały ekran, także pod paskiem gestów
+
 ## 2.0-beta.65 · 2026-12-29
 Poprawka zgód w przywitaniu
 - Zgoda „Lokalizacja zawsze” działa też w przywitaniu, wcześniej przycisk nic nie robił

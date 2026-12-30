@@ -939,7 +939,7 @@ private fun SettingsPage(page: String, perms: Perms, actions: Actions, onPickCar
 
     if (page == "lang") {
     LangPick()
-    Text("Zmienia całą aplikację od razu. Lista zmian zostaje po polsku.", fontSize = 14.sp, color = C.Muted, modifier = Modifier.padding(horizontal = 6.dp))
+    Text(if (BuildConfig.PLAY) "Zmienia całą aplikację od razu." else "Zmienia całą aplikację od razu. Lista zmian zostaje po polsku.", fontSize = 14.sp, color = C.Muted, modifier = Modifier.padding(horizontal = 6.dp))
     }
     if (page == "live") LiveSection()
     if (page == "traffic") TrafficKeySection()
@@ -1106,7 +1106,7 @@ private fun SettingsPage(page: String, perms: Perms, actions: Actions, onPickCar
 
     if (page == "update") {
     UpdateItem()
-    SettingItem(Icons.Rounded.NewReleases, "Co nowego", "Karty nowości i lista zmian") { Changelog.showAll() }
+    SettingItem(Icons.Rounded.NewReleases, "Co nowego", "Nowości i zmiany ze wszystkich wersji") { Changelog.showAll() }
     }
 
     if (page == "sys") {

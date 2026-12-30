@@ -59,4 +59,4 @@ Background location is used to save the parking spot and the drive when the phon
 
 Sekrety repo (Settings → Secrets and variables → Actions): `UPLOAD_KEYSTORE`, `UPLOAD_PASSWORD`, `PLAY_SERVICE_ACCOUNT`.
 Potem Actions → „Google Play” → Run workflow → `internal`, `alpha` (test zamknięty) albo `production`.
-Opis nowości: `release/play-<wersja>.txt` i `.en.txt`, najwyżej 500 znaków.
+Opis nowości: pierwszy wpis w `app/src/play/assets/changelog.txt` (polski ¦ angielski, najwyżej 500 znaków); `python3 play/notes.py` wypisuje go w formacie Play Console. Numer wersji: `playVersion` w `gradle.properties`.

@@ -51,11 +51,11 @@ import kotlin.math.sin
 
 /**
  * Najważniejsze nowości – karty z przyciskiem po aktualizacji, tak jak w CAR OS (najnowsze na górze).
- * [code] = versionCode wydania, w którym weszły. Dodawaj tylko rzeczy, które kierowca zobaczy;
+ * [code] = versionCode wydania na GitHubie, w którym weszły, [ver] = wersja w Google Play. Dodawaj tylko rzeczy, które kierowca zobaczy;
  * reszta zostaje w changelog.txt.
  */
 object Highlights {
-    data class Item(val id: String, val code: Int, val title: String, val text: String, val action: String? = null)
+    data class Item(val id: String, val code: Int, val title: String, val text: String, val action: String? = null, val ver: String = "2.0")
 
     private val EVERY = listOf(
         Item("lang", 100138, "Wersja angielska", "Cała aplikacja po polsku albo angielsku.", "Zmień język"),
@@ -66,10 +66,19 @@ object Highlights {
         Item("weather", 100123, "Pogoda na ekranie", "Śnieg, krople na szybie i burza, gdy naprawdę tak jest.", "Ustaw"),
     )
 
+    /** Karty tylko dla wersji z Google Play. */
+    private val PLAY_ONLY = listOf(
+        Item("history", 0, "Cała historia zmian", "Wszystkie wersje od pierwszej w jednym miejscu.", "Pokaż", "2.0.5"),
+        Item("edge", 0, "Na całym ekranie", "Aplikacja sięga teraz także pod pasek gestów.", null, "2.0.5"),
+    )
+
     /** Sklepu do radia nie ma w wersji z Google Play. */
-    val ALL = EVERY.filter { !BuildConfig.PLAY || it.id != "store" }
+    val ALL = if (BuildConfig.PLAY) PLAY_ONLY + EVERY.filter { it.id != "store" } else EVERY
 
     fun since(seen: Int): List<Item> = ALL.filter { it.code in (seen + 1)..BuildConfig.VERSION_CODE }
+
+    /** Google Play: karty z wersji nowszych niż [ver]. */
+    fun sinceVersion(ver: String): List<Item> = ALL.filter { Changelog.newer(it.ver, ver) && !Changelog.newer(it.ver, BuildConfig.VERSION_NAME) }
 }
 
 /** Po aktualizacji i z Ustawień: karty nowości na całym ekranie, nad wszystkim. */
@@ -91,6 +100,7 @@ internal fun NewsScreen(news: Changelog.News, startList: Boolean = false, onStor
     var list by remember { mutableStateOf(startList || cards.isEmpty()) }
     BackHandler { if (list && cards.isNotEmpty()) list = false else Changelog.markSeen() }
     fun act(id: String) {
+        if (id == "history") { list = true; return }
         Changelog.markSeen()
         when (id) {
             "welcome" -> Welcome.go(Welcome.HELLO)
@@ -113,7 +123,7 @@ internal fun NewsScreen(news: Changelog.News, startList: Boolean = false, onStor
                 Column(Modifier.stagger().padding(start = 4.dp)) {
                     Text("Co nowego", fontSize = 38.sp, lineHeight = 44.sp, fontWeight = FontWeight.Bold, color = C.Text)
                     Text(
-                        "CAR OS Connect ${BuildConfig.VERSION_NAME}" + if (!news.browse && news.entries.size > 1) ", zmiany z ${news.entries.size} wersji" else "",
+                        "CAR OS Connect ${BuildConfig.VERSION_NAME}" + if (news.fresh > 1) ", zmiany z ${news.fresh} wersji" else "",
                         fontSize = 15.sp, color = C.Text2,
                     )
                 }
@@ -143,14 +153,29 @@ internal fun NewsScreen(news: Changelog.News, startList: Boolean = false, onStor
 private fun NewsList(news: Changelog.News, onAct: (String) -> Unit) {
     val upd by Updater.state.collectAsState()
     val next = (upd as? Updater.State.Available)?.notes
+    val fresh = news.fresh.coerceIn(0, news.entries.size)
+    fun badge(e: Changelog.Entry) = if (e.version == BuildConfig.VERSION_NAME) "zainstalowana" else null
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        items(news.highlights.drop(3)) { h -> SmallCard(h) { onAct(h.id) } }
+        if (!news.browse) items(news.highlights.drop(3)) { h -> SmallCard(h) { onAct(h.id) } }
         if (next != null && news.entries.none { it.version == next.version }) item { VersionCard(next, "do pobrania", C.Orange) }
-        items(news.entries) { e -> VersionCard(e, if (e.version == BuildConfig.VERSION_NAME) "zainstalowana" else null, C.Accent) }
+        // na górze to, co doszło od ostatniej aktualizacji, niżej cała historia
+        if (fresh > 0) {
+            item { ListLabel("Nowe w tej aktualizacji") }
+            items(news.entries.take(fresh)) { e -> VersionCard(e, badge(e), C.Accent, fresh = true) }
+            if (fresh < news.entries.size) item { ListLabel("Wcześniejsze wersje") }
+        }
+        items(news.entries.drop(fresh)) { e -> VersionCard(e, badge(e), C.Accent) }
     }
 }
 
+@Composable
+private fun ListLabel(text: String) {
+    Text(text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = C.Text2, modifier = Modifier.padding(start = 6.dp, top = 6.dp))
+}
+
 private fun icon(id: String) = when (id) {
+    "history" -> Icons.Rounded.History
+    "edge" -> Icons.Rounded.Fullscreen
     "welcome" -> Icons.Rounded.WavingHand
     "store" -> Icons.Rounded.Storefront
     "lang" -> Icons.Rounded.Translate

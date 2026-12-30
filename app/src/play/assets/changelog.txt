@@ -1,0 +1,344 @@
+# Historia CAR OS Connect dla wersji z Google Play – najnowsze na górze. Każda linia: polski ¦ angielski.
+# Nowa wersja: dopisz na górze „## numer · data”, tytuł i punkty „- …”, ustaw playVersion w gradle.properties
+# i kartę w NewsUi.kt (Highlights). Z pierwszego wpisu powstają też „Informacje o wersji” w Google Play (do 500 znaków).
+# Nie wpisuj rzeczy, których w tej wersji nie ma (sklep do radia, aktualizacje z GitHuba).
+
+## 2.0.5 · 2026-12-30
+„Co nowego” po każdej aktualizacji ¦ What's new after every update
+- Nowości z aktualizacji pokazują się same, starsze wersje są niżej ¦ News from the update shows by itself, older versions are below
+- Pełna historia od pierwszej wersji, po polsku i po angielsku ¦ Full history since the first version, in Polish and English
+- Aplikacja wypełnia cały ekran, także pod paskiem gestów ¦ The app fills the whole screen, also under the gesture bar
+- Mniejszy plik aplikacji ¦ Smaller app size
+
+## 2.0 · 2026-12-29
+Nowy wygląd, trasy, alarm i zima ¦ New look, routes, alarm and winter
+- Dwa ekrany główne: Twoje auto 3D na pierwszym planie albo mapa w tle ¦ Two home screens: your 3D car up front or a map behind
+- Nowe przywitanie: kod z radia, zgody jednym przyciskiem i wygląd ¦ New welcome: the head unit code, permissions with one button and the look
+- Język polski albo angielski w aplikacji, powiadomieniach, widżetach i głosie ¦ Polish or English in the app, notifications, widgets and voice
+- Ustawienia w tych samych grupach co w radiu, z wyszukiwarką ¦ Settings in the same groups as on the head unit, with a search
+- Własna czcionka z równymi polskimi literami ¦ Own font with even Polish letters
+- Realistyczne modele 3D aut: lakier z odbiciami, szyby i felgi ¦ Realistic 3D cars: reflective paint, glass and wheels
+- Zakładka Auto z pierścieniem paliwa i zasięgiem ¦ Car tab with a fuel ring and range
+- Nowe „Wyślij do auta”: trasa na całym ekranie, z korkami, pogodą i godziną przyjazdu ¦ New “Send to car”: the route on the whole screen with traffic, weather and arrival time
+- Do 100 punktów na trasie, nowy punkt trafia w najlepsze miejsce kolejności ¦ Up to 100 points on a route, a new one goes to the best place in the order
+- Potwierdzenia z auta: widać, czy komenda czeka, poszła, czy auto ją wykonało ¦ Confirmation from the car: see if a command is waiting, sent or done
+- Bez internetu komendy czekają w kolejce i wychodzą same ¦ Without internet, commands wait in a queue and go out by themselves
+- Alarm: auto jedzie bez Ciebie – głośny, na cały ekran, z pozycją auta na mapie ¦ Alarm: the car is moving without you – loud, full screen, with the car on the map
+- Auto w drodze na dużej mapie, kamera jedzie za nim ¦ The car on the move on a big map, with the camera following it
+- Kilka aut z CAR OS: aplikacja sama przełącza się na to, do którego wsiadasz ¦ Several cars with CAR OS: the app switches to the one you get into
+- Jazda na żywo: link, dzięki któremu bliscy widzą auto w przeglądarce ¦ Live drive: a link that shows your car in a browser
+- Ostatnia mila: od zaparkowanego auta do celu pieszo, z głosem ¦ Last mile: from the parked car to your destination on foot, with voice
+- Prowadzenie do auta i adres domu w nowym stylu, na całym ekranie ¦ Walking to the car and home address in the new style, full screen
+- Tankowanie z kalkulatorem: wpisz dwie liczby, trzecia liczy się sama ¦ Refuelling with a calculator: enter two numbers, the third is worked out
+- Serwis: panel ze stanem na żywo i szybkim wyborem ostatniej wymiany ¦ Service: a panel with live status and quick choice of the last change
+- Korekta zasięgu według licznika auta ¦ Range correction to match your dashboard
+- Glass: gładkie albo matowe szkło ¦ Glass: clear or frosted
+- Ten sam wygląd w telefonie i w radiu ¦ The same look on the phone and the head unit
+- Zima: śnieg, zaśnieżona mapa i auto, szron od 0 °C, lampki, sanie Mikołaja i pokaz noworoczny ¦ Winter: snow, a snowy map and car, frost from 0 °C, lights, Santa's sleigh and a New Year show
+- Mróz przed pracą: przypomnienie o wyjeździe 10 minut wcześniej ¦ Frost before work: the leaving reminder comes 10 minutes earlier
+- „Uwaga, ślisko!”, gdy przy aucie jest 4 °C albo mniej ¦ “Careful, slippery!” when it is 4 °C or colder by the car
+- Pogoda na ekranie: krople deszczu, burza, mgła, słońce i gwiazdy ¦ Weather on screen: raindrops, storms, fog, sun and stars
+- 39 świąt i eventów w ciągu roku oraz Twoje własne daty ¦ 39 holidays and events a year, plus your own dates
+- Polityka prywatności w ustawieniach ¦ Privacy policy in settings
+- Naprawione wyłączanie się aplikacji w ustawieniach i przy efektach pogody ¦ Fixed crashes in settings and with weather effects
+
+## 1.74 · 2026-11-22
+Litry w baku ¦ Litres in the tank
+- Ile litrów zostało, pojemność baku i ile kosztuje zatankowanie do pełna ¦ How many litres are left, the tank size and the cost of filling up
+- Pojemność baku trafia od razu do CAR OS w aucie ¦ The tank size goes straight to CAR OS in the car
+
+## 1.73 · 2026-11-22
+Nowe widżety ¦ New widgets
+- Zasięg, Stan auta, Jazda, Praca i Skróty ¦ Range, Car status, Drive, Work and Shortcuts
+- Kolory z motywu, w Glass przezroczyste szkło ¦ Colours from your theme, clear glass in Glass
+- Dodawanie widżetów prosto z ustawień ¦ Add widgets straight from settings
+
+## 1.72 · 2026-11-22
+Ceny paliw w całej Europie ¦ Fuel prices across Europe
+- Ceny na stacjach w Niemczech, Francji, Austrii, Włoszech i Hiszpanii, przeliczone na złote ¦ Station prices in Germany, France, Austria, Italy and Spain, converted to PLN
+- W pozostałych krajach UE średnia cena w kraju ¦ The national average in other EU countries
+- Tyle tankowań na długiej trasie, ile trzeba ¦ As many fuel stops on a long trip as you need
+- Do 8 punktów po drodze, wcześniej 3 ¦ Up to 8 points on the way instead of 3
+
+## 1.71 · 2026-11-22
+Najtańsza stacja ¦ The cheapest station
+- Wybierasz paliwo, a przy postojach są tylko stacje, które je mają ¦ Choose your fuel and stops only show stations that have it
+- Najtańsza stacja jest pierwsza i oznaczona ¦ The cheapest station comes first and is marked
+
+## 1.70 · 2026-11-22
+Minimalny zasięg paliwa ¦ Minimum fuel range
+- Ustawiasz, przy jakim zasięgu chcesz tankować (20–300 km) ¦ Choose the range at which you want to refuel (20–300 km)
+
+## 1.69 · 2026-11-22
+Postoje na trasie: szybciej i do wyboru ¦ Stops on the route: faster and up to you
+- Do 3 propozycji na każde tankowanie i przerwę ¦ Up to 3 suggestions for each fuel stop and break
+- Widać, ile zasięgu zostanie w tym miejscu i u celu ¦ See the range left there and at your destination
+
+## 1.67 · 2026-11-21
+Okna budynków w stałej skali ¦ Building windows at a constant scale
+- Okna nie rosną już po oddaleniu mapy ¦ Windows no longer grow when you zoom out
+
+## 1.66 · 2026-11-21
+Gęstsze okna na budynkach ¦ Denser windows on buildings
+- Okna takie same przy każdym przybliżeniu ¦ The same windows at every zoom level
+
+## 1.65 · 2026-11-21
+Prawdziwa liczba pięter ¦ The real number of floors
+- Blok pięciopiętrowy ma pięć rzędów okien ¦ A five-storey block has five rows of windows
+
+## 1.64 · 2026-11-21
+Lepsze budynki 3D ¦ Better 3D buildings
+- Domy z prawdziwymi dachami i kominami ¦ Houses with real roofs and chimneys
+- Bloki, biurowce i wieżowce z nadbudówkami na dachu ¦ Blocks, offices and towers with rooftop structures
+
+## 1.63 · 2026-11-21
+Naprawione „Wyznaczam trasę…” ¦ Fixed “Finding a route…”
+- Trasa piesza do auta znów się wyznacza ¦ The walking route to the car works again
+
+## 1.62 · 2026-11-21
+Do auta chodnikami ¦ To the car along pavements
+- Linia trasy ze strzałkami kierunku, przebyta część znika ¦ A route line with direction arrows, the part behind you disappears
+- Trasa woli chodniki, ścieżki i przejścia ¦ The route prefers pavements, paths and crossings
+
+## 1.61 · 2026-11-21
+Poprawka: stacje i przerwy przy trasie ¦ Fix: fuel and rest stops along the route
+- Naprawione „Nie znalazłem stacji…” ¦ Fixed “No fuel stations found…”
+- Szuka wzdłuż całej drogi, także przy autostradzie ¦ Searches along the whole road, motorways included
+
+## 1.59 · 2026-11-21
+Inteligentny plan trasy ¦ Smart trip plan
+- Omija korki i zamknięte drogi ¦ Avoids traffic jams and closed roads
+- Układa punkty w najlepszej kolejności ¦ Puts your points in the best order
+- „Kiedy najlepiej wyjechać?”: czas przejazdu co 15 minut na 3 godziny do przodu ¦ “When is it best to leave?”: travel time every 15 minutes, 3 hours ahead
+- Proponuje tankowanie i przerwy ¦ Suggests fuel stops and breaks
+
+## 1.58 · 2026-11-21
+Poprawny opis korków ¦ Correct traffic description
+- Koniec „Bez korków” na trasie z korkami, zamknięta droga na czerwono ¦ No more “No traffic” on a busy route, closed roads in red
+
+## 1.57 · 2026-11-21
+Lepsze trasy ¦ Better routes
+- Trasy z aktualnymi korkami z TomTom ¦ Routes with live traffic from TomTom
+- Mapa zmienia się po wybraniu innego wariantu ¦ The map changes when you pick another option
+
+## 1.56 · 2026-11-21
+Najlepsza trasa sama ¦ The best route by itself
+- Do 3 wariantów, najszybszy z korkami wybiera się sam ¦ Up to 3 options, the fastest with traffic is chosen for you
+
+## 1.55 · 2026-11-21
+Korki przy trasie z punktami ¦ Traffic on routes with stops
+- Korki liczą się dla całej trasy, także przez punkty ¦ Traffic is worked out for the whole route, stops included
+
+## 1.54 · 2026-11-21
+Punkty po drodze ¦ Points on the way
+- Dodajesz punkty na mapie, kolejność zmieniasz przeciąganiem ¦ Add points on the map and drag to change the order
+
+## 1.53 · 2026-11-21
+Trasa na pełnym ekranie ¦ Route on the full screen
+- Cała trasa z korkami i listą korków, dotknij korka, żeby go zobaczyć ¦ The whole route with traffic and a list of jams, tap one to see it
+
+## 1.52 · 2026-11-21
+Nawigacja do auta z bliska ¦ Close-up walking navigation
+- Kamera bliżej ulicy, aplikacja pamięta Twoje przybliżenie ¦ The camera is closer to the street and the app remembers your zoom
+
+## 1.51 · 2026-11-21
+Własna nawigacja do auta ¦ Own navigation to the car
+- Trasa piesza na mapie 3D, wskazówki i głos, bez Map Google ¦ Walking route on a 3D map with directions and voice, without Google Maps
+- Wibracja i „Jesteś przy aucie” na miejscu ¦ Vibration and “You are at the car” when you arrive
+
+## 1.50 · 2026-11-19
+Białe linie na drogach ¦ White road lines
+- Przerywane linie w stylu Miami są teraz białe ¦ Dashed lines in the Miami style are now white
+
+## 1.49 · 2026-11-19
+Różnorodne budynki ¦ Varied buildings
+- Domy, kamienice, hale, biurowce, bloki i wieżowce w wielu odmianach ¦ Many kinds of houses, tenements, halls, offices, blocks and towers
+
+## 1.48 · 2026-11-19
+Realistyczne budynki 3D ¦ Realistic 3D buildings
+- Zamiast brył prawdziwe budynki, wieczorem świecą okna ¦ Real buildings instead of plain boxes, windows light up in the evening
+
+## 1.46 · 2026-11-19
+Miami: palmy i zachód słońca ¦ Miami: palm trees and sunset
+- Palmy wzdłuż ulic i poświata nad horyzontem ¦ Palm trees along the streets and a glow on the horizon
+
+## 1.45 · 2026-11-19
+Styl mapy Miami ¦ Miami map style
+- W dzień piasek, turkus i pastele, w nocy neonowe drogi ¦ Sand, turquoise and pastels by day, neon roads by night
+
+## 1.44 · 2026-11-18
+Dziennik zdarzeń ¦ Event log
+- Parkowania, wysłane cele i połączenia z radiem, z wykresem dzień po dniu ¦ Parking, sent destinations and head unit connections, with a day-by-day chart
+
+## 1.42 · 2026-11-15
+Zasięg zawsze widoczny ¦ Range always visible
+- Gdy radio nie poda zasięgu, telefon liczy go sam ¦ When the head unit gives no range, the phone works it out
+
+## 1.39 · 2026-11-15
+Numery domów w 3D ¦ House numbers in 3D
+- Budynki nie zasłaniają już numerów domów ¦ Buildings no longer hide house numbers
+
+## 1.38 · 2026-11-15
+Numery domów na mapie ¦ House numbers on the map
+- Pokazują się po mocnym przybliżeniu, na każdej mapie ¦ They appear when you zoom in close, on every map
+
+## 1.37 · 2026-11-15
+Zaplanuj wyjazd ¦ Plan your departure
+- „Wyjadę o…” albo „Chcę być o…”, z korkami na tę godzinę ¦ “Leave at…” or “Arrive by…”, with traffic for that time
+- Przypomnienie 10 minut przed wyjazdem ¦ Reminder 10 minutes before you leave
+
+## 1.36 · 2026-11-15
+Podgląd trasy przed wysłaniem ¦ Route preview before sending
+- Mapa, godzina przyjazdu, korki i pogoda po drodze ¦ Map, arrival time, traffic and weather on the way
+
+## 1.35 · 2026-11-14
+Pewniejszy zapis parkowania ¦ More reliable parking spot
+- Miejsce zapisuje się też bez świeżego GPS, a w razie czego pochodzi z radia ¦ The spot is saved even without a fresh GPS fix, with the head unit as a backup
+
+## 1.34 · 2026-11-12
+Auto na żywo ¦ Live car
+- Pozycja auta co 30 s, 10 s, 5 s albo na bieżąco ¦ Car position every 30 s, 10 s, 5 s or continuously
+- W aucie mapa na żywo z GPS telefonu, bez internetu ¦ In the car, a live map from the phone's GPS, without internet
+
+## 1.33 · 2026-11-12
+Korki w CAR OS ¦ Traffic in CAR OS
+- Darmowy klucz TomTom wysyłasz do radia z telefonu ¦ Send a free TomTom key to the head unit from your phone
+
+## 1.32 · 2026-11-10
+„Zaparkowane” dopiero po zgaszeniu auta ¦ “Parked” only after you switch the car off
+- Światła, korek i stacja nie zmieniają miejsca parkowania ¦ Traffic lights, jams and fuel stops do not change the parking spot
+
+## 1.30 · 2026-11-10
+Animację kropli można wyłączyć ¦ The droplet animation can be turned off
+- Wygląd Glass zostaje, znika tylko przelewanie w pasku ¦ The Glass look stays, only the flowing bar animation goes
+
+## 1.29 · 2026-11-09
+Cele z Map Google ¦ Destinations from Google Maps
+- Udostępnij sklep, firmę albo adres prosto do auta ¦ Share a shop, business or address straight to the car
+- 5 ciemnych teł w Glass ¦ 5 dark backgrounds in Glass
+
+## 1.28 · 2026-11-09
+Poprawka przełączników ¦ Switch fix
+- Przełącznik w motywie Glass nie zamyka już aplikacji ¦ A switch in the Glass theme no longer closes the app
+
+## 1.27 · 2026-11-09
+Cały interfejs ze szkła ¦ The whole interface in glass
+- Szklane przełączniki, suwaki, przyciski i okna ¦ Glass switches, sliders, buttons and dialogs
+
+## 1.25 · 2026-11-09
+Szkło jak soczewka ¦ Glass like a lens
+- Kropla w pasku załamuje światło, można ją przeciągać palcem ¦ The droplet on the bar bends light and you can drag it
+- Odblaski przesuwają się, gdy przechylasz telefon ¦ Reflections move when you tilt the phone
+
+## 1.24 · 2026-11-08
+Kropla wody w pasku ¦ A water droplet on the bar
+- Zaznaczenie przepływa do wybranej zakładki, z lekką wibracją ¦ The selection flows to the chosen tab with a light vibration
+
+## 1.23 · 2026-11-08
+Własne tło ¦ Your own background
+- Gotowe mieszanki, kolor, własna mieszanka albo zdjęcie z galerii ¦ Ready-made blends, a colour, your own blend or a photo
+
+## 1.22 · 2026-11-08
+Motyw Glass ¦ Glass theme
+- Półprzezroczyste karty na kolorowym, ruchomym tle ¦ See-through cards on a colourful moving background
+
+## 1.21 · 2026-11-08
+Ceny paliw i widżet ¦ Fuel prices and a widget
+- Ceny ON, Pb95, Pb98 i LPG, ceny na jutro i wykres historii ¦ Diesel, 95, 98 and LPG prices, tomorrow's prices and a history chart
+- Widżet i powiadomienie o cenach na jutro ¦ Widget and a notification about tomorrow's prices
+
+## 1.19 · 2026-11-05
+Powiadomienie „Auto ruszyło” ¦ “The car is moving” notification
+- Telefon da znać, gdy ktoś jedzie Twoim autem bez Ciebie ¦ The phone tells you when someone drives your car without you
+
+## 1.18 · 2026-11-04
+Raport danych z radia ¦ Head unit data report
+- Raport z CAR OS udostępnisz jednym przyciskiem ¦ Share a report from CAR OS with one button
+
+## 1.17 · 2026-11-04
+Akumulator i lepszy widżet ¦ Battery and a better widget
+- Napięcie spoczynkowe, przy rozruchu i ładowanie ¦ Voltage at rest, when starting and charging
+- Powiadomienie o słabym akumulatorze ¦ Weak battery notification
+
+## 1.16 · 2026-11-03
+Mapa nie przewija strony ¦ The map no longer scrolls the page
+- Przesuwanie mapy palcem rusza tylko mapę ¦ Dragging the map moves only the map
+
+## 1.15 · 2026-11-02
+Animacja startowa ¦ Start animation
+- Animowane logo przy uruchomieniu ¦ Animated logo when the app starts
+
+## 1.14 · 2026-11-01
+Tryb jasny, tankowania i przypomnienia ¦ Light mode, refuelling and reminders
+- Tryb jasny, także na mapie ¦ Light mode, also on the map
+- Notatka i zdjęcie miejsca parkowania ¦ A note and photo of the parking spot
+- Dodawanie tankowań, spalanie i koszt kilometra ¦ Refuelling log, consumption and cost per kilometre
+- Przypomnienie przed pracą z godziną wyjazdu ¦ Reminder before work with the time to leave
+
+## 1.12 · 2026-11-01
+Lista zmian ¦ Change list
+- Po aktualizacji aplikacja sama pokazuje, co się zmieniło ¦ After an update the app shows what has changed
+
+## 1.11 · 2026-11-01
+Oszczędzanie baterii ¦ Battery saving
+- GPS i kompas działają tylko, gdy aplikacja jest na ekranie ¦ GPS and compass only run while the app is on screen
+
+## 1.10 · 2026-11-01
+Dom i praca ¦ Home and work
+- Adresy zmienisz w telefonie, w obie strony z CAR OS ¦ Change the addresses on the phone, synced both ways with CAR OS
+
+## 1.9 · 2026-10-31
+Auto pod pinezką ¦ The car under the pin
+- Pod pinezką P stoi Twoje auto 3D ¦ Your 3D car stands under the P pin
+
+## 1.8 · 2026-10-31
+Modele 3D ¦ 3D models
+- Zaparkowane auto i Twoja postać na mapie w 3D ¦ The parked car and you on the map in 3D
+
+## 1.7 · 2026-10-31
+Twoje auto na mapie ¦ Your car on the map
+- Nadwozie i kolor takie jak w CAR OS ¦ The same body type and colour as in CAR OS
+
+## 1.6 · 2026-10-31
+Mniejsza aplikacja ¦ Smaller app
+- Mniejszy plik instalacyjny ¦ Smaller install file
+
+## 1.5 · 2026-10-31
+Mapy 3D ¦ 3D maps
+- Darmowe mapy z budynkami 3D i ślad przejazdu w dzienniku tras ¦ Free maps with 3D buildings and your track in the trip log
+
+## 1.4 · 2026-10-31
+Animacje ¦ Animations
+- Płynne przejścia między zakładkami i sprężyste przyciski ¦ Smooth tab changes and springy buttons
+
+## 1.3 · 2026-10-30
+Serwis z telefonu ¦ Service from the phone
+- Przeglądy, wymiany i przebieg w telefonie, w obie strony z radiem ¦ Inspections, changes and mileage on the phone, synced both ways
+
+## 1.2 · 2026-10-30
+Numery wersji ¦ Version numbers
+- Kolejne wersje: 1.2, 1.3, 1.4… ¦ Next versions: 1.2, 1.3, 1.4…
+
+## 1.1.5 · 2026-10-30
+Porządki ¦ Tidying up
+- Nowe numerowanie wersji ¦ New version numbering
+
+## 1.0.4 · 2026-10-30
+Duża aktualizacja ¦ Big update
+- Zakładki: Parking, Auto, Trasy, Ustawienia ¦ Tabs: Parking, Car, Trips, Settings
+- Wysyłanie celu i ulubionych miejsc do auta ¦ Sending destinations and favourite places to the car
+- Stan auta, dziennik tras z mapą i kopia ustawień CAR OS ¦ Car status, trip log with a map and a CAR OS settings backup
+- Parkometr, ostrzeżenie o mrozie i widżet ¦ Parking meter, frost warning and a widget
+
+## 1.0.3 · 2026-10-30
+Nowa ikona ¦ New icon
+- Łatwo odróżnić ją od CAR OS ¦ Easy to tell apart from CAR OS
+
+## 1.0.2 · 2026-10-30
+Odświeżanie ¦ Refreshing
+- Pociągnij ekran w dół, żeby odświeżyć dane ¦ Pull the screen down to refresh the data
+
+## 1.0.1 · 2026-10-30
+Pierwsza wersja CAR OS Connect ¦ First version of CAR OS Connect
+- Parowanie z autem kodem QR ¦ Pairing with the car using a QR code
+- Gdzie zaparkowałem: mapa i prowadzenie do auta ¦ Where I parked: a map and directions to the car
