@@ -118,6 +118,8 @@ object CarData {
 
     val notifService = MutableStateFlow(true)
     val notifBattery = MutableStateFlow(true)
+    /** Alarmy auta z OBD (przegrzanie, brak ładowania…). */
+    val notifAlarm = MutableStateFlow(true)
     val notifLive = MutableStateFlow(true)
     val notifFrost = MutableStateFlow(true)
     val notifWork = MutableStateFlow(true)
@@ -143,6 +145,7 @@ object CarData {
         g = gp
         notifService.value = gp.getBoolean("n_service", true)
         notifBattery.value = gp.getBoolean("n_battery", true)
+        notifAlarm.value = gp.getBoolean("n_alarm", true)
         notifLive.value = gp.getBoolean("n_live", true)
         notifFrost.value = gp.getBoolean("n_frost", true)
         notifWork.value = gp.getBoolean("n_work", true)
@@ -534,6 +537,7 @@ object CarData {
     }
 
     fun setNotifLive(v: Boolean) { notifLive.value = v; g?.edit()?.putBoolean("n_live", v)?.apply() }
+    fun setNotifAlarm(v: Boolean) { notifAlarm.value = v; g?.edit()?.putBoolean("n_alarm", v)?.apply() }
     fun setNotifBattery(v: Boolean) { notifBattery.value = v; g?.edit()?.putBoolean("n_battery", v)?.apply() }
     fun setNotifService(v: Boolean) { notifService.value = v; g?.edit()?.putBoolean("n_service", v)?.apply() }
     fun setNotifWork(v: Boolean) { notifWork.value = v; g?.edit()?.putBoolean("n_work", v)?.apply() }

@@ -33,6 +33,37 @@ start; sleep 16; cap c-02-start
 n=3
 for x in 108 324 540 756 972; do tap $x ${TABY:-2270} 8; cap c-$(printf %02d $n)-zakladka-$x; n=$((n+1)); done
 echo "zakładki gotowe, pid: $(adb shell pidof $APP)" | tee -a $S/smoke.txt
+# 2b) alarm auta: zaszyfrowana wiadomość jak z radia przez przekaźnik → powiadomienie (czuwanie włączone)
+pip install -q cryptography --break-system-packages 2>/dev/null || pip install -q cryptography
+KEY=$(python3 -c 'import os,base64;print(base64.b64encode(os.urandom(32)).decode())')
+adb shell am force-stop $APP
+pref parking "<boolean name=\"skip_pair\" value=\"true\" /><string name=\"pairing\">PAIRING</string>"
+python3 - "$KEY" <<'P' > /tmp/pair.xml
+import sys, json, html
+print('<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n<boolean name="skip_pair" value="true" />\n<string name="pairing">' + html.escape(json.dumps({"k": sys.argv[1], "bt": "", "car": "Auto testowe", "drv": ""})) + '</string>\n</map>')
+P
+D=/data/data/$APP/shared_prefs; U=$(adb shell stat -c %U /data/data/$APP | tr -d '\r')
+adb push /tmp/pair.xml $D/parking.xml > /dev/null; adb shell chown $U:$U $D/parking.xml; adb shell chmod 660 $D/parking.xml; adb shell restorecon -R $D
+adb logcat -c; start; sleep 14
+cat > /tmp/alarm.py <<'P'
+import sys, json, time, os, base64, hashlib, urllib.request
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+key = base64.b64decode(sys.argv[1]); kind, v, lim = sys.argv[2], float(sys.argv[3]), float(sys.argv[4])
+m = {"type": "alarm", "k": kind, "v": v, "lim": lim, "t": int(time.time() * 1000), "spd": 92, "n": "Nowy alarm", "h": "Rada z radia"}
+iv = os.urandom(12); body = base64.b64encode(iv + AESGCM(key).encrypt(iv, json.dumps(m).encode(), None))
+topic = "caros_" + hashlib.sha256(key).hexdigest()[:28]
+print(kind, urllib.request.urlopen(urllib.request.Request("https://ntfy.sh/" + topic, data=body, method="POST"), timeout=20).status)
+P
+adb shell input keyevent HOME; sleep 2
+python3 /tmp/alarm.py "$KEY" heat 118 115 | tee -a $S/smoke.txt; python3 /tmp/alarm.py "$KEY" charge 11.9 12.9 | tee -a $S/smoke.txt; python3 /tmp/alarm.py "$KEY" nieznany 1 2 | tee -a $S/smoke.txt
+sleep 12; adb shell dumpsys notification --noredact | grep -E "channel=car_alarm|android.title=|android.bigText=" | grep -A2 "car_alarm" | sort | uniq -c | tee -a $S/smoke.txt
+echo "powiadomień alarmu: $(adb shell dumpsys notification --noredact | grep -c 'NotificationRecord.*car_alarm')" | tee -a $S/smoke.txt
+cap c-60-powiadomienie; adb shell cmd statusbar expand-notifications; sleep 3; cap c-61-powiadomienia; adb shell cmd statusbar collapse; sleep 1
+# to samo drugi raz przy odświeżeniu aplikacji – nie może się powtórzyć
+adb shell service call notification 1 > /dev/null 2>&1; start; sleep 15
+echo "po odświeżeniu alarmów w dzienniku: $(adb shell cat /data/data/$APP/shared_prefs/car.xml 2>/dev/null | grep -o 'alarm_seen[^/]*' | head -1)" | tee -a $S/smoke.txt
+adb shell am force-stop $APP; pref parking '<boolean name="skip_pair" value="true" />'; start; sleep 10
+
 # 3) losowe klikanie
 adb shell monkey -p $APP --pct-touch 70 --pct-motion 22 --pct-nav 0 --pct-majornav 0 --pct-syskeys 0 --pct-appswitch 8 --throttle 110 -s 11 --ignore-crashes --ignore-timeouts --ignore-security-exceptions -v 3500 > /tmp/monkey.txt 2>&1
 grep -E "CRASH|NOT RESPONDING|Events injected|short Msg|long Msg" /tmp/monkey.txt | sort | uniq -c | tee -a $S/smoke.txt

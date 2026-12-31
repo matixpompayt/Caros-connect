@@ -141,6 +141,7 @@ object SettingsNav {
         Entry("Auta", "garaż drugie auto dodaj", "conn"),
         Entry("Przypomnienia serwisowe", "olej przegląd ubezpieczenie", "notif"),
         Entry("Alarm: auto jedzie bez Ciebie", "kradzież czuwanie", "notif"),
+        Entry("Alarmy auta", "awaria silnik przegrzanie ładowanie doładowanie turbo obd", "notif"),
         Entry("Słaby akumulator", "napięcie ładowanie", "notif"),
         Entry("Ceny paliw na jutro", "obwieszczenie", "notif"),
         Entry("Ostrzeżenie o mrozie", "szron rano", "notif"),

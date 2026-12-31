@@ -83,7 +83,7 @@ object Notifs {
         )
     }
 
-    private fun openApp(ctx: Context, car: String? = null): PendingIntent = PendingIntent.getActivity(
+    internal fun openApp(ctx: Context, car: String? = null): PendingIntent = PendingIntent.getActivity(
         ctx, if (car == null) 0 else 400 + Garage.index(car),
         Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             .apply { if (car != null) putExtra("car", car) },

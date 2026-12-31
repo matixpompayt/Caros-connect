@@ -64,6 +64,7 @@ object Sync {
                 if (inbox.acks.isNotEmpty()) Outbox.onAcks(ctx, inbox.acks)
                 try { Outbox.flush(ctx) } catch (_: Exception) {}
                 if (CarData.status.value?.time != beforeStatus) EventLog.bump(EventLog.Metric.IN)
+                inbox.alarms.forEach { try { CarAlarmInbox.onMessage(ctx, Garage.active.value, it) } catch (_: Exception) {} }
                 try { checkBattery(ctx) } catch (_: Exception) {}
                 try { checkLive(ctx) } catch (_: Exception) {}
                 inbox.live?.let { CarData.setLive(it) }
@@ -129,6 +130,7 @@ object Sync {
                     if (t >= oldT) cs.edit().putString("status", raw).putLong("last_sync", System.currentTimeMillis()).apply()
                 }
                 CarData.mergeTripsInto(cs, inbox.trips)
+                inbox.alarms.forEach { try { CarAlarmInbox.onMessage(ctx, car.id, it) } catch (_: Exception) {} }
                 inbox.live?.let { l ->
                     cs.edit().putString("live", JSONObject().put("lat", l.lat).put("lon", l.lon).put("spd", l.speed).put("t", l.time).put("m", l.moving).toString()).apply()
                 }

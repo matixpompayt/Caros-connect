@@ -259,7 +259,7 @@ object Guard {
     // ---------- nasłuch na żywo ----------
 
     /**
-     * Jedna wiadomość z przekaźnika (linia JSON ntfy, kilka aut naraz) – tylko pozycje aut.
+     * Jedna wiadomość z przekaźnika (linia JSON ntfy, kilka aut naraz) – pozycje aut i alarmy z OBD.
      * [cars]: kanał przekaźnika → (auto, klucz). Zwraca czas wiadomości (do „since”).
      */
     internal fun onRelayLine(ctx: Context, line: String, cars: Map<String, Pair<String, ByteArray>>): Long? {
@@ -282,6 +282,8 @@ object Guard {
             } catch (_: Exception) {
             }
         }
+        // alarm auta z OBD (przegrzanie, brak ładowania…) – od razu na telefon
+        if (m.optString("type") == pl.mati.caros.core.Proto.Msg.ALARM) handler.post { CarAlarmInbox.onMessage(ctx, car, m) }
         return time
     }
 }

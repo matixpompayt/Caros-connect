@@ -55,6 +55,7 @@ class DriveService : Service(), LocationListener {
     private var last: Location? = null
     private var parking = false
     private var lm: LocationManager? = null
+    private var alarms: CarAlarmInbox.Feed? = null
 
     private val btReceiver = object : BroadcastReceiver() {
         override fun onReceive(ctx: Context, intent: Intent) {
@@ -107,6 +108,8 @@ class DriveService : Service(), LocationListener {
             ContextCompat.RECEIVER_EXPORTED,
         )
         startUpdates()
+        CarData.init(this)
+        alarms = CarAlarmInbox.Feed(applicationContext).also { it.start() }
         handler.postDelayed(watchdog, 90_000)
     }
 
@@ -207,6 +210,7 @@ class DriveService : Service(), LocationListener {
     override fun onDestroy() {
         running = false
         speedKmh = 0
+        alarms?.stop()
         Store.driving.value = false
         handler.removeCallbacksAndMessages(null)
         try { lm?.removeUpdates(this) } catch (_: Exception) {}

@@ -72,8 +72,12 @@ object Highlights {
         Item("edge", 0, "Na całym ekranie", "Aplikacja sięga teraz także pod pasek gestów.", null, "2.0.5"),
     )
 
+    private val NEWEST = listOf(
+        Item("alarms", 100146, "Alarmy auta", "Przegrzanie, brak ładowania albo doładowania. Telefon da znać od razu.", "Ustaw", "2.0.6"),
+    )
+
     /** Sklepu do radia nie ma w wersji z Google Play. */
-    val ALL = if (BuildConfig.PLAY) PLAY_ONLY + EVERY.filter { it.id != "store" } else EVERY
+    val ALL = NEWEST + if (BuildConfig.PLAY) PLAY_ONLY + EVERY.filter { it.id != "store" } else EVERY
 
     fun since(seen: Int): List<Item> = ALL.filter { it.code in (seen + 1)..BuildConfig.VERSION_CODE }
 
@@ -107,6 +111,7 @@ internal fun NewsScreen(news: Changelog.News, startList: Boolean = false, onStor
             "store" -> onStore()
             "lang" -> { SettingsNav.page.value = "lang"; OpenTab.value = 3 }
             "settings" -> { SettingsNav.page.value = null; OpenTab.value = 3 }
+            "alarms" -> { SettingsNav.page.value = "notif"; OpenTab.value = 3 }
             "events", "weather" -> { SettingsNav.page.value = id; OpenTab.value = 3 }
         }
     }
@@ -176,6 +181,7 @@ private fun ListLabel(text: String) {
 private fun icon(id: String) = when (id) {
     "history" -> Icons.Rounded.History
     "edge" -> Icons.Rounded.Fullscreen
+    "alarms" -> Icons.Rounded.CarCrash
     "welcome" -> Icons.Rounded.WavingHand
     "store" -> Icons.Rounded.Storefront
     "lang" -> Icons.Rounded.Translate

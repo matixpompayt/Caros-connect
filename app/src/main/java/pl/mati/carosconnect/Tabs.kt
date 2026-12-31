@@ -1000,6 +1000,8 @@ private fun SettingsPage(page: String, perms: Perms, actions: Actions, onPickCar
         nLive,
     ) { CarData.setNotifLive(it); Guard.sync(ctx) }
     if (nLive) GuardChecks()
+    val nAlarm by CarData.notifAlarm.collectAsState()
+    ToggleRow("Alarmy auta", "Przegrzany silnik, brak ładowania albo doładowania. CAR OS w radiu musi mieć adapter OBD2 i internet", nAlarm) { CarData.setNotifAlarm(it) }
     val nBat by CarData.notifBattery.collectAsState()
     ToggleRow("Słaby akumulator", "Gdy CAR OS zmierzy niskie napięcie albo słabe ładowanie", nBat) { CarData.setNotifBattery(it) }
     val nFuel by FuelPrices.notify.collectAsState()
