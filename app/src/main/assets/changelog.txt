@@ -2,6 +2,23 @@
 # "## next" = wersja w przygotowaniu: GitHub Actions przy budowaniu wstawia numer wersji i datę.
 # Pierwsza linia pod nagłówkiem = tytuł, linie z "- " = punkty.
 
+## 2.0.6 · 2026-12-31
+Alarmy auta i cała seria 2.0 ¦ Car alarms and the whole 2.0 series
+- Alarm z auta na telefonie: przegrzany silnik lub olej, brak ładowania albo doładowania (CAR OS 2.0.6 z adapterem OBD2) ¦ Car alarms on your phone: engine or oil overheating, no charging or no boost (CAR OS 2.0.6 with an OBD2 adapter)
+- Nowy wygląd: Twoje auto 3D na pierwszym planie albo mapa w tle ¦ New look: your 3D car up front or a map behind
+- Nowe przywitanie, zgody jednym przyciskiem i ustawienia ułożone tak jak w radiu, z wyszukiwarką ¦ New welcome, permissions with one button and settings arranged like on the head unit, with a search
+- Język polski albo angielski ¦ Polish or English
+- Wyślij do auta: trasa na mapie 3D z korkami i pogodą, do 100 punktów po drodze ¦ Send to car: a route on a 3D map with traffic and weather, up to 100 points on the way
+- Jazda na żywo: szyfrowany link, bliscy widzą auto na mapie w przeglądarce ¦ Live drive: an encrypted link that shows your car on a map in a browser
+- Alarm, gdy auto jedzie bez Ciebie ¦ Alarm when the car drives without you
+- Kilka aut z CAR OS w jednej aplikacji ¦ Several cars with CAR OS in one app
+- Tankowanie z kalkulatorem i korekta zasięgu według licznika auta ¦ Refuelling with a calculator and range correction to match your dashboard
+- Ostatnia mila: prowadzenie pieszo od auta do celu ¦ Last mile: walking directions from the car to your destination
+- Sklep: wybierasz aplikację w telefonie, radio ją pobiera ¦ Store: pick an app on your phone and the head unit downloads it
+- Pogoda, zima i 39 eventów na ekranie w ciągu roku ¦ Weather, winter and 39 events on screen through the year
+- CamSam usunięty, aplikacja nie potrzebuje już dostępu do powiadomień ¦ CamSam removed, the app no longer needs notification access
+- Potrzebuje CAR OS 2.0.6 w radiu, ze starszym część funkcji nie zadziała ¦ Needs CAR OS 2.0.6 on the head unit, some features will not work with an older one
+
 ## 2.0-beta.66 · 2026-12-30
 „Co nowego”: pełna historia
 - „Drobne zmiany i poprawki” pokazują wszystkie wersje, a na górze to, co doszło od ostatniej aktualizacji
