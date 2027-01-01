@@ -944,6 +944,7 @@ private fun SettingsPage(page: String, perms: Perms, actions: Actions, onPickCar
     LangPick()
     Text(if (BuildConfig.PLAY) "Zmienia całą aplikację od razu." else "Zmienia całą aplikację od razu. Lista zmian zostaje po polsku.", fontSize = 14.sp, color = C.Muted, modifier = Modifier.padding(horizontal = 6.dp))
     }
+    if (page == "hotspot") HotspotPage()
     if (page == "live") LiveSection()
     if (page == "traffic") TrafficKeySection()
 
@@ -1154,7 +1155,7 @@ private fun SettingsPage(page: String, perms: Perms, actions: Actions, onPickCar
 }
 
 @Composable
-private fun ToggleRow(title: String, sub: String, on: Boolean, onChange: (Boolean) -> Unit) {
+internal fun ToggleRow(title: String, sub: String, on: Boolean, onChange: (Boolean) -> Unit) {
     val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Row(
         Modifier.settingFocus(title).stagger().pressScale(src, 0.985f).fillMaxWidth().clip(RoundedCornerShape(if (C.isGlass) 22.dp else 16.dp))
@@ -1830,7 +1831,7 @@ private fun GuardChecks() {
 }
 
 @Composable
-private fun GuardFix(title: String, sub: String, onClick: () -> Unit) {
+internal fun GuardFix(title: String, sub: String, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(C.Orange.copy(alpha = 0.12f)).clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp),

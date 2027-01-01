@@ -21,8 +21,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 31, lang: pl }
-          - { api: 36, lang: en }
+          - { api: 31, lang: pl, kind: smoke, out: emu-31, args: "-Pplay -Pemu" }
+          - { api: 36, lang: en, kind: smoke, out: emu-36, args: "-Pplay -Pemu" }
+          # hotspot dla radia jest tylko w wersji z GitHuba
+          - { api: 31, lang: pl, kind: hotspot, out: emu-hs-31, args: "-Pemu" }
+          - { api: 36, lang: pl, kind: hotspot, out: emu-hs-36, args: "-Pemu" }
     steps:
       - uses: actions/checkout@v4
       - name: core (z repo CAR OS)
@@ -44,7 +47,7 @@ jobs:
         run: |
           chmod +x gradlew
           set -o pipefail
-          ./gradlew :app:assembleRelease -Pplay -Pemu --no-daemon 2>&1 | tee /tmp/g.log | tail -40 || { grep -E "^e: |Missing class|ERROR: R8|Error:" /tmp/g.log | head -40 | while IFS= read -r l; do echo "::error::$l"; done; exit 1; }
+          ./gradlew :app:assembleRelease ${{ matrix.args }} --no-daemon 2>&1 | tee /tmp/g.log | tail -40 || { grep -E "^e: |Missing class|ERROR: R8|Error:" /tmp/g.log | head -40 | while IFS= read -r l; do echo "::error::$l"; done; exit 1; }
           find app/build/outputs/apk -name "*.apk" -exec ls -la {} \;
       - name: Emulator
         run: |
@@ -69,7 +72,12 @@ jobs:
         run: |
           export PATH=$ANDROID_HOME/platform-tools:$PATH
           mkdir -p /tmp/shots; adb logcat -G 16M; adb logcat -c
-          bash tools/emulator-smoke.sh ${{ matrix.lang }} || true
+          if [ "${{ matrix.kind }}" = hotspot ]; then
+            # język telefonu po polsku – kafelek nazywa się inaczej niż w naszym kodzie
+            adb shell settings put system system_locales pl-PL; adb shell stop; adb shell start; sleep 45
+            for i in $(seq 1 40); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 15
+          fi
+          bash tools/emulator-${{ matrix.kind }}.sh ${{ matrix.lang }} || true
           adb logcat -d > /tmp/log.txt
           grep -A40 "FATAL EXCEPTION" /tmp/log.txt | head -200 > /tmp/shots/crash.txt || true
           grep -E "Fatal signal|NoClassDefFound|ClassNotFound|VerifyError|NoSuchField|WM-|com.caros.connect.*has died" /tmp/log.txt | tail -60 > /tmp/shots/bad.txt || true
@@ -79,4 +87,4 @@ jobs:
         run: |
           mkdir -p /tmp/shots /tmp/o; cd /tmp/o; git init -q; git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
           cp /tmp/shots/* . 2>/dev/null || true; git add -A; git commit -qm "Emulator ${GITHUB_SHA::7}" --allow-empty
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:emu-${{ matrix.api }}
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:${{ matrix.out }}

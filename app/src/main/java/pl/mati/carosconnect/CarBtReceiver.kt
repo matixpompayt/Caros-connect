@@ -26,12 +26,14 @@ class CarBtReceiver : BroadcastReceiver() {
         when (intent.action) {
             BluetoothDevice.ACTION_ACL_CONNECTED -> {
                 Store.linked.value = true
+                Hotspot.onLinked(ctx, fresh = true)
                 if (!DriveService.running) DriveService.start(ctx)
                 CarData.init(ctx)
                 Guard.sync(ctx)
             }
             BluetoothDevice.ACTION_ACL_DISCONNECTED -> {
                 Store.linked.value = false
+                Hotspot.onGone(ctx)
                 if (DriveService.running) return // usługa sama zapisze miejsce
                 CarData.init(ctx)
                 Guard.sync(ctx, leftCar = true)

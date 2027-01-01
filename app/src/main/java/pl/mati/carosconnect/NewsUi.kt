@@ -57,6 +57,8 @@ import kotlin.math.sin
 object Highlights {
     data class Item(val id: String, val code: Int, val title: String, val text: String, val action: String? = null, val ver: String = "2.0")
 
+    private val HOTSPOT = Item("hotspot", 100149, "Hotspot włącza się sam", "Wsiadasz do auta, a radio od razu dostaje internet z telefonu.", "Ustaw", "2.2")
+
     private val EVERY = listOf(
         Item("parking", 100148, "Parkingi przy celu", "Przy „Wyślij do auta” wybierz parking, a dalej telefon poprowadzi pieszo.", null, "2.1"),
         Item("abroad", 100148, "Za granicą", "Winiety, limity i strefy ekologiczne na trasie, wspólne z CAR OS w aucie.", null, "2.1"),
@@ -79,7 +81,7 @@ object Highlights {
     )
 
     /** Sklepu do radia nie ma w wersji z Google Play. */
-    val ALL = NEWEST + if (BuildConfig.PLAY) PLAY_ONLY + EVERY.filter { it.id != "store" } else EVERY
+    val ALL = (if (Hotspot.available) listOf(HOTSPOT) else emptyList()) + NEWEST + if (BuildConfig.PLAY) PLAY_ONLY + EVERY.filter { it.id != "store" } else EVERY
 
     fun since(seen: Int): List<Item> = ALL.filter { it.code in (seen + 1)..BuildConfig.VERSION_CODE }
 
@@ -114,7 +116,7 @@ internal fun NewsScreen(news: Changelog.News, startList: Boolean = false, onStor
             "lang" -> { SettingsNav.page.value = "lang"; OpenTab.value = 3 }
             "settings" -> { SettingsNav.page.value = null; OpenTab.value = 3 }
             "alarms" -> { SettingsNav.page.value = "notif"; OpenTab.value = 3 }
-            "events", "weather" -> { SettingsNav.page.value = id; OpenTab.value = 3 }
+            "events", "weather", "hotspot" -> { SettingsNav.page.value = id; OpenTab.value = 3 }
         }
     }
     Box(
@@ -187,6 +189,7 @@ private fun icon(id: String) = when (id) {
     "welcome" -> Icons.Rounded.WavingHand
     "store" -> Icons.Rounded.Storefront
     "lang" -> Icons.Rounded.Translate
+    "hotspot" -> Icons.Rounded.WifiTethering
     "parking" -> Icons.Rounded.LocalParking
     "abroad" -> Icons.Rounded.Public
     "settings" -> Icons.Rounded.Search

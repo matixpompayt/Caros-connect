@@ -131,6 +131,18 @@ class ScreensTest {
         SettingsNav.page.value = null
     }
     @Test fun setHome() = settings(false)
+    private fun hotspot(light: Boolean, allowed: Boolean, last: Hotspot.Last? = null, cars: Int = 1) {
+        pal(light)
+        Hotspot.enabled.value = true; Hotspot.last.value = last
+        val before = Garage.cars.value
+        if (cars > 1) Garage.cars.value = listOf(Garage.Car(Garage.FIRST, "VW Touran"), Garage.Car("c2", "Dodge Charger"))
+        paparazzi.snapshot { CompositionLocalProvider(LocalInspectionMode provides true) { Screen { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { SettingsPageHeader("Hotspot dla radia"); HotspotPage(allowed) } } } }
+        Hotspot.enabled.value = false; Hotspot.last.value = null; Garage.cars.value = before
+    }
+    @Test fun hsAsk() = hotspot(false, false)
+    @Test fun hsReady() = hotspot(true, true, cars = 2)
+    @Test fun hsOk() = hotspot(false, true, Hotspot.Last(now, true, "Działa też na zablokowanym telefonie. Włączył się w 2,4 s", ""))
+    @Test fun hsBad() = hotspot(false, true, Hotspot.Last(now, false, Hotspot.reason(Hotspot.Out.LOCK), ""))
     @Test fun setHomeLight() = settings(true)
     @Test fun setSearch() = settings(false, q = "sniezn")
     @Test fun setSearch2() = settings(false, q = "mroz")

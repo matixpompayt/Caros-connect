@@ -98,6 +98,7 @@ class DriveService : Service(), LocationListener {
         running = true
         Store.driving.value = true
         Store.linked.value = true
+        Hotspot.onLinked(this)
         Guard.sync(this)
         ContextCompat.registerReceiver(
             this, btReceiver,
@@ -177,6 +178,7 @@ class DriveService : Service(), LocationListener {
         if (parking) return
         parking = true
         Store.linked.value = false
+        Hotspot.onGone(this)
         Store.log(this, "Koniec jazdy: $why")
         val l = last
         val fresh = l != null && System.currentTimeMillis() - l.time < 30_000 && l.accuracy <= 35f

@@ -31,6 +31,8 @@ object Notifs {
     const val ID_FUEL = 9
     const val ID_LASTMILE = 10
     const val ID_SHARE = 11
+    const val ID_HOTSPOT = 14
+    const val CH_HOTSPOT = "hotspot"
 
     fun channels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
@@ -81,6 +83,26 @@ object Notifs {
                 enableVibration(true)
             },
         )
+    }
+
+    /** Hotspot dla radia: gdy nie dał się włączyć – dotknięcie otwiera ustawienia hotspotu ([app] – aplikację). */
+    fun hotspot(ctx: Context, title: String, text: String, app: Boolean = false) {
+        val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
+        nm.createNotificationChannel(
+            NotificationChannel(CH_HOTSPOT, Lang.tr("Hotspot dla radia"), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = Lang.tr("Gdy hotspot nie włączył się sam")
+            },
+        )
+        val tap = if (app) openApp(ctx) else PendingIntent.getActivity(ctx, 5, Hotspot.settingsIntent(ctx), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val n = Notification.Builder(ctx, CH_HOTSPOT)
+            .setSmallIcon(android.R.drawable.stat_sys_warning)
+            .setContentTitle(Lang.tr(title))
+            .setContentText(Lang.tr(text))
+            .setStyle(Notification.BigTextStyle().bigText(Lang.tr(text)))
+            .setContentIntent(tap)
+            .setAutoCancel(true)
+            .build()
+        try { nm.notify(ID_HOTSPOT, n) } catch (_: SecurityException) {}
     }
 
     internal fun openApp(ctx: Context, car: String? = null): PendingIntent = PendingIntent.getActivity(
