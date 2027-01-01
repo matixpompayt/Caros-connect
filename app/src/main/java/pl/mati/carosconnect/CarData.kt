@@ -237,6 +237,7 @@ object CarData {
             if (peer.supports(Proto.Cmd.SHARE)) TripShare.onStatus(appCtx, js.optJSONObject("share"))
         } catch (_: Exception) {}
         sp?.edit()?.putString("status", raw)?.apply()
+        BorderInfo.reload()
         if (s.body != null) setCarIcon(s.body, s.paint)
         // trasy ze statusu (bez śladu) – uzupełniają dziennik
         try {

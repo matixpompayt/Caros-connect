@@ -228,7 +228,7 @@ class ScreensTest {
     }
 
     /** „Wyślij do auta” na pełnym ekranie – trasa z wariantami → Berlin z wariantami, korkami i pogodą. */
-    private fun planner(light: Boolean) {
+    private fun planner(light: Boolean, border: BorderInfo.Info? = null, parks: ParkList? = null) {
         pal(light)
         fun line(n: Int, bend: Double) = (0..n).map { i ->
             val t = i / n.toDouble()
@@ -252,12 +252,49 @@ class ScreensTest {
             altIndex = 0, savedS = 240,
         )
         paparazzi.snapshot { CompositionLocalProvider(LocalInspectionMode provides true) {
-            RoutePlannerScreen(CarData.Place("Berlin", "Niemcy", 52.520, 13.405), false, null, emptyList(), null, {}, preview = r)
+            RoutePlannerScreen(CarData.Place("Berlin", "Niemcy", 52.520, 13.405), false, null, emptyList(), null, {}, preview = r, previewBorder = border, previewParks = parks)
         } }
     }
 
     @Test fun plannerDark() = planner(false)
     @Test fun plannerLight() = planner(true)
+
+    // ---------- 2.1: parkingi przy celu i „Za granicą” ----------
+
+    private val rules by lazy {
+        pl.mati.caros.core.Abroad.parse(
+            listOf("caros-core-src", "../caros-core-src", "../../caros-core-src").map { java.io.File("$it/core/src/main/assets/abroad.json") }.first { it.exists() }.readText(),
+        )
+    }
+    private fun stop(iso: String, km: Double, need: pl.mati.caros.core.Abroad.Need) = BorderInfo.Stop(rules.countries[iso]!!, km, need)
+    private fun parks(): ParkList {
+        val la = 52.520; val lo = 13.405
+        fun p(id: Int, dy: Int, dx: Int, t: String) = """{"type":"way","id":$id,"center":{"lat":${la + dy / 110540.0},"lon":${lo + dx / 68000.0}},"tags":{"amenity":"parking",$t}}"""
+        val js = org.json.JSONObject(
+            """{"elements":[${p(1, 120, 60, "\"fee\":\"Mo-Fr 08:00-18:00\",\"capacity\":\"48\"")},${p(2, -160, 190, "\"fee\":\"no\",\"capacity\":\"120\"")},
+            ${p(3, 260, -150, "\"fee\":\"yes\",\"parking\":\"underground\",\"name\":\"Parkhaus Mitte\",\"capacity\":\"340\"")},${p(4, -60, -240, "\"access\":\"customers\",\"name\":\"Supermarkt\",\"maxstay\":\"2 hours\"")},${p(5, 30, 380, "\"parking\":\"surface\"")}]}""",
+        )
+        return ParkList(CarData.Place("Berlin", "Niemcy", la, lo), false, pl.mati.caros.core.Parkings.parse(js, la, lo), false)
+    }
+
+    @Test fun plannerParks() = planner(false, parks = parks())
+    @Test fun enPlannerParks() = english { planner(true, parks = parks()) }
+
+    private fun border(light: Boolean) {
+        pal(light)
+        val y = pl.mati.caros.core.Abroad.Need.YES; val m = pl.mati.caros.core.Abroad.Need.MAYBE
+        BorderInfo.vignettes.value = mapOf("CZ" to now + 9 * 86_400_000L)
+        val z = pl.mati.caros.core.Zones.Entry(pl.mati.caros.core.Zones.Zone("r1", "DE", "Umweltzone Berlin", listOf(doubleArrayOf(52.0, 13.0, 52.0, 13.1, 52.1, 13.1, 52.0, 13.0))), 1000.0)
+        paparazzi.snapshot { CompositionLocalProvider(LocalInspectionMode provides true) {
+            Column(Modifier.fillMaxSize().background(C.Bg).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                BorderCard(BorderInfo.Info(listOf(stop("CZ", 341.0, m), stop("DE", 82.0, m), stop("RO", 41.0, y)), listOf(z)))
+                CountryRow(stop("AT", 75.0, m), startOpen = true)
+                CountryRow(stop("DE", 75.0, m), startOpen = true)
+            }
+        } }
+    }
+    @Test fun borderDark() = border(false)
+    @Test fun borderEn() = english { border(true) }
 
     // ---------- panele od dołu ----------
 

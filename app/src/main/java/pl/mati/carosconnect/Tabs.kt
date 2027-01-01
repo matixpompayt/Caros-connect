@@ -598,6 +598,8 @@ suspend fun sendToCar(
     ctx: android.content.Context, type: String, p: CarData.Place, via: List<CarData.Place> = emptyList(),
     /** Kilka punktów wybranego wariantu trasy – radio wybierze ten sam. */
     shape: List<LatLng> = emptyList(),
+    /** Cel [p] to parking – tu jest miejsce, do którego potem pieszo. */
+    final: CarData.Place? = null,
 ): Boolean {
     val pairing = Store.pairing.value
     if (pairing == null) {
@@ -613,6 +615,7 @@ suspend fun sendToCar(
     if (via.isNotEmpty()) o.put("via", org.json.JSONArray().apply {
         via.forEach { v -> put(JSONObject().put("n", v.name).put("d", v.detail).put("lat", v.lat).put("lon", v.lon).apply { v.kind?.let { put("k", it) } }) }
     })
+    if (final != null) o.put("final", JSONObject().put("n", final.name).put("d", final.detail).put("lat", final.lat).put("lon", final.lon))
     if (shape.isNotEmpty()) o.put("shape", org.json.JSONArray().apply {
         shape.forEach { q -> put(org.json.JSONArray().put(Math.round(q.latitude * 1e5) / 1e5).put(Math.round(q.longitude * 1e5) / 1e5)) }
     })
