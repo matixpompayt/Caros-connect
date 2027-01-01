@@ -90,7 +90,7 @@ private fun CountrySign(c: Abroad.Country, size: Dp) {
                 drawPath(p, Color(0xFFFFCC00))
             }
         }
-        if (!swiss) Text(c.sign, fontSize = (size.value * (if (c.sign.length >= 3) 0.2f else if (c.sign.length == 2) 0.27f else 0.34f)).sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1)
+        if (!swiss) Text(Lang.raw(c.sign), fontSize = (size.value * (if (c.sign.length >= 3) 0.2f else if (c.sign.length == 2) 0.27f else 0.34f)).sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1)
     }
 }
 

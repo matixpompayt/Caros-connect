@@ -369,6 +369,20 @@ private fun Planner(
                         .padding(horizontal = 18.dp).padding(bottom = 120.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
+                    // otwarta lista parkingów na samej górze panelu – nad nią mapa z pinezkami
+                    parks?.let { l ->
+                        ParkingsSection(
+                            l, parkSel, real != null, { id -> parkSel = if (parkSel == id) null else id },
+                            onGo = { s ->
+                                val np = CarData.Place(s.name.ifBlank { pl.mati.caros.core.Parkings.kindName(s) }, "przy: ${l.target.name}", s.lat, s.lon)
+                                parkPlace = np; real = l.target
+                                points = points.dropLast(1) + np
+                                parks = null; parkSel = null
+                            },
+                            onDirect = { points = points.dropLast(1) + l.target; real = null; parkPlace = null; parks = null; parkSel = null },
+                            onRetry = { loadParks() }, onClose = { parks = null; parkSel = null },
+                        )
+                    }
                     // cel
                     Column {
                         Text(dest.name, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = C.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -393,19 +407,6 @@ private fun Planner(
                         RoundAction(Icons.Rounded.LocalParking, "Parking") { if (parks == null) loadParks() else { parks = null; parkSel = null } }
                         RoundAction(if (faved) Icons.Rounded.Star else Icons.Rounded.StarBorder, if (faved) "W ulubionych" else "Ulubione") { fav() }
                         RoundAction(Icons.Rounded.Schedule, "Wyjazd o…") { pickTime(1) }
-                    }
-                    parks?.let { l ->
-                        ParkingsSection(
-                            l, parkSel, real != null, { id -> parkSel = if (parkSel == id) null else id },
-                            onGo = { s ->
-                                val np = CarData.Place(s.name.ifBlank { pl.mati.caros.core.Parkings.kindName(s) }, "przy: ${l.target.name}", s.lat, s.lon)
-                                parkPlace = np; real = l.target
-                                points = points.dropLast(1) + np
-                                parks = null; parkSel = null
-                            },
-                            onDirect = { points = points.dropLast(1) + l.target; real = null; parkPlace = null; parks = null; parkSel = null },
-                            onRetry = { loadParks() }, onClose = { parks = null; parkSel = null },
-                        )
                     }
                     if (r != null && !loading) {
                         // warianty trasy: najszybszy wybrany sam, dotknij inny, żeby go pokazać
