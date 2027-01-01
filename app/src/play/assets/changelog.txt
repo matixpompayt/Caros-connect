@@ -3,6 +3,13 @@
 # i kartę w NewsUi.kt (Highlights). Z pierwszego wpisu powstają też „Informacje o wersji” w Google Play (do 500 znaków).
 # Nie wpisuj rzeczy, których w tej wersji nie ma (sklep do radia, aktualizacje z GitHuba).
 
+## 2.1 · 2027-01-01
+Parkingi, jazda za granicę i alarmy auta ¦ Parking, driving abroad and car alarms
+- „Wyślij do auta”: parkingi przy celu, a dalej telefon prowadzi pieszo ¦ Send to car: parking near your destination, then your phone guides you on foot
+- Kraje na trasie: limity, opłaty, winiety i strefy ekologiczne ¦ Countries on your route: limits, tolls, vignettes and low-emission zones
+- Winiety wspólne z CAR OS w radiu ¦ Vignettes shared with CAR OS on the head unit
+- Powiadomienie, gdy auto się przegrzewa albo nie ładuje ¦ A notification when the car overheats or stops charging
+
 ## 2.0.5 · 2026-12-30
 „Co nowego” po każdej aktualizacji ¦ What's new after every update
 - Nowości z aktualizacji pokazują się same, starsze wersje są niżej ¦ News from the update shows by itself, older versions are below
