@@ -39,6 +39,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.LocalParking
 import androidx.compose.material.icons.rounded.Navigation
 import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material.icons.rounded.Schedule
@@ -112,6 +113,7 @@ internal fun RoutePlannerScreen(
     others: List<CarData.Place>, shared: String?, onDismiss: () -> Unit,
     /** Zrzuty ekranu: gotowa trasa zamiast liczenia (bez sieci). */
     preview: RoutePreview.Result? = null,
+    previewBorder: BorderInfo.Info? = null, previewParks: ParkList? = null,
 ) {
     val still = LocalInspectionMode.current
     var chosen by remember(place0) { mutableStateOf(place0) }
@@ -128,7 +130,7 @@ internal fun RoutePlannerScreen(
             if (place == null) PlannerMessage(resolving, error, shared, onDismiss)
             else key(place) {
                 val alts = (listOfNotNull(place0) + others).distinctBy { "%.4f,%.4f".format(it.lat, it.lon) }.filter { it != place }
-                Planner(place, alts, { chosen = it }, onDismiss, preview)
+                Planner(place, alts, { chosen = it }, onDismiss, preview, previewBorder, previewParks)
             }
         }
     }
@@ -163,7 +165,7 @@ private fun PlannerMessage(resolving: Boolean, error: String?, shared: String?, 
 @Composable
 private fun Planner(
     place: CarData.Place, alts: List<CarData.Place>, onPickOther: (CarData.Place) -> Unit,
-    onDismiss: () -> Unit, preview: RoutePreview.Result?,
+    onDismiss: () -> Unit, preview: RoutePreview.Result?, previewBorder: BorderInfo.Info? = null, previewParks: ParkList? = null,
 ) {
     val ctx = LocalContext.current
     val still = LocalInspectionMode.current
@@ -205,6 +207,30 @@ private fun Planner(
         }
     }
     val dest = points.lastOrNull() ?: place
+    // parkingi przy celu: lista, zaznaczony na mapie i wybrany (wtedy [real] = miejsce, do którego potem pieszo)
+    var parks by remember { mutableStateOf(previewParks) }
+    var parkSel by remember { mutableStateOf<String?>(null) }
+    var real by remember { mutableStateOf<CarData.Place?>(null) }
+    var parkPlace by remember { mutableStateOf<CarData.Place?>(null) }
+    // zmiana punktów palcem: cel nie jest już tym parkingiem
+    LaunchedEffect(points) { if (real != null && points.lastOrNull() != parkPlace) { real = null; parkPlace = null } }
+    fun loadParks() {
+        val t = real ?: dest
+        parks = ParkList(t, true, emptyList(), false)
+        parkSel = null
+        scope.launch {
+            val l = try { withContext(Dispatchers.IO) { pl.mati.caros.core.Parkings.near(t.lat, t.lon) } } catch (_: Exception) { null }
+            if (parks?.target == t) parks = ParkList(t, false, l.orEmpty(), l == null)
+        }
+    }
+    // kraje na trasie, winiety, strefy
+    var border by remember { mutableStateOf(previewBorder) }
+    LaunchedEffect(res?.pts) {
+        if (still) return@LaunchedEffect
+        BorderInfo.reload()
+        val p = res?.pts ?: run { border = null; return@LaunchedEffect }
+        border = try { BorderInfo.compute(ctx, p) { i -> if (res?.pts === p) border = i } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
+    }
     val via = points.dropLast(1).map { LatLng(it.lat, it.lon) }
 
     /** Nowy punkt po drodze – w najlepsze miejsce kolejności (najmniejszy objazd), zawsze przed celem. */
@@ -269,7 +295,7 @@ private fun Planner(
         if (sending) return
         sending = true
         val shape = res?.let { RoutePreview.shape(it) }.orEmpty()
-        scope.launch { if (sendToCar(ctx, "route", dest, points.dropLast(1), shape)) onDismiss(); sending = false }
+        scope.launch { if (sendToCar(ctx, "route", dest, points.dropLast(1), shape, real)) onDismiss(); sending = false }
     }
 
     fun fav() {
@@ -348,6 +374,7 @@ private fun Planner(
                         Text(dest.name, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = C.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         val sub = dest.detail.ifBlank { if (points.size > 1) "przez ${points.size - 1} ${punktow(points.size - 1)}" else "" }
                         if (sub.isNotBlank()) Text(sub, fontSize = 14.sp, color = C.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        real?.let { Text("Dalej pieszo: ${it.name}", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = C.Accent, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     }
                     when {
                         loading -> Row(Modifier.padding(vertical = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -363,8 +390,22 @@ private fun Planner(
                             if (r != null && points.size <= pl.mati.caros.core.Proto.MAX_STOPS) pickMode = true
                             else LangToast.makeText(ctx, if (points.size > pl.mati.caros.core.Proto.MAX_STOPS) "Najwięcej ${pl.mati.caros.core.Proto.MAX_STOPS} punktów po drodze" else "Poczekaj na wyznaczenie trasy", Toast.LENGTH_SHORT).show()
                         }
+                        RoundAction(Icons.Rounded.LocalParking, "Parking") { if (parks == null) loadParks() else { parks = null; parkSel = null } }
                         RoundAction(if (faved) Icons.Rounded.Star else Icons.Rounded.StarBorder, if (faved) "W ulubionych" else "Ulubione") { fav() }
                         RoundAction(Icons.Rounded.Schedule, "Wyjazd o…") { pickTime(1) }
+                    }
+                    parks?.let { l ->
+                        ParkingsSection(
+                            l, parkSel, real != null, { id -> parkSel = if (parkSel == id) null else id },
+                            onGo = { s ->
+                                val np = CarData.Place(s.name.ifBlank { pl.mati.caros.core.Parkings.kindName(s) }, "przy: ${l.target.name}", s.lat, s.lon)
+                                parkPlace = np; real = l.target
+                                points = points.dropLast(1) + np
+                                parks = null; parkSel = null
+                            },
+                            onDirect = { points = points.dropLast(1) + l.target; real = null; parkPlace = null; parks = null; parkSel = null },
+                            onRetry = { loadParks() }, onClose = { parks = null; parkSel = null },
+                        )
                     }
                     if (r != null && !loading) {
                         // warianty trasy: najszybszy wybrany sam, dotknij inny, żeby go pokazać
@@ -460,6 +501,8 @@ private fun Planner(
                             } else Text("brak danych", fontSize = 15.sp, color = C.Text2)
                             r.destTemp?.let { Text("Na miejscu ok. ${it.roundToInt()}°", fontSize = 13.sp, color = C.Muted) }
                         }
+                        // za granicą: winiety, limity i strefy ekologiczne
+                        border?.let { BorderCard(it) }
                         // inteligentny plan: omijanie korków, kolejność punktów, godzina wyjazdu, tankowanie i przerwy
                         SmartPlanCard(r, start?.first, points, { points = it }) { t -> picked = t; mode = 1 }
                         // przypomnienie 10 min przed wyjazdem
@@ -508,7 +551,8 @@ private fun Planner(
                 RoutePlanMap(
                     start?.first, LatLng(dest.lat, dest.lon), via, r, Modifier.fillMaxSize(),
                     flowUrl = flowUrl,
-                    focus = jams.getOrNull(jamSel)?.first?.pts,
+                    focus = jams.getOrNull(jamSel)?.first?.pts ?: parkArea(parks, parkSel),
+                    parks = parks?.spots?.take(8).orEmpty(), parkSel = parkSel, onPark = { parkSel = if (parkSel == it) null else it },
                     padTop = headerH, padBottom = mapBottom, is3d = is3d, fitKey = fitKey,
                     stopKinds = points.dropLast(1).map { it.kind },
                     onLongPress = if (!pickMode) null else { ll: LatLng ->
@@ -567,6 +611,15 @@ private fun Planner(
             else SendBar(sending, r?.takeIf { !loading }, mode) { send() }
         }
     }
+}
+
+/** Obszar mapy przy liście parkingów: cel i parkingi albo cel i zaznaczony parking. */
+private fun parkArea(l: ParkList?, sel: String?): List<LatLng>? {
+    if (l == null || l.spots.isEmpty()) return null
+    val one = l.spots.firstOrNull { it.id == sel }
+    val p = (if (one != null) listOf(one) else l.spots.take(8)).map { LatLng(it.lat, it.lon) } + LatLng(l.target.lat, l.target.lon)
+    val m = 0.0008
+    return p.flatMap { listOf(LatLng(it.latitude - m, it.longitude - m * 1.6), LatLng(it.latitude + m, it.longitude + m * 1.6)) }
 }
 
 /** Czas, km, przyjazd i korki – duże jak zasięg na Start. */
