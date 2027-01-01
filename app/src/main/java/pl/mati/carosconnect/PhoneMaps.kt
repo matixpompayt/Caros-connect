@@ -856,6 +856,8 @@ fun RoutePlanMap(
     onLongPress: ((LatLng) -> Unit)? = null,
     /** Rodzaj punktów po drodze ("fuel" / "break" → ikona zamiast litery). */
     stopKinds: List<String?> = emptyList(),
+    /** Parkingi przy celu (pinezki z numerami jak na liście), zaznaczony i dotknięcie pinezki. */
+    parks: List<pl.mati.caros.core.Parkings.Spot> = emptyList(), parkSel: String? = null, onPark: (String) -> Unit = {},
 ) {
     if (androidx.compose.ui.platform.LocalInspectionMode.current) {
         RoutePlanSketch(start, dest, stops, route, modifier, padTop, padBottom)
@@ -939,6 +941,19 @@ fun RoutePlanMap(
                     PropertyFactory.iconIgnorePlacement(true),
                     PropertyFactory.iconPitchAlignment(Property.ICON_PITCH_ALIGNMENT_VIEWPORT),
                     PropertyFactory.iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_VIEWPORT),
+                ),
+            )
+            // parkingi przy celu
+            st.addSource(GeoJsonSource("caros-pl-park"))
+            st.addLayer(
+                SymbolLayer("caros-pl-park-pins", "caros-pl-park").withProperties(
+                    PropertyFactory.iconImage(Expression.get("img")),
+                    PropertyFactory.iconAnchor(Property.ICON_ANCHOR_BOTTOM),
+                    PropertyFactory.iconAllowOverlap(true),
+                    PropertyFactory.iconIgnorePlacement(true),
+                    PropertyFactory.iconPitchAlignment(Property.ICON_PITCH_ALIGNMENT_VIEWPORT),
+                    PropertyFactory.iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_VIEWPORT),
+                    PropertyFactory.symbolSortKey(Expression.get("z")),
                 ),
             )
             // start – auto 3D z CAR OS (bez modelu: zielona kropka)
@@ -1038,6 +1053,34 @@ fun RoutePlanMap(
         )
         st.getSourceAs<GeoJsonSource>("caros-pl-dest")?.setGeoJson(Feature.fromGeometry(point(dest.latitude, dest.longitude)))
         st.getSourceAs<GeoJsonSource>("caros-pl-start")?.setGeoJson(start?.let { FeatureCollection.fromFeatures(listOf(Feature.fromGeometry(point(it.latitude, it.longitude)))) } ?: none)
+    }
+
+    // parkingi: pinezki i wybór palcem na mapie
+    val parkTap = androidx.compose.runtime.rememberUpdatedState(onPark)
+    LaunchedEffect(h.ready, parks, parkSel) {
+        if (!h.ready) return@LaunchedEffect
+        val st = h.style ?: return@LaunchedEffect
+        st.getSourceAs<GeoJsonSource>("caros-pl-park")?.setGeoJson(FeatureCollection.fromFeatures(parks.mapIndexed { i, p ->
+            val sel = p.id == parkSel
+            val free = p.fee == false && !p.customers
+            val k = pl.mati.caros.core.ParkPins.key(i + 1, free, sel)
+            if (st.getImage(k) == null) st.addImage(k, pl.mati.caros.core.ParkPins.bitmap(i + 1, free, sel, h.density))
+            Feature.fromGeometry(point(p.lat, p.lon)).also { it.addStringProperty("img", k); it.addStringProperty("id", p.id); it.addNumberProperty("z", if (sel) 100 else 50 - i) }
+        }))
+    }
+    androidx.compose.runtime.DisposableEffect(h.ready) {
+        val m = if (h.ready) h.map else null
+        val click = org.maplibre.android.maps.MapLibreMap.OnMapClickListener { ll ->
+            val pt = m?.projection?.toScreenLocation(ll) ?: return@OnMapClickListener false
+            val q = 20 * h.density
+            val id = try {
+                m.queryRenderedFeatures(android.graphics.RectF(pt.x - q, pt.y - q, pt.x + q, pt.y + q), "caros-pl-park-pins").firstOrNull()?.getStringProperty("id")
+            } catch (_: Exception) { null } ?: return@OnMapClickListener false
+            parkTap.value(id)
+            true
+        }
+        m?.addOnMapClickListener(click)
+        onDispose { try { m?.removeOnMapClickListener(click) } catch (_: Exception) {} }
     }
 
     LaunchedEffect(is3d, h.ready) {

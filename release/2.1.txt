@@ -1,0 +1,7 @@
+Parkingi przy celu i jazda za granicę ¦ Parking near your destination and driving abroad
+- „Wyślij do auta” ma przycisk Parking: lista i pinezki na mapie, darmowe wyżej, z czasem dojścia ¦ “Send to car” has a Parking button: a list and pins on the map, free ones higher, with walking time
+- Auto jedzie na wybrany parking, a dalej do celu telefon prowadzi pieszo ¦ The car drives to the car park you chose, then your phone guides you on foot
+- Karta „Za granicą”: kraje na trasie, limity prędkości, opłaty i strefy ekologiczne ¦ “Abroad” card: countries on the route, speed limits, tolls and low-emission zones
+- Winiety wspólne z autem: wpisujesz w telefonie albo w radiu, a kupisz na oficjalnej stronie jednym dotknięciem ¦ Vignettes shared with the car: enter them on your phone or head unit, and open the official shop with one tap
+- Przepisy 13 krajów aktualizują się same ¦ Rules for 13 countries update on their own
+- Potrzebuje CAR OS 2.1 w radiu, ze starszym część funkcji nie zadziała ¦ Needs CAR OS 2.1 on the head unit, some features will not work with an older one

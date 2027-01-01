@@ -58,6 +58,8 @@ object Highlights {
     data class Item(val id: String, val code: Int, val title: String, val text: String, val action: String? = null, val ver: String = "2.0")
 
     private val EVERY = listOf(
+        Item("parking", 100148, "Parkingi przy celu", "Przy „Wyślij do auta” wybierz parking, a dalej telefon poprowadzi pieszo.", null, "2.1"),
+        Item("abroad", 100148, "Za granicą", "Winiety, limity i strefy ekologiczne na trasie, wspólne z CAR OS w aucie.", null, "2.1"),
         Item("lang", 100138, "Wersja angielska", "Cała aplikacja po polsku albo angielsku.", "Zmień język"),
         Item("settings", 100136, "Ustawienia jak w radiu", "Te same grupy i wyszukiwarka, która znajduje pojedyncze ustawienia.", "Otwórz"),
         Item("welcome", 100133, "Nowe przywitanie", "„Cześć” nad drogą, zgody jednym przyciskiem i Twoje auto 3D.", "Zobacz"),
@@ -185,6 +187,8 @@ private fun icon(id: String) = when (id) {
     "welcome" -> Icons.Rounded.WavingHand
     "store" -> Icons.Rounded.Storefront
     "lang" -> Icons.Rounded.Translate
+    "parking" -> Icons.Rounded.LocalParking
+    "abroad" -> Icons.Rounded.Public
     "settings" -> Icons.Rounded.Search
     "events" -> Icons.Rounded.Celebration
     "weather" -> Icons.Rounded.AcUnit
