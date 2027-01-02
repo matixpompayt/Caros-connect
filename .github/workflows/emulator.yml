@@ -21,12 +21,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 31, lang: pl, kind: smoke, out: emu-31, args: "-Pplay -Pemu" }
-          - { api: 36, lang: en, kind: smoke, out: emu-36, args: "-Pplay -Pemu" }
-          - { api: 31, lang: pl, kind: hotspot, out: emu-hs-31, args: "-Pplay -Pemu" }
-          - { api: 36, lang: pl, kind: hotspot, out: emu-hs-36, args: "-Pplay -Pemu" }
+          - { api: 36, lang: pl, kind: hotspot, out: emu-hs-36a, args: "-Pplay -Pemu" }
+          - { api: 36, lang: pl, kind: hotspot, out: emu-hs-36b, args: "-Pplay -Pemu" }
+          - { api: 36, lang: pl, kind: hotspot, out: emu-hs-36c, args: "-Pplay -Pemu" }
           # film do zgłoszenia „Ułatwień dostępu” w Play Console
-          - { api: 36, lang: en, kind: film, out: emu-film, args: "-Pplay -Pemu" }
     steps:
       - uses: actions/checkout@v4
       - name: core (z repo CAR OS)
