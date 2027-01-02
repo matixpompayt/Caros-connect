@@ -1,0 +1,116 @@
+Android 12, język pl-PL
+kafelki: internet,bt,flashlight,dnd,alarm,airplane,controls,wallet,rotation,battery,cast,screenrecord,custom(com.google.android.gms/.nearby.sharing.SharingTileService),mictoggle,cameratoggle,dbg:mem,ott
+kafelki teraz: internet,bt,flashlight,dnd,alarm,airplane,rotation,battery,cast,screenrecord,hotspot,mictoggle
+     Bound services:{Service[label=CAR OS Connect: hotspot dla radia, feedbackType[FEEDBACK_GENERIC], capabilities=33, eventTypes=TYPE_WINDOW_STATE_CHANGED, notificationTimeout=500, requestA11yBtn=false]}
+== 0. pierwszy raz, kafelka może nie być (Android 16 dodaje go sam po włączeniu hotspotu)
+   11:14:10.808 włączam, ekran zapalony, telefon odblokowany
+   11:14:16.355 kafelek: „Hotspot”
+   11:14:18.209 wynik: OK
+   >>> HOTSPOT DZIAŁA,   mWakefulness=Awake
+   11:16:51.162 wyłączam, ekran zapalony, telefon odblokowany
+   11:16:57.278 nie widać kafelka, przewijam. W panelu: Internet, Bluetooth., Latarka, Nie przeszkadzać., Alarm, Nie ustawiono alarmu, Tryb samolotowy, Autoobracanie ekranu, Menu zasilania, Otwórz ustawienia.
+   11:17:01.560 kafelek: „Hotspot”
+   11:17:02.759 wynik: OK
+   >>> hotspot wyłączony,   mWakefulness=Awake
+== 1. odblokowany telefon: połączenie z radiem
+   >>> hotspot wyłączony,   mWakefulness=Awake
+   11:17:46.903 włączam, ekran zapalony, telefon odblokowany
+   11:17:52.065 nie widać kafelka, przewijam. W panelu: Internet,AndroidWifi, Bluetooth., Latarka, Nie przeszkadzać., Alarm, Nie ustawiono alarmu, Tryb samolotowy, Autoobracanie ekranu, Menu zasilania, Otwórz ustawienia.
+   11:17:57.023 kafelek: „Hotspot”
+   11:17:58.667 wynik: OK
+   >>> HOTSPOT DZIAŁA,   mWakefulness=Awake
+== 2. wyjście z auta: po 60 s dalej działa, po 2,5 min wyłączony
+   >>> HOTSPOT DZIAŁA,   mWakefulness=Awake
+   11:20:06.663 wyłączam, ekran zapalony, telefon odblokowany
+   11:20:11.709 nie widać kafelka, przewijam. W panelu: Internet, Bluetooth., Latarka, Nie przeszkadzać., Alarm, Nie ustawiono alarmu, Tryb samolotowy, Autoobracanie ekranu, Menu zasilania, Otwórz ustawienia.
+   11:20:15.671 kafelek: „Hotspot”
+   11:20:16.615 wynik: OK
+   >>> hotspot wyłączony,   mWakefulness=Awake
+== 3. zgaszony i zablokowany (bez kodu)
+   >>> hotspot wyłączony,   mWakefulness=Asleep
+   11:20:55.756 włączam, ekran zgaszony, telefon zablokowany
+   11:20:55.772 ekran wybudzony
+   11:21:03.120 nie widać kafelka, przewijam. W panelu: Internet,AndroidWifi, Bluetooth., Latarka, Nie przeszkadzać., Alarm, Nie ustawiono alarmu, Tryb samolotowy, Autoobracanie ekranu, Menu zasilania, Otwórz ustawienia.
+   11:21:07.178 kafelek: „Hotspot”
+   11:21:12.556 wynik: OK
+   >>> HOTSPOT DZIAŁA,   mWakefulness=Asleep
+== 4. powrót do auta w ciągu 2 min – hotspot zostaje
+   >>> HOTSPOT DZIAŁA,   mWakefulness=Asleep
+   11:25:49.080 wyłączam, ekran zgaszony, telefon zablokowany
+   11:25:49.089 ekran wybudzony
+   11:25:55.451 nie widać kafelka, przewijam. W panelu: Internet, Bluetooth., Latarka, Nie przeszkadzać., Alarm, Nie ustawiono alarmu, Tryb samolotowy, Autoobracanie ekranu, Menu zasilania, Otwórz ustawienia.
+   11:26:00.286 kafelek: „Hotspot”
+   11:26:02.619 wynik: OK
+   >>> hotspot wyłączony,   mWakefulness=Asleep
+== 5. zablokowany kodem PIN
+   11:27:01.221 włączam, ekran zgaszony, telefon zablokowany
+   11:27:01.227 ekran wybudzony
+   11:27:07.581 nie widać kafelka, przewijam. W panelu: Internet,AndroidWifi, Bluetooth., Latarka, Nie przeszkadzać., Alarm, Nie ustawiono alarmu, Tryb samolotowy, Autoobracanie ekranu, Menu zasilania, Otwórz ustawienia.
+   11:27:11.098 kafelek: „Hotspot”
+   11:27:12.993 wynik: OK
+   >>> HOTSPOT DZIAŁA,   mWakefulness=Asleep
+== 6. test przyciskiem na zablokowanym
+   11:30:27.464 test na zablokowanym telefonie
+   11:30:32.464 Google sdk_gphone64_x86_64, Android 12, kafelek: „Hotspot”
+   11:30:32.465 włączam, ekran zgaszony, telefon zablokowany
+   11:30:32.472 ekran wybudzony
+   11:30:39.037 nie widać kafelka, przewijam. W panelu: Internet,AndroidWifi, Bluetooth., Latarka, Nie przeszkadzać., Alarm, Nie ustawiono alarmu, Tryb samolotowy, Autoobracanie ekranu, Menu zasilania, Otwórz ustawienia.
+   11:30:44.887 kafelek: „Hotspot”
+   11:30:46.926 wynik: OK
+   11:30:48.927 wyłączam, ekran zgaszony, telefon zablokowany
+   11:30:48.930 ekran wybudzony
+   11:30:55.958 nie widać kafelka, przewijam. W panelu: Internet, Bluetooth., Latarka, Nie przeszkadzać., Alarm, Nie ustawiono alarmu, Tryb samolotowy, Autoobracanie ekranu, Menu zasilania, Otwórz ustawienia.
+   11:31:02.439 kafelek: „Hotspot”
+   11:31:03.964 wynik: OK
+   >>> hotspot wyłączony,   mWakefulness=Asleep
+                android.title=String (Test hotspotu)
+    <boolean name="last_ok" value="true" />
+    <string name="last_text">Działa też na zablokowanym telefonie. Włączył się w 14,5 s</string>
+== 7. bez kafelka w panelu, odblokowany: przez ustawienia
+   11:31:17.131 włączam, ekran zapalony, telefon odblokowany
+   11:31:18.697 nie widać kafelka, przewijam. W panelu: Internet,AndroidWifi, Bluetooth., Latarka, Nie przeszkadzać.
+   11:31:21.482 próbuję przez ustawienia telefonu
+   11:31:24.400 wchodzę w ustawienia hotspotu
+   11:31:25.093 przełącznik w ustawieniach
+   11:31:26.371 wynik: OK
+   >>> HOTSPOT DZIAŁA,   mWakefulness=Awake
+   11:33:50.385 wyłączam, ekran zapalony, telefon odblokowany
+   11:33:52.023 nie widać kafelka, przewijam. W panelu: Internet, Bluetooth., Latarka, Nie przeszkadzać., Menu zasilania, Otwórz ustawienia.
+   11:33:54.751 próbuję przez ustawienia telefonu
+   11:33:57.331 wchodzę w ustawienia hotspotu
+   11:33:58.063 przełącznik w ustawieniach
+   11:33:58.927 wynik: OK
+   >>> hotspot wyłączony,   mWakefulness=Awake
+== 8. bez kafelka, zablokowany: powiadomienie i druga próba po odblokowaniu
+   11:35:08.825 włączam, ekran zgaszony, telefon zablokowany
+   11:35:08.827 ekran wybudzony
+   11:35:11.289 nie widać kafelka, przewijam. W panelu: Internet,AndroidWifi, Bluetooth., Latarka, Nie przeszkadzać., Menu zasilania, Otwórz ustawienia.
+   11:35:14.135 wynik: TILE
+   11:35:20.136 druga próba
+   11:35:20.137 włączam, ekran zgaszony, telefon zablokowany
+   11:35:20.138 ekran wybudzony
+   11:35:22.784 nie widać kafelka, przewijam. W panelu: Internet,AndroidWifi, Bluetooth., Latarka, Nie przeszkadzać., Menu zasilania, Otwórz ustawienia.
+   11:35:25.629 wynik: TILE
+   >>> hotspot wyłączony,   mWakefulness=Asleep
+                android.title=String (Hotspot się nie włączył)
+   11:36:08.241 włączam, ekran zapalony, telefon odblokowany
+   11:36:09.752 nie widać kafelka, przewijam. W panelu: Internet,AndroidWifi, Bluetooth., Latarka, Nie przeszkadzać., Menu zasilania, Otwórz ustawienia.
+   11:36:12.649 próbuję przez ustawienia telefonu
+   11:36:14.825 wchodzę w ustawienia hotspotu
+   11:36:15.410 przełącznik w ustawieniach
+   11:36:16.754 wynik: OK
+   >>> HOTSPOT DZIAŁA,   mWakefulness=Awake
+   11:38:42.230 wyłączam, ekran zapalony, telefon odblokowany
+   11:38:43.770 nie widać kafelka, przewijam. W panelu: Internet, Bluetooth., Latarka, Nie przeszkadzać., Menu zasilania, Otwórz ustawienia.
+   11:38:46.546 próbuję przez ustawienia telefonu
+   11:38:48.938 wchodzę w ustawienia hotspotu
+   11:38:49.568 przełącznik w ustawieniach
+   11:38:50.526 wynik: OK
+   >>> hotspot wyłączony,   mWakefulness=Awake
+== 9. bateria 10%, bez ładowarki, potem ładowarka
+   >>> hotspot wyłączony,   mWakefulness=Awake
+                android.title=String (Hotspot czeka na ładowarkę)
+   11:40:18.108 włączam, ekran zapalony, telefon odblokowany
+   11:40:19.523 kafelek: „Hotspot”
+   11:40:20.981 wynik: OK
+   >>> HOTSPOT DZIAŁA,   mWakefulness=Awake
