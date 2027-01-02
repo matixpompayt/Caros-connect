@@ -1,0 +1,27 @@
+pierwsza instalacja, zapamiętana wersja:  <int name="seen_code" value="200001" />  <string name="seen_ver">2.2</string> 
+wybór ekranu głównego (c-55-wybor): pid 5621, awarie: 0
+po zamknięciu:  <int name="seen_code" value="200001" />  <string name="seen_ver">2.2</string> 
+zakładki gotowe, pid: 6893
+heat 200
+charge 200
+nieznany 200
+      1                 android.bigText=String (11,9 V · 92 km/h · 12:15
+      1                 android.bigText=String (118 °C · 92 km/h · 12:15
+      1                 android.bigText=String (92 km/h · 12:15
+      1                 android.title=String (Brak ładowania)
+      1                 android.title=String (Nowy alarm)
+      1                 android.title=String (Silnik się przegrzewa)
+      1     NotificationRecord(0x004a10d0: pkg=com.caros.connect user=UserHandle{0} id=59 tag=null importance=4 key=0|com.caros.connect|59|null|10145: Notification(channel=car_alarm shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x10 color=0xffc40d18 category=alarm vis=PUBLIC))
+      1     NotificationRecord(0x054acaef: pkg=com.caros.connect user=UserHandle{0} id=52 tag=null importance=4 key=0|com.caros.connect|52|null|10145: Notification(channel=car_alarm shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x10 color=0xffc40d18 category=alarm vis=PUBLIC))
+      1     NotificationRecord(0x08a026da: pkg=com.caros.connect user=UserHandle{0} id=50 tag=null importance=4 key=0|com.caros.connect|50|null|10145: Notification(channel=car_alarm shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x10 color=0xffc40d18 category=alarm vis=PUBLIC))
+powiadomień alarmu: 3
+po odświeżeniu alarmów w dzienniku: alarm_seen" value="1798888510815" 
+      1 // CRASH: com.android.systemui (pid 7817)
+      1 // CRASH: com.android.systemui (pid 801)
+      1 Events injected: 3500
+zadania w systemie: 12
+total 4376
+drwxr-xr-x  2 runner runner    4096 Jan  2 11:18 .
+drwxrwxrwt 16 root   root      4096 Jan  2 11:18 ..
+-rw-r--r--  1 runner runner 4472116 Jan  1  1981 classes.dex
+klasy: 4645, skrócone nazwy: 4384 (94%)

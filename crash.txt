@@ -1,0 +1,83 @@
+01-02 12:17:12.841   801  7295 E AndroidRuntime: FATAL EXCEPTION: AsyncTask #3
+01-02 12:17:12.841   801  7295 E AndroidRuntime: Process: com.android.systemui, PID: 801
+01-02 12:17:12.841   801  7295 E AndroidRuntime: java.lang.RuntimeException: Can't create handler inside thread Thread[AsyncTask #3,5,main] that has not called Looper.prepare()
+01-02 12:17:12.841   801  7295 E AndroidRuntime: 	at android.os.Handler.<init>(Handler.java:227)
+01-02 12:17:12.841   801  7295 E AndroidRuntime: 	at android.os.Handler.<init>(Handler.java:129)
+01-02 12:17:12.841   801  7295 E AndroidRuntime: 	at com.android.systemui.assist.AssistManager.<init>(AssistManager.java:160)
+01-02 12:17:12.841   801  7295 E AndroidRuntime: 	at com.google.android.systemui.assist.AssistManagerGoogle.<init>(AssistManagerGoogle.java:99)
+01-02 12:17:12.841   801  7295 E AndroidRuntime: 	at com.google.android.systemui.assist.AssistManagerGoogle_Factory.newInstance(AssistManagerGoogle_Factory.java:153)
+01-02 12:17:12.841   801  7295 E AndroidRuntime: 	at com.google.android.systemui.assist.AssistManagerGoogle_Factory.get(AssistManagerGoogle_Factory.java:118)
+01-02 12:17:12.841   801  7295 E AndroidRuntime: 	at com.google.android.systemui.assist.AssistManagerGoogle_Factory.get(AssistManagerGoogle_Factory.java:27)
+01-02 12:17:12.841   801  7295 E AndroidRuntime: 	at dagger.internal.DoubleCheck.get(DoubleCheck.java:47)
+01-02 12:17:12.841   801  7295 E AndroidRuntime: 	at dagger.internal.DelegateFactory.get(DelegateFactory.java:36)
+01-02 12:17:12.841   801  7295 E AndroidRuntime: 	at dagger.internal.DoubleCheck.get(DoubleCheck.java:47)
+01-02 12:17:12.841   801  7295 E AndroidRuntime: 	at com.android.systemui.statusbar.phone.StatusBar.lambda$startActivityDismissingKeyguard$20(StatusBar.java:2901)
+01-02 12:17:12.841   801  7295 E AndroidRuntime: 	at com.android.systemui.statusbar.phone.StatusBar.$r8$lambda$X8-2mOaS5iXfT8zoRY2ChPJ3NNQ(Unknown Source:0)
+01-02 12:17:12.841   801  7295 E AndroidRuntime: 	at com.android.systemui.statusbar.phone.StatusBar$$ExternalSyntheticLambda27.run(Unknown Source:14)
+01-02 12:17:12.841   801  7295 E AndroidRuntime: 	at android.os.AsyncTask$SerialExecutor$1.run(AsyncTask.java:305)
+01-02 12:17:12.841   801  7295 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+01-02 12:17:12.841   801  7295 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+01-02 12:17:12.841   801  7295 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:920)
+01-02 12:17:12.846   548  7809 I DropBoxManagerService: add tag=system_app_crash isTagEnabled=true flags=0x2
+01-02 12:17:12.849  7513  7527 W Monkey  : // CRASH: com.android.systemui (pid 801)
+01-02 12:17:12.849  7513  7527 W Monkey  : // Short Msg: java.lang.RuntimeException
+01-02 12:17:12.849  7513  7527 W Monkey  : // Long Msg: java.lang.RuntimeException: Can't create handler inside thread Thread[AsyncTask #3,5,main] that has not called Looper.prepare()
+01-02 12:17:12.849  7513  7527 W Monkey  : // Build Label: google/sdk_gphone64_x86_64/emulator64_x86_64_arm64:12/SE1A.220826.008/10564458:userdebug/dev-keys
+01-02 12:17:12.849  7513  7527 W Monkey  : // Build Changelist: 10564458
+01-02 12:17:12.849  7513  7527 W Monkey  : // Build Time: 1690400252000
+01-02 12:17:12.849  7513  7527 W Monkey  : // java.lang.RuntimeException: Can't create handler inside thread Thread[AsyncTask #3,5,main] that has not called Looper.prepare()
+01-02 12:17:12.849  7513  7527 W Monkey  : // 	at android.os.Handler.<init>(Handler.java:227)
+01-02 12:17:12.849  7513  7527 W Monkey  : // 	at android.os.Handler.<init>(Handler.java:129)
+01-02 12:17:12.849  7513  7527 W Monkey  : // 	at com.android.systemui.assist.AssistManager.<init>(AssistManager.java:160)
+01-02 12:17:12.849  7513  7527 W Monkey  : // 	at com.google.android.systemui.assist.AssistManagerGoogle.<init>(AssistManagerGoogle.java:99)
+01-02 12:17:12.849  7513  7527 W Monkey  : // 	at com.google.android.systemui.assist.AssistManagerGoogle_Factory.newInstance(AssistManagerGoogle_Factory.java:153)
+01-02 12:17:12.849  7513  7527 W Monkey  : // 	at com.google.android.systemui.assist.AssistManagerGoogle_Factory.get(AssistManagerGoogle_Factory.java:118)
+01-02 12:17:12.849  7513  7527 W Monkey  : // 	at com.google.android.systemui.assist.AssistManagerGoogle_Factory.get(AssistManagerGoogle_Factory.java:27)
+01-02 12:17:12.849  7513  7527 W Monkey  : // 	at dagger.internal.DoubleCheck.get(DoubleCheck.java:47)
+01-02 12:17:12.849  7513  7527 W Monkey  : // 	at dagger.internal.DelegateFactory.get(DelegateFactory.java:36)
+01-02 12:17:12.849  7513  7527 W Monkey  : // 	at dagger.internal.DoubleCheck.get(DoubleCheck.java:47)
+01-02 12:17:12.849  7513  7527 W Monkey  : // 	at com.android.systemui.statusbar.phone.StatusBar.lambda$startActivityDismissingKeyguard$20(StatusBar.java:2901)
+01-02 12:17:12.849  7513  7527 W Monkey  : // 	at com.android.systemui.statusbar.phone.StatusBar.$r8$lambda$X8-2mOaS5iXfT8zoRY2ChPJ3NNQ(Unknown Source:0)
+01-02 12:17:12.849  7513  7527 W Monkey  : // 	at com.android.systemui.statusbar.phone.StatusBar$$ExternalSyntheticLambda27.run(Unknown Source:14)
+--
+01-02 12:17:40.829  7817  7857 E AndroidRuntime: FATAL EXCEPTION: AsyncTask #2
+01-02 12:17:40.829  7817  7857 E AndroidRuntime: Process: com.android.systemui, PID: 7817
+01-02 12:17:40.829  7817  7857 E AndroidRuntime: java.lang.RuntimeException: Can't create handler inside thread Thread[AsyncTask #2,5,main] that has not called Looper.prepare()
+01-02 12:17:40.829  7817  7857 E AndroidRuntime: 	at android.os.Handler.<init>(Handler.java:227)
+01-02 12:17:40.829  7817  7857 E AndroidRuntime: 	at android.os.Handler.<init>(Handler.java:129)
+01-02 12:17:40.829  7817  7857 E AndroidRuntime: 	at com.android.systemui.assist.AssistManager.<init>(AssistManager.java:160)
+01-02 12:17:40.829  7817  7857 E AndroidRuntime: 	at com.google.android.systemui.assist.AssistManagerGoogle.<init>(AssistManagerGoogle.java:99)
+01-02 12:17:40.829  7817  7857 E AndroidRuntime: 	at com.google.android.systemui.assist.AssistManagerGoogle_Factory.newInstance(AssistManagerGoogle_Factory.java:153)
+01-02 12:17:40.829  7817  7857 E AndroidRuntime: 	at com.google.android.systemui.assist.AssistManagerGoogle_Factory.get(AssistManagerGoogle_Factory.java:118)
+01-02 12:17:40.829  7817  7857 E AndroidRuntime: 	at com.google.android.systemui.assist.AssistManagerGoogle_Factory.get(AssistManagerGoogle_Factory.java:27)
+01-02 12:17:40.829  7817  7857 E AndroidRuntime: 	at dagger.internal.DoubleCheck.get(DoubleCheck.java:47)
+01-02 12:17:40.829  7817  7857 E AndroidRuntime: 	at dagger.internal.DelegateFactory.get(DelegateFactory.java:36)
+01-02 12:17:40.829  7817  7857 E AndroidRuntime: 	at dagger.internal.DoubleCheck.get(DoubleCheck.java:47)
+01-02 12:17:40.829  7817  7857 E AndroidRuntime: 	at com.android.systemui.statusbar.phone.StatusBar.lambda$startActivityDismissingKeyguard$20(StatusBar.java:2901)
+01-02 12:17:40.829  7817  7857 E AndroidRuntime: 	at com.android.systemui.statusbar.phone.StatusBar.$r8$lambda$X8-2mOaS5iXfT8zoRY2ChPJ3NNQ(Unknown Source:0)
+01-02 12:17:40.829  7817  7857 E AndroidRuntime: 	at com.android.systemui.statusbar.phone.StatusBar$$ExternalSyntheticLambda27.run(Unknown Source:14)
+01-02 12:17:40.829  7817  7857 E AndroidRuntime: 	at android.os.AsyncTask$SerialExecutor$1.run(AsyncTask.java:305)
+01-02 12:17:40.829  7817  7857 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+01-02 12:17:40.829  7817  7857 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+01-02 12:17:40.829  7817  7857 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:920)
+01-02 12:17:40.832  5299  8065 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+01-02 12:17:40.833   548  8081 I DropBoxManagerService: add tag=system_app_crash isTagEnabled=true flags=0x2
+01-02 12:17:40.848  7513  7527 W Monkey  : // CRASH: com.android.systemui (pid 7817)
+01-02 12:17:40.848  7513  7527 W Monkey  : // Short Msg: java.lang.RuntimeException
+01-02 12:17:40.848  7513  7527 W Monkey  : // Long Msg: java.lang.RuntimeException: Can't create handler inside thread Thread[AsyncTask #2,5,main] that has not called Looper.prepare()
+01-02 12:17:40.848  7513  7527 W Monkey  : // Build Label: google/sdk_gphone64_x86_64/emulator64_x86_64_arm64:12/SE1A.220826.008/10564458:userdebug/dev-keys
+01-02 12:17:40.848  7513  7527 W Monkey  : // Build Changelist: 10564458
+01-02 12:17:40.848  7513  7527 W Monkey  : // Build Time: 1690400252000
+01-02 12:17:40.848  7513  7527 W Monkey  : // java.lang.RuntimeException: Can't create handler inside thread Thread[AsyncTask #2,5,main] that has not called Looper.prepare()
+01-02 12:17:40.848  7513  7527 W Monkey  : // 	at android.os.Handler.<init>(Handler.java:227)
+01-02 12:17:40.848  7513  7527 W Monkey  : // 	at android.os.Handler.<init>(Handler.java:129)
+01-02 12:17:40.848  7513  7527 W Monkey  : // 	at com.android.systemui.assist.AssistManager.<init>(AssistManager.java:160)
+01-02 12:17:40.848  7513  7527 W Monkey  : // 	at com.google.android.systemui.assist.AssistManagerGoogle.<init>(AssistManagerGoogle.java:99)
+01-02 12:17:40.848  7513  7527 W Monkey  : // 	at com.google.android.systemui.assist.AssistManagerGoogle_Factory.newInstance(AssistManagerGoogle_Factory.java:153)
+01-02 12:17:40.848  7513  7527 W Monkey  : // 	at com.google.android.systemui.assist.AssistManagerGoogle_Factory.get(AssistManagerGoogle_Factory.java:118)
+01-02 12:17:40.848  7513  7527 W Monkey  : // 	at com.google.android.systemui.assist.AssistManagerGoogle_Factory.get(AssistManagerGoogle_Factory.java:27)
+01-02 12:17:40.848  7513  7527 W Monkey  : // 	at dagger.internal.DoubleCheck.get(DoubleCheck.java:47)
+01-02 12:17:40.848  7513  7527 W Monkey  : // 	at dagger.internal.DelegateFactory.get(DelegateFactory.java:36)
+01-02 12:17:40.848  7513  7527 W Monkey  : // 	at dagger.internal.DoubleCheck.get(DoubleCheck.java:47)
+01-02 12:17:40.848  7513  7527 W Monkey  : // 	at com.android.systemui.statusbar.phone.StatusBar.lambda$startActivityDismissingKeyguard$20(StatusBar.java:2901)
+01-02 12:17:40.848  7513  7527 W Monkey  : // 	at com.android.systemui.statusbar.phone.StatusBar.$r8$lambda$X8-2mOaS5iXfT8zoRY2ChPJ3NNQ(Unknown Source:0)

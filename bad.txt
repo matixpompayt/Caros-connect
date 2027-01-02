@@ -1,0 +1,6 @@
+01-02 12:14:53.068  7133  7133 D WM-WrkMgrInitializer: Initializing WorkManager with default configuration.
+01-02 12:14:53.079  7133  7133 D WM-PackageManagerHelper: Skipping component enablement for androidx.work.impl.background.systemjob.SystemJobService
+01-02 12:14:53.080  7133  7133 D WM-Schedulers: Created SystemJobScheduler and enabled SystemJobService
+01-02 12:15:43.093  7371  7371 D WM-WrkMgrInitializer: Initializing WorkManager with default configuration.
+01-02 12:15:43.096  7371  7371 D WM-PackageManagerHelper: Skipping component enablement for androidx.work.impl.background.systemjob.SystemJobService
+01-02 12:15:43.096  7371  7371 D WM-Schedulers: Created SystemJobScheduler and enabled SystemJobService
