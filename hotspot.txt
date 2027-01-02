@@ -1,0 +1,18 @@
+Android 16, język pl-PL
+kafelki: internet,bt,flashlight,dnd,alarm,airplane,controls,wallet,rotation,qr_code_scanner,battery,cast,screenrecord,custom(com.google.android.gms/.nearby.sharing.SharingTileService),mictoggle,cameratoggle,custom(com.google.android.permissioncontroller/com.android.permissioncontroller.permission.service.v33.SafetyCenterQsTileService),custom(com.google.android.apps.wellbeing/.screen.ui.GrayscaleTileService)
+kafelki teraz: internet,bt,flashlight,dnd,alarm,airplane,controls,wallet,rotation,qr_code_scanner,battery,cast,screenrecord,custom(com.google.android.gms/.nearby.sharing.SharingTileService),mictoggle,cameratoggle,custom(com.google.android.permissioncontroller/com.android.permissioncontroller.permission.service.v33.SafetyCenterQsTileService),custom(com.google.android.apps.wellbeing/.screen.ui.GrayscaleTileService)
+     Bound services:{Service[label=CAR OS Connect: hotspot dla radia, feedbackType[FEEDBACK_GENERIC], capabilities=33, eventTypes=TYPE_WINDOW_STATE_CHANGED, notificationTimeout=500, requestA11yBtn=false]}
+== 0. pierwszy raz, kafelka może nie być (Android 16 dodaje go sam po włączeniu hotspotu)
+   12:46:30.522 włączam, ekran zapalony, telefon odblokowany
+   12:46:40.015 nie widać kafelka, przewijam. W panelu: Internet,AndroidWifi, Bluetooth., Latarka, Tryby. Brak aktywnych trybów, Alarm, Nie ustawiono alarmu, Tryb samolotowy, 12:46
+   12:46:53.798 próbuję przez ustawienia telefonu
+   12:46:55.863 przełącznik w ustawieniach
+   12:46:57.428 wynik: OK
+   >>> HOTSPOT DZIAŁA,   mWakefulness=Awake
+   12:47:11.076 koniec jazdy, wyłączę za 2 min
+   12:49:11.081 wyłączam, ekran zapalony, telefon odblokowany
+   12:49:13.057 nie widać kafelka, przewijam. W panelu: Internet, Bluetooth., Latarka, Tryby. Brak aktywnych trybów, Alarm, Nie ustawiono alarmu, Tryb samolotowy, 12:49
+   12:49:15.421 kafelek: „Hotspot”
+   12:49:16.624 wynik: OK
+   12:49:33.533 nie wyłączam: ours=false połączony=false
+   >>> hotspot wyłączony,   mWakefulness=Awake
