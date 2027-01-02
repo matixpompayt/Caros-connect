@@ -1,0 +1,60 @@
+01-02 12:16:48.483  3715  6361 D WM-SystemJobScheduler: Scheduling work ID 2540073c-3405-4f82-9920-b8fc9a37deb3Job ID 1019
+01-02 12:16:48.489  3715  6361 D WM-GreedyScheduler: Ignoring {WorkSpec: b73f562d-5f5c-49a5-9f1f-beacc10d4a38}. Requires device idle.
+01-02 12:16:48.489  3715  6361 D WM-GreedyScheduler: Ignoring {WorkSpec: d1085b8e-d6a9-4cec-8748-12a8165689dc}. Requires device idle.
+01-02 12:16:48.489  3715  6361 D WM-GreedyScheduler: Starting tracking for 2540073c-3405-4f82-9920-b8fc9a37deb3
+01-02 12:16:48.514  3715  3715 D WM-SystemJobService: onStartJob for WorkGenerationalId(workSpecId=2540073c-3405-4f82-9920-b8fc9a37deb3, generation=0)
+01-02 12:16:48.552  3715  6355 D WM-SystemJobScheduler: Scheduling work ID 93eaed06-c2d7-4941-83c0-5a5559888a03Job ID 1020
+01-02 12:16:48.556  3715  6355 D WM-GreedyScheduler: Ignoring {WorkSpec: b73f562d-5f5c-49a5-9f1f-beacc10d4a38}. Requires device idle.
+01-02 12:16:48.557  3715  6355 D WM-GreedyScheduler: Ignoring {WorkSpec: d1085b8e-d6a9-4cec-8748-12a8165689dc}. Requires device idle.
+01-02 12:16:48.557  3715  6355 D WM-GreedyScheduler: Starting work for 93eaed06-c2d7-4941-83c0-5a5559888a03
+01-02 12:16:48.557  3715  6355 D WM-GreedyScheduler: Starting tracking for 2540073c-3405-4f82-9920-b8fc9a37deb3
+01-02 12:16:48.558  3715  6355 D WM-Processor: pst: processing WorkGenerationalId(workSpecId=2540073c-3405-4f82-9920-b8fc9a37deb3, generation=0)
+01-02 12:16:48.558  3715  6361 D WM-Processor: pst: processing WorkGenerationalId(workSpecId=93eaed06-c2d7-4941-83c0-5a5559888a03, generation=0)
+01-02 12:16:48.559  3715  6363 D WM-ConstraintTracker: pxn: initial state = NetworkState(isConnected=true, isValidated=true, isMetered=false, isNotRoaming=true)
+01-02 12:16:48.559  3715  6363 D WM-NetworkStateTracker: Registering network callback
+01-02 12:16:48.562  3715  3715 D WM-SystemJobService: onStartJob for WorkGenerationalId(workSpecId=93eaed06-c2d7-4941-83c0-5a5559888a03, generation=0)
+01-02 12:16:48.567  3715  4255 D WM-NetworkStateTracker: Network capabilities changed: [ Transports: WIFI Capabilities: NOT_METERED&INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&VALIDATED&NOT_ROAMING&FOREGROUND&NOT_CONGESTED&NOT_SUSPENDED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED LinkUpBandwidth>=12000Kbps LinkDnBandwidth>=30000Kbps TransportInfo: <SSID: <unknown ssid>, BSSID: 02:00:00:00:00:00, MAC: 02:00:00:00:00:00, IP: /10.0.2.16, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: legacy, RSSI: -50, Link speed: 1Mbps, Tx Link speed: 1Mbps, Max Supported Tx Link speed: 54Mbps, Rx Link speed: 2Mbps, Max Supported Rx Link speed: 54Mbps, Frequency: 2437MHz, Net ID: -1, Metered hint: false, score: 60, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: -1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none><none>MLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>> SignalStrength: -50 UnderlyingNetworks: Null]
+01-02 12:16:48.582  3715  3715 D WM-WorkerWrapper: Starting work for com.google.android.apps.messaging.shared.rcsprovisioning.RcsProvisioningListenableWorker
+01-02 12:16:48.588  3715  3715 D WM-WorkerWrapper: Starting work for com.google.android.apps.messaging.shared.datamodel.workqueue.WorkQueueWorkerShim
+01-02 12:16:48.594  3715  6355 D WM-Processor: Work WorkGenerationalId(workSpecId=93eaed06-c2d7-4941-83c0-5a5559888a03, generation=0) is already enqueued for processing
+01-02 12:16:48.594  3715  6355 D WM-GreedyScheduler: Constraints met: Scheduling work ID WorkGenerationalId(workSpecId=2540073c-3405-4f82-9920-b8fc9a37deb3, generation=0)
+01-02 12:16:48.596  3715  6355 D WM-Processor: Work WorkGenerationalId(workSpecId=2540073c-3405-4f82-9920-b8fc9a37deb3, generation=0) is already enqueued for processing
+01-02 12:16:48.596  3715  6361 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=93eaed06-c2d7-4941-83c0-5a5559888a03, tags={ com.google.android.apps.messaging.shared.datamodel.workqueue.WorkQueueWorkerShim,data_upgrade- } ]
+01-02 12:16:48.598  3715  3715 D WM-Processor: pst 93eaed06-c2d7-4941-83c0-5a5559888a03 executed; reschedule = false
+01-02 12:16:48.598  3715  3715 D WM-SystemJobService: 93eaed06-c2d7-4941-83c0-5a5559888a03 executed on JobScheduler
+01-02 12:16:48.600  3715  6361 D WM-GreedyScheduler: Cancelling work ID 93eaed06-c2d7-4941-83c0-5a5559888a03
+01-02 12:16:48.601  3715  6361 D WM-GreedyScheduler: Ignoring {WorkSpec: b73f562d-5f5c-49a5-9f1f-beacc10d4a38}. Requires device idle.
+01-02 12:16:48.601  3715  6361 D WM-GreedyScheduler: Ignoring {WorkSpec: d1085b8e-d6a9-4cec-8748-12a8165689dc}. Requires device idle.
+01-02 12:16:50.124  3715  6361 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=2540073c-3405-4f82-9920-b8fc9a37deb3, tags={ com.google.android.apps.messaging.shared.rcsprovisioning.RcsProvisioningListenableWorker,provisioning } ]
+01-02 12:16:50.124  3715  6361 I WM-WorkerWrapper: Setting status to enqueued for 65e8130a-3f40-4119-87ab-cee67feae539
+01-02 12:16:50.125  3715  3715 D WM-Processor: pst 2540073c-3405-4f82-9920-b8fc9a37deb3 executed; reschedule = false
+01-02 12:16:50.125  3715  3715 D WM-GreedyScheduler: Stopping tracking for WorkGenerationalId(workSpecId=2540073c-3405-4f82-9920-b8fc9a37deb3, generation=0)
+01-02 12:16:50.125  3715  3715 D WM-SystemJobService: 2540073c-3405-4f82-9920-b8fc9a37deb3 executed on JobScheduler
+01-02 12:16:50.163  3715  6361 D WM-GreedyScheduler: Cancelling work ID 2540073c-3405-4f82-9920-b8fc9a37deb3
+01-02 12:16:50.164  3715  6361 D WM-SystemJobScheduler: Scheduling work ID 65e8130a-3f40-4119-87ab-cee67feae539Job ID 1021
+01-02 12:16:50.169  3715  6361 D WM-GreedyScheduler: Ignoring {WorkSpec: b73f562d-5f5c-49a5-9f1f-beacc10d4a38}. Requires device idle.
+01-02 12:16:50.169  3715  6361 D WM-GreedyScheduler: Ignoring {WorkSpec: d1085b8e-d6a9-4cec-8748-12a8165689dc}. Requires device idle.
+01-02 12:16:50.169  3715  6355 D WM-NetworkStateTracker: Unregistering network callback
+01-02 12:17:06.602  2217  2500 D WM-DelayedWorkTracker: Scheduling work 92d8da03-c641-4a7e-9472-979ff7a559fb
+01-02 12:17:06.602  2217  2500 D WM-GreedyScheduler: Starting tracking for 92d8da03-c641-4a7e-9472-979ff7a559fb
+01-02 12:17:06.641  2217  2217 D WM-SystemJobService: onStartJob for WorkGenerationalId(workSpecId=92d8da03-c641-4a7e-9472-979ff7a559fb, generation=0)
+01-02 12:17:06.655  2217  2485 D WM-ConstraintTracker: fkd: initial state = NetworkState(isConnected=true, isValidated=true, isMetered=false, isNotRoaming=true)
+01-02 12:17:06.655  2217  2485 D WM-NetworkStateTracker: Registering network callback
+01-02 12:17:06.659  2217  2858 D WM-NetworkStateTracker: Network capabilities changed: [ Transports: WIFI Capabilities: NOT_METERED&INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&VALIDATED&NOT_ROAMING&FOREGROUND&NOT_CONGESTED&NOT_SUSPENDED&NOT_VCN_MANAGED&NOT_BANDWIDTH_CONSTRAINED LinkUpBandwidth>=12000Kbps LinkDnBandwidth>=30000Kbps TransportInfo: <SSID: <unknown ssid>, BSSID: 02:00:00:00:00:00, MAC: 02:00:00:00:00:00, IP: /10.0.2.16, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: legacy, RSSI: -50, Link speed: 1Mbps, Tx Link speed: 1Mbps, Max Supported Tx Link speed: 54Mbps, Rx Link speed: 2Mbps, Max Supported Rx Link speed: 54Mbps, Frequency: 2437MHz, Net ID: -1, Metered hint: false, score: 60, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: -1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none><none>MLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>> SignalStrength: -50 UnderlyingNetworks: Null]
+01-02 12:17:06.684  2217  2484 D WM-Processor: fgy: processing WorkGenerationalId(workSpecId=92d8da03-c641-4a7e-9472-979ff7a559fb, generation=0)
+01-02 12:17:06.697  2217  2217 D WM-WorkerWrapper: Starting work for com.google.apps.tiktok.contrib.work.TikTokListenableWorker
+01-02 12:17:06.697  2217  2484 D WM-GreedyScheduler: Constraints met: Scheduling work ID WorkGenerationalId(workSpecId=92d8da03-c641-4a7e-9472-979ff7a559fb, generation=0)
+01-02 12:17:06.714  2217  2491 D WM-Processor: Work WorkGenerationalId(workSpecId=92d8da03-c641-4a7e-9472-979ff7a559fb, generation=0) is already enqueued for processing
+01-02 12:17:06.948  2217  2485 I WM-WorkerWrapper: Worker result FAILURE for Work [ id=92d8da03-c641-4a7e-9472-979ff7a559fb, tags={ com.google.apps.tiktok.contrib.work.TikTokListenableWorker,1,SYNC,TikTokWorker#com.android.dialer.voicemail.service.impl.VvmTaskWorker } ]
+01-02 12:17:06.951  2217  2217 D WM-Processor: fgy 92d8da03-c641-4a7e-9472-979ff7a559fb executed; reschedule = false
+01-02 12:17:06.951  2217  2217 D WM-GreedyScheduler: Stopping tracking for WorkGenerationalId(workSpecId=92d8da03-c641-4a7e-9472-979ff7a559fb, generation=0)
+01-02 12:17:06.952  2217  2217 D WM-SystemJobService: 92d8da03-c641-4a7e-9472-979ff7a559fb executed on JobScheduler
+01-02 12:17:06.954  2217  2491 D WM-GreedyScheduler: Cancelling work ID 92d8da03-c641-4a7e-9472-979ff7a559fb
+01-02 12:17:06.955  2217  2491 D WM-GreedyScheduler: Ignoring {WorkSpec: 424a5adf-9a17-4db0-ada8-b365378dc7d8}. Requires device idle.
+01-02 12:17:06.955  2217  2491 D WM-GreedyScheduler: Ignoring {WorkSpec: 9514d795-2f44-4a89-87b2-aaffaf466ba1}. Requires device idle.
+01-02 12:17:06.955  2217  2491 D WM-GreedyScheduler: Ignoring {WorkSpec: 63db7f9a-8b9f-4447-8912-407896340b34}. Requires device idle.
+01-02 12:17:06.955  2217  2491 D WM-GreedyScheduler: Ignoring {WorkSpec: cd69eadf-cf2d-4164-9cc9-5edca44c6f99}. Requires device idle.
+01-02 12:17:06.955  2217  2491 D WM-GreedyScheduler: Ignoring {WorkSpec: 97b0f640-4469-4547-a615-5af9c166efe7}. Requires device idle.
+01-02 12:17:06.955  2217  2491 D WM-GreedyScheduler: Ignoring {WorkSpec: 31d70647-9737-4c47-a5d9-b92ada2c9ca0}. Requires device idle.
+01-02 12:17:06.955  2217  2491 D WM-GreedyScheduler: Ignoring {WorkSpec: cf1699e0-3742-40f7-99a1-feadbde8341c}. Requires device idle.
+01-02 12:17:06.955  2217  2491 D WM-NetworkStateTracker: Unregistering network callback
