@@ -1,0 +1,42 @@
+Android 16, język pl-PL
+kafelki: internet,bt,flashlight,dnd,alarm,airplane,controls,wallet,rotation,qr_code_scanner,battery,cast,screenrecord,custom(com.google.android.gms/.nearby.sharing.SharingTileService),mictoggle,cameratoggle,custom(com.google.android.permissioncontroller/com.android.permissioncontroller.permission.service.v33.SafetyCenterQsTileService),custom(com.google.android.apps.wellbeing/.screen.ui.GrayscaleTileService)
+kafelki teraz: internet,bt,flashlight,dnd,alarm,airplane,controls,wallet,rotation,qr_code_scanner,battery,cast,screenrecord,custom(com.google.android.gms/.nearby.sharing.SharingTileService),mictoggle,cameratoggle,custom(com.google.android.permissioncontroller/com.android.permissioncontroller.permission.service.v33.SafetyCenterQsTileService),custom(com.google.android.apps.wellbeing/.screen.ui.GrayscaleTileService)
+     Bound services:{Service[label=CAR OS Connect: hotspot dla radia, feedbackType[FEEDBACK_GENERIC], capabilities=33, eventTypes=TYPE_WINDOW_STATE_CHANGED, notificationTimeout=500, requestA11yBtn=false]}
+== pierwsza jazda 1
+   12:27:06.360 włączam, ekran zapalony, telefon odblokowany
+   12:27:15.631 nie widać kafelka, przewijam. W panelu: Internet,AndroidWifi, Bluetooth., Latarka, Tryby. Brak aktywnych trybów, Alarm, Nie ustawiono alarmu, Tryb samolotowy, 12:27
+   12:27:29.986 próbuję przez ustawienia telefonu
+   12:27:32.908 przełącznik w ustawieniach
+   12:27:34.448 wynik: OK
+   >>> HOTSPOT DZIAŁA,   mWakefulness=Awake
+   12:27:47.394 koniec jazdy, wyłączę za 2 min
+   12:29:47.409 wyłączam, ekran zapalony, telefon odblokowany
+   12:29:49.331 nie widać kafelka, przewijam. W panelu: Internet, Bluetooth., Latarka, Tryby. Brak aktywnych trybów, Alarm, Nie ustawiono alarmu, Tryb samolotowy, 12:29
+   12:29:51.754 kafelek: „Hotspot”
+   12:29:52.897 wynik: OK
+   >>> hotspot wyłączony,   mWakefulness=Awake
+== pierwsza jazda 2
+   12:30:07.954 włączam, ekran zapalony, telefon odblokowany
+   12:30:17.150 nie widać kafelka, przewijam. W panelu: Internet,AndroidWifi, Bluetooth., Latarka, Tryby. Brak aktywnych trybów, Alarm, Nie ustawiono alarmu, Tryb samolotowy, 12:30
+   12:30:19.495 kafelek: „Hotspot”
+   12:30:21.591 wynik: OK
+   >>> HOTSPOT DZIAŁA,   mWakefulness=Awake
+   12:30:48.444 koniec jazdy, wyłączę za 2 min
+   12:32:48.454 wyłączam, ekran zapalony, telefon odblokowany
+   12:32:50.503 nie widać kafelka, przewijam. W panelu: Internet, Bluetooth., Latarka, Tryby. Brak aktywnych trybów, Alarm, Nie ustawiono alarmu, Tryb samolotowy, 12:32
+   12:32:52.842 kafelek: „Hotspot”
+   12:32:54.127 wynik: OK
+   >>> hotspot wyłączony,   mWakefulness=Awake
+== pierwsza jazda 3
+   12:33:08.966 włączam, ekran zapalony, telefon odblokowany
+   12:33:11.526 nie widać kafelka, przewijam. W panelu: Internet,AndroidWifi, Bluetooth., Latarka, Tryby. Brak aktywnych trybów, Alarm, Nie ustawiono alarmu, Tryb samolotowy, 12:33
+   12:33:13.833 kafelek: „Hotspot”
+   12:33:16.202 wynik: OK
+   >>> HOTSPOT DZIAŁA,   mWakefulness=Awake
+   12:33:49.446 koniec jazdy, wyłączę za 2 min
+   12:35:49.451 wyłączam, ekran zapalony, telefon odblokowany
+   12:35:51.243 nie widać kafelka, przewijam. W panelu: Internet, Bluetooth., Latarka, Tryby. Brak aktywnych trybów, Alarm, Nie ustawiono alarmu, Tryb samolotowy, 12:35
+   12:35:53.578 kafelek: „Hotspot”
+   12:35:55.180 wynik: OK
+   12:36:03.181 nie wyłączam: ours=false połączony=false
+   >>> hotspot wyłączony,   mWakefulness=Awake
