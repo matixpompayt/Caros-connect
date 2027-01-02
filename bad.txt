@@ -1,0 +1,60 @@
+01-02 12:52:15.226  2060  2319 D WM-GreedyScheduler: Ignoring {WorkSpec: 5b4af1fe-76bb-4860-b114-bc792da6014b}. Requires device idle.
+01-02 12:52:15.226  2060  2319 D WM-GreedyScheduler: Ignoring {WorkSpec: c9947e20-5e75-4015-969c-71d9d2c3b4ed}. Requires device idle.
+01-02 12:52:15.226  2060  2319 D WM-GreedyScheduler: Ignoring {WorkSpec: 908f5fc2-d42c-4d16-821c-3a919d382a0f}. Requires device idle.
+01-02 12:52:15.226  2060  2319 D WM-GreedyScheduler: Ignoring {WorkSpec: 3ee7d672-d81b-4561-b300-46234d3e8d71}. Requires device idle.
+01-02 12:52:15.226  2060  2319 D WM-GreedyScheduler: Ignoring {WorkSpec: 2d6d9a09-213c-4175-b36c-6a27af10b05a}. Requires device idle.
+01-02 12:52:15.226  2060  2319 D WM-GreedyScheduler: Ignoring {WorkSpec: 41e78ae8-cbf6-4d85-abae-d5a11163f42f}. Requires device idle.
+01-02 12:52:15.226  1798  1950 D WM-GreedyScheduler: Ignoring {WorkSpec: 5c308350-564f-4c0e-9212-b07d00756a4a}. Requires device idle.
+01-02 12:52:15.226  1798  1950 D WM-GreedyScheduler: Ignoring {WorkSpec: d5aebc3b-ee80-4aa4-a87e-8cbd787c935e}. Requires device idle.
+01-02 12:52:15.232  2060  2354 D WM-GreedyScheduler: Cancelling work ID b1589fa1-56f0-4732-ad50-46b50398d3e3
+01-02 12:52:15.232  2060  2354 D WM-GreedyScheduler: Ignoring {WorkSpec: f6551695-9895-4d80-ac54-02b3f3e28109}. Requires device idle.
+01-02 12:52:15.232  2060  2354 D WM-GreedyScheduler: Ignoring {WorkSpec: 5b4af1fe-76bb-4860-b114-bc792da6014b}. Requires device idle.
+01-02 12:52:15.232  2060  2354 D WM-GreedyScheduler: Ignoring {WorkSpec: c9947e20-5e75-4015-969c-71d9d2c3b4ed}. Requires device idle.
+01-02 12:52:15.232  2060  2354 D WM-GreedyScheduler: Ignoring {WorkSpec: 908f5fc2-d42c-4d16-821c-3a919d382a0f}. Requires device idle.
+01-02 12:52:15.232  2060  2354 D WM-GreedyScheduler: Ignoring {WorkSpec: 3ee7d672-d81b-4561-b300-46234d3e8d71}. Requires device idle.
+01-02 12:52:15.232  2060  2354 D WM-GreedyScheduler: Ignoring {WorkSpec: 2d6d9a09-213c-4175-b36c-6a27af10b05a}. Requires device idle.
+01-02 12:52:15.232  2060  2354 D WM-GreedyScheduler: Ignoring {WorkSpec: 41e78ae8-cbf6-4d85-abae-d5a11163f42f}. Requires device idle.
+01-02 12:52:15.240  2060  2274 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=22fd91c9-d8a4-4b83-ad76-fb23f92e1656, tags={ com.google.apps.tiktok.contrib.work.TikTokListenableWorker,TikTokWorker#com.android.dialer.xatu.impl.storage.postcall.XatuMetricsWorker } ]
+01-02 12:52:15.241  2060  2060 D WM-Processor: fgy 22fd91c9-d8a4-4b83-ad76-fb23f92e1656 executed; reschedule = false
+01-02 12:52:15.241  2060  2060 D WM-SystemJobService: 22fd91c9-d8a4-4b83-ad76-fb23f92e1656 executed on JobScheduler
+01-02 12:52:15.244  2060  2354 D WM-GreedyScheduler: Cancelling work ID 22fd91c9-d8a4-4b83-ad76-fb23f92e1656
+01-02 12:52:15.245  2060  2354 D WM-SystemJobScheduler: Scheduling work ID 22fd91c9-d8a4-4b83-ad76-fb23f92e1656Job ID 7
+01-02 12:52:15.246  2060  2354 D WM-GreedyScheduler: Ignoring {WorkSpec: f6551695-9895-4d80-ac54-02b3f3e28109}. Requires device idle.
+01-02 12:52:15.246  2060  2354 D WM-GreedyScheduler: Ignoring {WorkSpec: 5b4af1fe-76bb-4860-b114-bc792da6014b}. Requires device idle.
+01-02 12:52:15.246  2060  2354 D WM-GreedyScheduler: Ignoring {WorkSpec: c9947e20-5e75-4015-969c-71d9d2c3b4ed}. Requires device idle.
+01-02 12:52:15.246  2060  2354 D WM-GreedyScheduler: Ignoring {WorkSpec: 908f5fc2-d42c-4d16-821c-3a919d382a0f}. Requires device idle.
+01-02 12:52:15.246  2060  2354 D WM-GreedyScheduler: Ignoring {WorkSpec: 3ee7d672-d81b-4561-b300-46234d3e8d71}. Requires device idle.
+01-02 12:52:15.246  2060  2354 D WM-GreedyScheduler: Ignoring {WorkSpec: 2d6d9a09-213c-4175-b36c-6a27af10b05a}. Requires device idle.
+01-02 12:52:15.246  2060  2354 D WM-GreedyScheduler: Ignoring {WorkSpec: 41e78ae8-cbf6-4d85-abae-d5a11163f42f}. Requires device idle.
+01-02 12:52:15.248  2060  2353 I WM-WorkerWrapper: Worker result FAILURE for Work [ id=0804d394-bec7-4a2e-9270-6318e9f38c83, tags={ com.google.apps.tiktok.contrib.work.TikTokListenableWorker,1,SYNC,TikTokWorker#com.android.dialer.voicemail.service.impl.VvmTaskWorker } ]
+01-02 12:52:15.249  2060  2060 D WM-Processor: fgy 0804d394-bec7-4a2e-9270-6318e9f38c83 executed; reschedule = false
+01-02 12:52:15.249  2060  2060 D WM-GreedyScheduler: Stopping tracking for WorkGenerationalId(workSpecId=0804d394-bec7-4a2e-9270-6318e9f38c83, generation=0)
+01-02 12:52:15.249  2060  2060 D WM-SystemJobService: 0804d394-bec7-4a2e-9270-6318e9f38c83 executed on JobScheduler
+01-02 12:52:15.250  2060  2274 D WM-GreedyScheduler: Cancelling work ID 0804d394-bec7-4a2e-9270-6318e9f38c83
+01-02 12:52:15.255  2060  2274 D WM-GreedyScheduler: Ignoring {WorkSpec: f6551695-9895-4d80-ac54-02b3f3e28109}. Requires device idle.
+01-02 12:52:15.256  2060  2274 D WM-GreedyScheduler: Ignoring {WorkSpec: 5b4af1fe-76bb-4860-b114-bc792da6014b}. Requires device idle.
+01-02 12:52:15.256  2060  2274 D WM-GreedyScheduler: Ignoring {WorkSpec: c9947e20-5e75-4015-969c-71d9d2c3b4ed}. Requires device idle.
+01-02 12:52:15.256  2060  2274 D WM-GreedyScheduler: Ignoring {WorkSpec: 908f5fc2-d42c-4d16-821c-3a919d382a0f}. Requires device idle.
+01-02 12:52:15.256  2060  2274 D WM-GreedyScheduler: Ignoring {WorkSpec: 3ee7d672-d81b-4561-b300-46234d3e8d71}. Requires device idle.
+01-02 12:52:15.256  2060  2274 D WM-GreedyScheduler: Ignoring {WorkSpec: 2d6d9a09-213c-4175-b36c-6a27af10b05a}. Requires device idle.
+01-02 12:52:15.256  2060  2274 D WM-GreedyScheduler: Ignoring {WorkSpec: 41e78ae8-cbf6-4d85-abae-d5a11163f42f}. Requires device idle.
+01-02 12:52:15.256  2060  2274 D WM-NetworkStateTracker: Unregistering network callback
+01-02 12:52:15.399  1798  1904 D WM-GreedyScheduler: Ignoring {WorkSpec: 5c308350-564f-4c0e-9212-b07d00756a4a}. Requires device idle.
+01-02 12:52:15.399  1798  1904 D WM-GreedyScheduler: Ignoring {WorkSpec: d5aebc3b-ee80-4aa4-a87e-8cbd787c935e}. Requires device idle.
+01-02 12:52:51.512  1798  1950 D WM-SystemJobScheduler: Scheduling work ID 374bbb71-6ced-4de9-8054-f6a10dcc2756Job ID 6
+01-02 12:52:51.513  1798  1950 D WM-GreedyScheduler: Ignoring {WorkSpec: 5c308350-564f-4c0e-9212-b07d00756a4a}. Requires device idle.
+01-02 12:52:51.513  1798  1950 D WM-GreedyScheduler: Ignoring {WorkSpec: d5aebc3b-ee80-4aa4-a87e-8cbd787c935e}. Requires device idle.
+01-02 12:52:53.011  1798  1798 D WM-DelayedWorkTracker: Scheduling work 374bbb71-6ced-4de9-8054-f6a10dcc2756
+01-02 12:52:53.011  1798  1798 D WM-GreedyScheduler: Starting tracking for 374bbb71-6ced-4de9-8054-f6a10dcc2756
+01-02 12:52:53.011  1798  1951 D WM-ConstraintTracker: BatteryNotLowTracker: initial state = true
+01-02 12:52:53.011  1798  1951 D WM-BrdcstRcvrCnstrntTrc: BatteryNotLowTracker: registering receiver
+01-02 12:52:53.012  1798  1951 D WM-GreedyScheduler: Constraints met: Scheduling work ID WorkGenerationalId(workSpecId=374bbb71-6ced-4de9-8054-f6a10dcc2756, generation=0)
+01-02 12:52:53.012  1798  1951 D WM-Processor: Processor: processing WorkGenerationalId(workSpecId=374bbb71-6ced-4de9-8054-f6a10dcc2756, generation=0)
+01-02 12:52:53.013  1798  1798 D WM-WorkerWrapper: Starting work for com.android.providers.media.photopicker.sync.ProactiveSyncWorker
+01-02 12:52:53.019  1798  1904 I WM-WorkerWrapper: Worker result SUCCESS for Work [ id=374bbb71-6ced-4de9-8054-f6a10dcc2756, tags={ com.android.providers.media.photopicker.sync.ProactiveSyncWorker } ]
+01-02 12:52:53.019  1798  1798 D WM-Processor: Processor 374bbb71-6ced-4de9-8054-f6a10dcc2756 executed; reschedule = false
+01-02 12:52:53.019  1798  1798 D WM-GreedyScheduler: Stopping tracking for WorkGenerationalId(workSpecId=374bbb71-6ced-4de9-8054-f6a10dcc2756, generation=0)
+01-02 12:52:53.022  1798  1904 D WM-GreedyScheduler: Cancelling work ID 374bbb71-6ced-4de9-8054-f6a10dcc2756
+01-02 12:52:53.022  1798  1904 D WM-GreedyScheduler: Ignoring {WorkSpec: 5c308350-564f-4c0e-9212-b07d00756a4a}. Requires device idle.
+01-02 12:52:53.022  1798  1904 D WM-GreedyScheduler: Ignoring {WorkSpec: d5aebc3b-ee80-4aa4-a87e-8cbd787c935e}. Requires device idle.
+01-02 12:52:53.022  1798  1904 D WM-BrdcstRcvrCnstrntTrc: BatteryNotLowTracker: unregistering receiver

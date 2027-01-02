@@ -1,0 +1,30 @@
+== k-1
+4.9 lista aplikacji
+6.9 dotykam: CAR OS Connect (663 831)
+13.0 ekran Start
+16.0 dotykam: Set up (804 1324)
+25.2 opis zgody
+28.3 dotykam: Not now (599 1733)
+31.7 odmowa: nic się nie włącza
+35.0 dotykam: Set up (804 1324)
+42.3 opis drugi raz
+45.7 dotykam: I agree (809 1733)
+51.1 ustawienia systemu
+53.6 dotykam: CAR OS Connect: hotspot for the head unit (613 453)
+58.6 dotykam: Use CAR OS Connect: hotspot for the head unit (450 926)
+61.6 pytanie systemu
+64.6 dotykam: Allow (540 1614)
+67.8 zgoda włączona
+77.0 strona hotspotu
+     Bound services:{Service[label=CAR OS Connect: hotspot for the head unit, feedbackType[FEEDBACK_GENERIC], capabilities=33, eventTypes=TYPE_WINDOW_STATE_CHANGED, notificationTimeout=500, requestA11yBtn=false]}
+Check now: 
+== k-2
+2.0 Check now
+18.3 wynik
+== k-3
+3.0 połączenie z radiem
+18.1 hotspot działa
+== k-4
+1.0 2 minuty po wyjściu z auta
+25.0 hotspot wyłączony
+hotspot działa na końcu: 0
