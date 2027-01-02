@@ -205,6 +205,7 @@ object Hotspot {
     private fun scheduleOff(ctx: Context) {
         val am = ctx.getSystemService(AlarmManager::class.java) ?: return
         val at = System.currentTimeMillis() + OFF_AFTER
+        sp?.edit()?.putLong("off_at", at)?.apply()
         android.util.Log.i("CarOsHotspot", "koniec jazdy, wyłączę za 2 min")
         try {
             if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, offIntent(ctx))
@@ -218,6 +219,7 @@ object Hotspot {
     }
 
     private fun cancelOff(ctx: Context) {
+        sp?.edit()?.remove("off_at")?.apply()
         HotspotService.instance?.cancelOff()
         try { ctx.getSystemService(AlarmManager::class.java)?.cancel(offIntent(ctx)) } catch (_: Exception) {}
     }
@@ -230,6 +232,7 @@ object Hotspot {
             android.util.Log.i("CarOsHotspot", "nie wyłączam: ours=${ours(ctx)} połączony=${Store.linked.value}")
             return
         }
+        sp?.edit()?.remove("off_at")?.apply()
         if (isOn(ctx) == false) { setOurs(ctx, false); return }
         request(ctx, false, Why.LEFT)
     }
@@ -253,6 +256,9 @@ object Hotspot {
     fun serviceReady(s: HotspotService) {
         init(s)
         queued?.let { (on, why) -> queued = null; s.run(on, why) }
+        // system potrafi uruchomić usługę od nowa w trakcie odliczania – dokończ je
+        val at = sp?.getLong("off_at", 0L) ?: 0L
+        if (at > 0) s.offLater((at - System.currentTimeMillis()).coerceIn(1_000L, OFF_AFTER))
     }
 
     /** Telefon odblokowany: dokończ to, co nie udało się na zablokowanym ekranie. */
@@ -374,6 +380,7 @@ class HotspotService : AccessibilityService() {
     }
 
     override fun onServiceConnected() {
+        android.util.Log.i("CarOsHotspot", "usługa działa")
         Store.init(this)
         instance = this
         if (Build.VERSION.SDK_INT >= 33) setCacheEnabled(false)
@@ -392,7 +399,8 @@ class HotspotService : AccessibilityService() {
     override fun onInterrupt() {}
 
     override fun onDestroy() {
-        instance = null
+        android.util.Log.i("CarOsHotspot", "usługa zatrzymana")
+        if (instance === this) instance = null
         try { unregisterReceiver(system) } catch (_: Exception) {}
         scope.cancel()
         super.onDestroy()
