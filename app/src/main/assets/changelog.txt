@@ -2,6 +2,10 @@
 # "## next" = wersja w przygotowaniu: GitHub Actions przy budowaniu wstawia numer wersji i datę.
 # Pierwsza linia pod nagłówkiem = tytuł, linie z "- " = punkty.
 
+## next
+Poprawka wyłączania się aplikacji w przywitaniu ¦ Fixed a crash in the welcome screens
+- Wybór ekranu głównego w przywitaniu nie wyłącza już aplikacji ¦ Picking the home screen in the welcome no longer crashes the app
+
 ## 2.2-beta.1 · 2027-01-02
 Hotspot dla radia włącza się sam ¦ The hotspot for the head unit turns on by itself
 - Telefon łączy się z radiem, a Connect sam naciska kafelek Hotspot ¦ Your phone connects to the head unit and Connect taps the Hotspot tile for you

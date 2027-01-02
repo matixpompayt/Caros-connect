@@ -17,6 +17,11 @@ start; sleep 14; cap c-01-przywitanie
 seen() { adb shell cat /data/data/$APP/shared_prefs/changelog.xml | grep seen | tr -s ' ' | tr '\n' ' '; echo; }
 echo "pierwsza instalacja, zapamiętana wersja: $(seen)" | tee -a $S/smoke.txt
 adb shell am force-stop $APP
+# 1c) wybór ekranu głównego: sprężysta animacja zaznaczenia (w 2.1 i 2.2-beta.1 aplikacja się tu wyłączała)
+pick() { pref welcome '<boolean name="done" value="false" /><int name="step" value="5" />'; adb logcat -c; start; sleep 12; cap $1-1
+  for k in 1 2 3; do for x in 790 290; do for y in 900 1100 1300 1500; do adb shell input tap $x $y; done; sleep 2; done; done; cap $1-2
+  echo "wybór ekranu głównego ($1): pid $(adb shell pidof $APP), awarie: $(adb logcat -d | grep -c 'FATAL EXCEPTION')" | tee -a $S/smoke.txt; adb logcat -d | grep -A2 'FATAL EXCEPTION' | head -3 | cut -c1-220 | tee -a $S/smoke.txt; adb shell am force-stop $APP; }
+pick c-55-wybor
 # 2) zakładki
 pref welcome '<boolean name="done" value="true" /><int name="step" value="-1" />'
 pref parking '<boolean name="skip_pair" value="true" />'

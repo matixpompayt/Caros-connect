@@ -409,11 +409,13 @@ private fun HomePick() {
         listOf(Triple("car", "Auto z przodu", "Duże auto, zasięg i skróty"), Triple("map", "Mapa w tle", "Mapa z autem i panel od dołu")).forEach { (k, name, sub) ->
             val on = mode == k
             val f by animateFloatAsState(if (on) 1f else 0f, androidx.compose.animation.core.spring(0.6f, 300f), label = "home")
+            // sprężyna przestrzeliwuje (np. −0,003 albo 1,04), a kolor przyjmuje tylko 0..1 – inaczej aplikacja się wyłącza
+            val a = f.coerceIn(0f, 1f)
             val shape = RoundedCornerShape(28.dp)
             val accent = C.Accent
             Column(
                 Modifier.stagger().weight(1f).graphicsLayer { val z = 0.93f + 0.07f * f; scaleX = z; scaleY = z }.clip(shape)
-                    .background(accent.copy(alpha = 0.16f * f)).border(2.dp, accent.copy(alpha = f), shape)
+                    .background(accent.copy(alpha = 0.16f * a)).border(2.dp, accent.copy(alpha = a), shape)
                     .clickable { Store.setLayout(k) }.padding(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
