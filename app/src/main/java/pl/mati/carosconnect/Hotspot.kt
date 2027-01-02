@@ -40,10 +40,9 @@ import java.util.Locale
  * Hotspot dla radia: telefon łączy się z radiem (Bluetooth) → hotspot włącza się sam, 2 min po wyjściu z auta gaśnie
  * (tylko gdy włączyła go aplikacja). Od Androida 16 system odrzuca włączanie hotspotu przez zwykłą aplikację, więc
  * [HotspotService] (ułatwienia dostępu) otwiera górny panel i naciska kafelek „Hotspot” – tak jak palcem.
- * Tylko w wersji z GitHuba; w Google Play jest pusta wersja tego pliku (src/play).
+ * Zgodę poprzedza okno [HotspotNoticeDialog] z opisem, co usługa czyta i robi (wymagane w Google Play).
  */
 object Hotspot {
-    const val available = true
     const val MIN_BATTERY = 15
     private const val OFF_AFTER = 2 * 60_000L
 
@@ -54,6 +53,13 @@ object Hotspot {
     data class Last(val time: Long, val ok: Boolean, val text: String, val trace: String)
 
     val enabled = MutableStateFlow(false)
+    /** Okno z opisem zgody „Ułatwienia dostępu” jest na ekranie. */
+    val ask = MutableStateFlow(false)
+    /** Karta „Internet dla radia” na ekranie Start ukryta przez użytkownika. */
+    val cardOff = MutableStateFlow(false)
+    /** Przeczytał opis i nacisnął „Zgadzam się”. */
+    var agreed = false
+        private set
     /** Nie włączaj poniżej [MIN_BATTERY] %, dopóki telefon się nie ładuje. */
     val lowBattery = MutableStateFlow(true)
     /** Auta, w których hotspot ma się nie włączać. */
@@ -86,6 +92,8 @@ object Hotspot {
         val p = ctx.applicationContext.getSharedPreferences("hotspot", Context.MODE_PRIVATE)
         sp = p
         enabled.value = p.getBoolean("on", false)
+        cardOff.value = p.getBoolean("card_off", false)
+        agreed = p.getBoolean("agreed", false)
         lowBattery.value = p.getBoolean("low_battery", true)
         skip.value = p.getStringSet("skip", emptySet())?.toSet() ?: emptySet()
         p.getString("last_text", null)?.let { last.value = Last(p.getLong("last_at", 0), p.getBoolean("last_ok", false), it, p.getString("last_trace", "") ?: "") }
@@ -96,6 +104,19 @@ object Hotspot {
         enabled.value = v
         sp?.edit()?.putBoolean("on", v)?.apply()
         if (v) { handledAt = 0; if (Store.linked.value) onLinked(ctx) } else { retry = null; waitsForPower = false; cancelOff(ctx); Notifs.cancel(ctx, Notifs.ID_HOTSPOT) }
+    }
+
+    /** „Zgadzam się” w oknie z opisem. */
+    fun agree(ctx: Context) {
+        init(ctx)
+        agreed = true
+        sp?.edit()?.putBoolean("agreed", true)?.apply()
+        setEnabled(ctx, true)
+    }
+
+    fun hideCard() {
+        cardOff.value = true
+        sp?.edit()?.putBoolean("card_off", true)?.apply()
     }
 
     fun setLowBattery(v: Boolean) {
@@ -184,21 +205,31 @@ object Hotspot {
     private fun scheduleOff(ctx: Context) {
         val am = ctx.getSystemService(AlarmManager::class.java) ?: return
         val at = System.currentTimeMillis() + OFF_AFTER
+        android.util.Log.i("CarOsHotspot", "koniec jazdy, wyłączę za 2 min")
         try {
             if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, offIntent(ctx))
-            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, offIntent(ctx))
+            else {
+                // bez zgody na dokładne alarmy system mógłby to przesunąć o wiele minut – odlicza usługa, alarm jest zapasem
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, offIntent(ctx))
+                HotspotService.instance?.offLater(OFF_AFTER)
+            }
         } catch (_: Exception) {
         }
     }
 
     private fun cancelOff(ctx: Context) {
+        HotspotService.instance?.cancelOff()
         try { ctx.getSystemService(AlarmManager::class.java)?.cancel(offIntent(ctx)) } catch (_: Exception) {}
     }
 
     /** 2 min po wyjściu z auta. */
     fun offTime(ctx: Context) {
         init(ctx)
-        if (!ours(ctx) || DriveService.running || Store.btLinked(ctx) == true) return
+        // powrót do auta odwołuje to zlecenie, a usługa jazdy potrafi jeszcze chwilę kończyć zapis – nie czekamy na nią
+        if (!ours(ctx) || Store.linked.value || Store.btLinked(ctx) == true) {
+            android.util.Log.i("CarOsHotspot", "nie wyłączam: ours=${ours(ctx)} połączony=${Store.linked.value}")
+            return
+        }
         if (isOn(ctx) == false) { setOurs(ctx, false); return }
         request(ctx, false, Why.LEFT)
     }
@@ -382,6 +413,23 @@ class HotspotService : AccessibilityService() {
     } catch (_: Exception) {
         null
     }
+
+    private var offJob: kotlinx.coroutines.Job? = null
+
+    /** Wyłączenie po wyjściu z auta, gdy telefon nie pozwala na dokładny alarm. */
+    fun offLater(ms: Long) {
+        offJob?.cancel()
+        val wl = try {
+            getSystemService(PowerManager::class.java)?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "caros:hotspot-off")?.apply { setReferenceCounted(false); acquire(ms + 10_000) }
+        } catch (_: Exception) {
+            null
+        }
+        offJob = scope.launch {
+            try { delay(ms); Hotspot.offTime(this@HotspotService) } finally { try { wl?.release() } catch (_: Exception) {} }
+        }
+    }
+
+    fun cancelOff() { offJob?.cancel(); offJob = null }
 
     fun run(on: Boolean, why: Hotspot.Why) {
         val wl = hold()

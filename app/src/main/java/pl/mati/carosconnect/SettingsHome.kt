@@ -104,8 +104,8 @@ object SettingsNav {
             Cat("weather", Icons.Rounded.AcUnit, "Pogoda i zima", TEAL),
             Cat("events", Icons.Rounded.Celebration, "Święta i eventy", RED),
         )),
-        Group("Jazda", listOfNotNull(
-            if (Hotspot.available) Cat("hotspot", Icons.Rounded.WifiTethering, "Hotspot dla radia", TEAL) else null,
+        Group("Jazda", listOf(
+            Cat("hotspot", Icons.Rounded.WifiTethering, "Hotspot dla radia", TEAL),
             Cat("map", Icons.Rounded.Map, "Mapa", GREEN),
             Cat("fuel", Icons.Rounded.LocalGasStation, "Paliwo i postoje", ORANGE),
             Cat("traffic", Icons.Rounded.Traffic, "Korki", RED),
@@ -135,10 +135,10 @@ object SettingsNav {
             .sortedBy { e -> val t = norm(e.title + " " + Lang.tr(e.title)); if (t.startsWith(w[0])) 0 else if (w[0] in t) 1 else 2 }
     }
 
-    val INDEX = listOfNotNull(
-        if (Hotspot.available) Entry("Hotspot włącza się sam", "internet dla radia wifi udostępnianie tethering", "hotspot") else null,
-        if (Hotspot.available) Entry("Nie przy słabej baterii", "hotspot ładowarka", "hotspot") else null,
-        if (Hotspot.available) Entry("Nazwa i hasło hotspotu", "wifi sieć radio", "hotspot") else null,
+    val INDEX = listOf(
+        Entry("Hotspot włącza się sam", "internet dla radia wifi udostępnianie tethering", "hotspot"),
+        Entry("Nie przy słabej baterii", "hotspot ładowarka", "hotspot"),
+        Entry("Nazwa i hasło hotspotu", "wifi sieć radio", "hotspot"),
         Entry("Język / Language", "polski angielski english polish zmiana języka", "lang"),
         Entry("Połączenie z CAR OS", "qr kod radio parowanie rozłącz skanuj", "conn"),
         Entry("Auto (Bluetooth radia)", "wybierz radio", "conn"),

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hotspot_service">CAR OS Connect: hotspot for the head unit</string>
+    <string name="hotspot_service_desc">When your phone connects to the car head unit, the app opens the quick settings panel and taps the Hotspot tile. After you leave the car it does the same to turn it off. It only reads the tiles in the panel and the hotspot screen in settings. It does not send anything.</string>
+</resources>

@@ -466,6 +466,7 @@ fun ParkApp(perms: Perms, actions: Actions) {
         ) { WalkNavScreen(perms, actions, screenProgress()) }
         NewsOverlay(hold = walking)
         LocationNoticeDialog()
+        HotspotNoticeDialog()
       }
     }
 }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hotspot_service">CAR OS Connect: hotspot dla radia</string>
+    <string name="hotspot_service_desc">Gdy telefon połączy się z radiem w aucie, aplikacja otwiera górny panel i naciska kafelek Hotspot. Po wyjściu z auta robi to samo, żeby go wyłączyć. Czyta tylko kafelki panelu i ekran hotspotu w ustawieniach. Niczego nie wysyła.</string>
+</resources>

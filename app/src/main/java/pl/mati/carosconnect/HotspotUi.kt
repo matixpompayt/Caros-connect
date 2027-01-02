@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Toast
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,14 +17,19 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.TextButton
@@ -37,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -70,22 +77,20 @@ fun HotspotPage(preview: Boolean? = null) {
     LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(1_000); tick++ } }
     val allowed = preview ?: remember(tick) { HotspotService.allowed(ctx) }
     val running = preview ?: remember(tick) { HotspotService.instance != null }
-    var ask by remember { mutableStateOf(false) }
     var details by remember { mutableStateOf(false) }
 
     ToggleRow("Hotspot włącza się sam", "Gdy telefon połączy się z radiem. Wyłączy się 2 minuty po wyjściu z auta", on) {
-        Hotspot.setEnabled(ctx, it)
-        if (it && !allowed) ask = true
+        if (it && !(allowed && Hotspot.agreed)) Hotspot.ask.value = true else Hotspot.setEnabled(ctx, it)
     }
 
     if (on && !allowed) {
-        GuardFix("Włącz „Ułatwienia dostępu”", "Bez tej zgody hotspot się nie włączy. Dotknij, znajdź CAR OS Connect i włącz") { ask = true }
-        if (Build.VERSION.SDK_INT >= 33) SettingItem(Icons.Rounded.LockOpen, "Przełącznik jest szary?", "Dotknij, potem ⋮ w rogu i „Zezwól na ustawienia z ograniczeniami”") { openAppInfo(ctx) }
+        GuardFix("Włącz „Ułatwienia dostępu”", "Bez tej zgody hotspot się nie włączy. Dotknij, znajdź CAR OS Connect i włącz") { Hotspot.ask.value = true }
+        if (Build.VERSION.SDK_INT >= 33 && !BuildConfig.PLAY) SettingItem(Icons.Rounded.LockOpen, "Przełącznik jest szary?", "Dotknij, potem ⋮ w rogu i „Zezwól na ustawienia z ograniczeniami”") { openAppInfo(ctx) }
     } else if (on && !running) {
         GuardFix("Telefon nie uruchomił zgody", "Wyłącz CAR OS Connect w „Ułatwieniach dostępu” i włącz jeszcze raz") { openAccess(ctx) }
     }
 
-    if (allowed && running) Card {
+    if (on && allowed && running) Card {
         Text("Sprawdź, czy działa", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = C.Text)
         val l = last
         when {
@@ -122,19 +127,63 @@ fun HotspotPage(preview: Boolean? = null) {
     }
 
     SettingItem(Icons.Rounded.Wifi, "Nazwa i hasło hotspotu", "W radiu połącz się z tą siecią raz, potem połączy się samo") { if (!Hotspot.openSettings(ctx)) LangToast.makeText(ctx, "Otwórz ustawienia hotspotu w telefonie", Toast.LENGTH_LONG).show() }
+}
 
-    if (ask) AlertDialog(
-        onDismissRequest = { ask = false },
+/**
+ * Opis zgody „Ułatwienia dostępu” przed przejściem do ustawień systemu: co aplikacja czyta, po co i że nic nie wysyła.
+ * Google Play wymaga osobnego okna z wyraźnym „Zgadzam się” (wzór jak [LocationNoticeDialog]).
+ */
+@Composable
+fun HotspotNoticeDialog() {
+    val ctx = LocalContext.current
+    val show by Hotspot.ask.collectAsState()
+    if (!show) return
+    AlertDialog(
+        onDismissRequest = { Hotspot.ask.value = false },
         containerColor = C.DialogBg, modifier = Modifier.glassDialog(),
-        title = { Text("Zgoda „Ułatwienia dostępu”", color = C.Text) },
+        title = { Text("Hotspot i „Ułatwienia dostępu”", color = C.Text) },
         text = {
-            Text(
-                "Android nie pozwala aplikacjom włączać hotspotu, więc CAR OS Connect otworzy górny panel i naciśnie kafelek Hotspot za Ciebie. " +
-                    "Zgoda służy tylko do tego: aplikacja szuka kafelka, niczego z ekranu nie zapisuje ani nie wysyła. Wyłączysz ją w każdej chwili.",
-                color = C.Muted,
-            )
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("CAR OS Connect używa usługi „Ułatwienia dostępu”, żeby włączyć hotspot, gdy telefon połączy się z radiem w aucie, i wyłączyć go, gdy wysiądziesz. Android nie pozwala zrobić tego inaczej.", color = C.Muted)
+                Text("Aplikacja otwiera wtedy górny panel albo ekran hotspotu w ustawieniach, czyta nazwy i stan kafelków i naciska Hotspot. Gdy telefon jest zablokowany, na chwilę zapala ekran.", color = C.Muted)
+                Text("Nazwy kafelków z ostatniej próby zostają tylko w telefonie. Nic nie jest wysyłane ani udostępniane. Zgodę wyłączysz w każdej chwili w ustawieniach telefonu.", color = C.Muted)
+            }
         },
-        confirmButton = { TextButton(onClick = { ask = false; openAccess(ctx) }) { Text("Otwórz ustawienia") } },
-        dismissButton = { TextButton(onClick = { ask = false }) { Text("Nie teraz") } },
+        confirmButton = {
+            TextButton(onClick = {
+                Hotspot.ask.value = false
+                Hotspot.agree(ctx)
+                SettingsNav.page.value = "hotspot"; OpenTab.value = 3
+                if (!HotspotService.allowed(ctx)) openAccess(ctx)
+            }) { Text("Zgadzam się") }
+        },
+        dismissButton = { TextButton(onClick = { Hotspot.ask.value = false }) { Text("Nie teraz") } },
     )
+}
+
+/** Start: propozycja hotspotu dla kogoś, kto połączył już telefon z radiem. */
+@Composable
+fun HotspotCard(modifier: Modifier = Modifier) {
+    val on by Hotspot.enabled.collectAsState()
+    val off by Hotspot.cardOff.collectAsState()
+    val pairing by Store.pairing.collectAsState()
+    if (on || off || pairing == null) return
+    Row(
+        modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).surface(RoundedCornerShape(16.dp), C.Card).padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Rounded.WifiTethering, null, tint = C.Accent, modifier = Modifier.size(26.dp))
+        Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
+            Text("Internet dla radia", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = C.Text)
+            Text("Hotspot może włączać się sam, gdy wsiadasz do auta", fontSize = 12.sp, color = C.Text2)
+        }
+        Text(
+            "Ustaw", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = C.Bg,
+            modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(C.Accent).clickable { Hotspot.ask.value = true }.padding(horizontal = 14.dp, vertical = 8.dp),
+        )
+        Icon(
+            Icons.Rounded.Close, "Ukryj", tint = C.Muted,
+            modifier = Modifier.padding(start = 4.dp).size(32.dp).clip(RoundedCornerShape(8.dp)).clickable { Hotspot.hideCard() }.padding(6.dp),
+        )
+    }
 }

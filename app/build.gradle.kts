@@ -62,11 +62,6 @@ android {
     // aktualizator i sklep do radia są tylko w wersji z GitHuba
     sourceSets.getByName("main").java.srcDir(if (play) "src/play/java" else "src/github/java")
     if (play) sourceSets.getByName("release").manifest.srcFile("src/play/AndroidManifest.xml")
-    // hotspot dla radia (ułatwienia dostępu) jest tylko w wersji z GitHuba
-    if (!play) {
-        listOf("release", "debug").forEach { sourceSets.getByName(it).manifest.srcFile("src/github/AndroidManifest.xml") }
-        sourceSets.getByName("main").res.srcDir("src/github/res")
-    }
 
     // historia zmian i „Co nowego” dla wersji z Google Play zastępuje listę z GitHuba
     if (play) listOf("release", "debug").forEach { sourceSets.getByName(it).assets.srcDir("src/play/assets") }

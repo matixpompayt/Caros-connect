@@ -3,6 +3,13 @@
 # i kartę w NewsUi.kt (Highlights). Z pierwszego wpisu powstają też „Informacje o wersji” w Google Play (do 500 znaków).
 # Nie wpisuj rzeczy, których w tej wersji nie ma (sklep do radia, aktualizacje z GitHuba).
 
+## 2.2 · 2027-01-02
+Hotspot dla radia włącza się sam ¦ The hotspot for the head unit turns on by itself
+- Telefon łączy się z radiem, a aplikacja za Twoją zgodą naciska kafelek Hotspot ¦ Your phone connects to the head unit and, with your consent, the app taps the Hotspot tile
+- Hotspot wyłącza się 2 minuty po wyjściu z auta ¦ The hotspot turns off 2 minutes after you leave the car
+- Przy słabej baterii czeka na ładowarkę ¦ On low battery it waits for the charger
+- Wybór ekranu głównego w przywitaniu nie wyłącza już aplikacji ¦ Picking the home screen in the welcome no longer crashes the app
+
 ## 2.1 · 2027-01-01
 Parkingi, jazda za granicę i alarmy auta ¦ Parking, driving abroad and car alarms
 - „Wyślij do auta”: parkingi przy celu, a dalej telefon prowadzi pieszo ¦ Send to car: parking near your destination, then your phone guides you on foot

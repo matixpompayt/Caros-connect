@@ -81,7 +81,7 @@ object Highlights {
     )
 
     /** Sklepu do radia nie ma w wersji z Google Play. */
-    val ALL = (if (Hotspot.available) listOf(HOTSPOT) else emptyList()) + NEWEST + if (BuildConfig.PLAY) PLAY_ONLY + EVERY.filter { it.id != "store" } else EVERY
+    val ALL = listOf(HOTSPOT) + NEWEST + if (BuildConfig.PLAY) PLAY_ONLY + EVERY.filter { it.id != "store" } else EVERY
 
     fun since(seen: Int): List<Item> = ALL.filter { it.code in (seen + 1)..BuildConfig.VERSION_CODE }
 
@@ -116,7 +116,9 @@ internal fun NewsScreen(news: Changelog.News, startList: Boolean = false, onStor
             "lang" -> { SettingsNav.page.value = "lang"; OpenTab.value = 3 }
             "settings" -> { SettingsNav.page.value = null; OpenTab.value = 3 }
             "alarms" -> { SettingsNav.page.value = "notif"; OpenTab.value = 3 }
-            "events", "weather", "hotspot" -> { SettingsNav.page.value = id; OpenTab.value = 3 }
+            "events", "weather" -> { SettingsNav.page.value = id; OpenTab.value = 3 }
+            // od razu z opisem zgody, a nie dopiero po znalezieniu przełącznika
+            "hotspot" -> { SettingsNav.page.value = id; OpenTab.value = 3; if (!Hotspot.enabled.value) Hotspot.ask.value = true }
         }
     }
     Box(

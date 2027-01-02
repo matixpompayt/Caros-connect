@@ -2,6 +2,11 @@
 # "## next" = wersja w przygotowaniu: GitHub Actions przy budowaniu wstawia numer wersji i datę.
 # Pierwsza linia pod nagłówkiem = tytuł, linie z "- " = punkty.
 
+## next
+Hotspot z dokładnym opisem zgody ¦ Hotspot with a clear consent screen
+- Przed zgodą „Ułatwienia dostępu” widzisz, co aplikacja czyta i po co ¦ Before the “Accessibility” permission you see what the app reads and why
+- Na ekranie Start jest skrót do włączenia hotspotu dla radia ¦ The Start screen has a shortcut to set up the hotspot for the head unit
+
 ## 2.2-beta.2 · 2027-01-02
 Poprawka wyłączania się aplikacji w przywitaniu ¦ Fixed a crash in the welcome screens
 - Wybór ekranu głównego w przywitaniu nie wyłącza już aplikacji ¦ Picking the home screen in the welcome no longer crashes the app

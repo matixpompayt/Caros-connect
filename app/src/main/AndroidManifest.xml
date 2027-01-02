@@ -2,6 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- hotspot dla radia: stan hotspotu i zapalenie ekranu, gdy telefon leży zablokowany -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.TURN_SCREEN_ON" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -23,6 +27,12 @@
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <queries>
+        <!-- nazwa kafelka „Hotspot” w języku telefonu -->
+        <package android:name="com.android.systemui" />
+        <package android:name="com.android.settings" />
+    </queries>
 
     <application
         android:allowBackup="true"
@@ -216,5 +226,21 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+        <!-- hotspot dla radia: naciska kafelek „Hotspot” (tylko za zgodą, opisaną w aplikacji) -->
+        <service
+            android:name=".HotspotService"
+            android:exported="false"
+            android:label="@string/hotspot_service"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/hotspot_service" />
+        </service>
+        <receiver
+            android:name=".HotspotReceiver"
+            android:exported="false" />
     </application>
 </manifest>

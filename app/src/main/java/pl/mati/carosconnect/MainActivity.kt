@@ -84,6 +84,7 @@ class MainActivity : ComponentActivity(), Actions {
         Outbox.init(this)
         LookSync.init(this)
         LastMile.init(this)
+        Hotspot.init(this)
         SyncWorker.schedule(this)
         Guard.channels(this)
         if (savedInstanceState == null) { carFrom(intent); handleShare(intent); openTabFrom(intent); walkFrom(intent); widgetActionFrom(intent); guardFrom(intent) }

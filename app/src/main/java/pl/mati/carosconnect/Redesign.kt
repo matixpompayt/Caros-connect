@@ -392,6 +392,7 @@ fun HomeHero(perms: Perms, actions: Actions, spot: Store.Spot?, me: Location?, d
         RangeLine(center = true)
         Spacer(Modifier.height(14.dp))
         QuickActions(perms, actions, spot)
+        HotspotCard(Modifier.padding(top = 14.dp))
     }
 }
 
@@ -406,6 +407,7 @@ fun MapSheetHeader(perms: Perms, actions: Actions, spot: Store.Spot?, me: Locati
         }
         RangeLine(center = false)
         QuickActions(perms, actions, spot)
+        HotspotCard()
     }
 }
 

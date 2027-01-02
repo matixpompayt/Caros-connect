@@ -19,6 +19,7 @@ Co potrafi:
 - udostępnia jazdę bliskim szyfrowanym linkiem
 - liczy tankowania i spalanie, przypomina o serwisie i wyjeździe do pracy
 - ma widżety na ekran główny
+- za Twoją zgodą sam włącza hotspot, gdy telefon połączy się z radiem (używa do tego Ułatwień dostępu)
 
 Telefon łączysz z radiem kodem QR, a dane między nimi są szyfrowane. Bez kont i bez reklam. Aplikacja działa po polsku i angielsku.
 
@@ -39,6 +40,7 @@ What it does:
 - shares a live drive with family through an encrypted link
 - tracks refuelling and consumption, reminds you about service and leaving for work
 - has home screen widgets
+- with your consent, turns on the hotspot when your phone connects to the head unit (uses the Accessibility service)
 
 You pair the phone with a QR code and the data between them is encrypted. No accounts and no ads. The app is in Polish and English.
 
@@ -53,6 +55,9 @@ Background location is used to save the parking spot and the drive when the phon
 - **Lokalizacja w tle:** automatyczny zapis miejsca parkowania po rozłączeniu Bluetooth z radiem. Film: okno „Lokalizacja w tle” → zgoda → zgaszenie auta → zapisane miejsce.
 - **Usługa na pierwszym planie – lokalizacja:** zapis trasy, gdy telefon jest połączony z radiem.
 - **Usługa na pierwszym planie – specjalne użycie:** czuwanie do alarmu „auto jedzie bez Ciebie”. Film: włączenie w Ustawienia → Powiadomienia i działający alarm.
+- **Ułatwienia dostępu (AccessibilityService), od 2.2:** aplikacja nie jest narzędziem ułatwień dostępu (`isAccessibilityTool` nie jest ustawione). Cel: App functionality. Dane zbierane lub udostępniane przez tę usługę: nie. Opis po angielsku:
+  > Car hotspot automation chosen by the user. When the phone connects to the user's own car head unit over Bluetooth, the service opens Quick Settings (or the hotspot screen in Settings) and taps the Hotspot tile, so the head unit gets internet. Two minutes after the phone disconnects from the car it taps the tile again to turn the hotspot off. It is a fixed rule (if the car connects, tap Hotspot), off by default, and enabled only after an in-app disclosure and consent. The service reads only the names and state of Quick Settings tiles and hotspot switches. Nothing is collected, sent or shared.
+  Film: nagranie z `tools/emulator-film.sh` (opis zgody, odmowa, zgoda, włączenie i wyłączenie hotspotu).
 - **Powiadomienie na cały ekran:** ten sam alarm. Aplikacja nie jest budzikiem ani telefonem, więc zgodę włącza użytkownik.
 
 ## Wysyłanie nowych wersji
